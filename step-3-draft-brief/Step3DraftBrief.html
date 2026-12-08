@@ -273,13 +273,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </section>
 
           <!-- Round 2 preview: Definition of Done -->
-          <section class="rounded-md border border-primary/25 bg-surface p-md flex flex-col gap-sm">
+          <section id="definition-of-done" class="rounded-md border border-primary/25 bg-surface p-md flex flex-col gap-sm">
             <div class="flex flex-wrap items-center justify-between gap-sm">
-              <div><h2 class="font-title text-title-md text-on-surface">Definition of Done</h2><p class="font-body text-body-sm text-on-surface-muted">Basic version · Proposed conditions awaiting client approval</p></div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <h2 class="font-title text-title-md text-on-surface">Definition of Done</h2>
+                  <span id="dod-progress-pill" class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface tabular-nums">0 of 0 completed</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">Editable completion criteria derived from project requirements · awaiting client approval</p>
+              </div>
               <div class="flex flex-wrap items-center gap-xs">
                 <button id="show-add-dod-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Add condition</button>
                 <button id="copy-dod-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Copy conditions</button>
+                <button id="export-dod-txt-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Export (.txt)</button>
+                <button id="export-dod-md-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Export (.md)</button>
               </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+              <div id="dod-progress-bar" class="h-full bg-confirmed transition-all duration-surface-enter" style="width: 0%"></div>
             </div>
             <div id="dod-list" class="flex flex-col gap-xs"></div>
             <div id="add-dod-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-sm flex flex-col sm:flex-row gap-xs">
@@ -293,8 +304,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </section>
 
           <!-- Round 2 preview: Risk Radar -->
-          <section class="rounded-md border border-unclear/30 bg-surface p-md flex flex-col gap-sm">
-            <div><h2 class="font-title text-title-md text-on-surface">Risk Radar</h2><p class="font-body text-body-sm text-on-surface-muted">Basic version · Explainable flags based on unresolved items</p></div>
+          <section id="risk-radar" class="rounded-md border border-unclear/30 bg-surface p-md flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface">Risk Radar</h2>
+                <p class="font-body text-body-sm text-on-surface-muted">Review, edit, and track project risks, mitigations, and resolution status</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-xs">
+                <div id="risk-severity-summary" class="flex flex-wrap items-center gap-xs"></div>
+                <button id="show-add-risk-btn" type="button" class="px-3 py-1.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Add risk</button>
+              </div>
+            </div>
+            <div id="add-risk-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-sm flex flex-col gap-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-xs">
+                <input id="new-risk-title" type="text" placeholder="Risk title..." class="sm:col-span-2 rounded-sm border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-sm text-on-surface" />
+                <select id="new-risk-level" aria-label="Risk severity" class="rounded-sm border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-sm text-on-surface">
+                  <option value="High">High severity</option>
+                  <option value="Medium" selected>Medium severity</option>
+                  <option value="Low">Low severity</option>
+                </select>
+              </div>
+              <input id="new-risk-reason" type="text" placeholder="Short explanation of why this is a risk..." class="rounded-sm border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-sm text-on-surface" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-xs">
+                <input id="new-risk-mitigation" type="text" placeholder="Suggested mitigation..." class="sm:col-span-2 rounded-sm border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-sm text-on-surface" />
+                <select id="new-risk-status" aria-label="Risk status" class="rounded-sm border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-sm text-on-surface">
+                  <option value="Open" selected>Open</option>
+                  <option value="Monitoring">Monitoring</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-end gap-xs">
+                <button id="cancel-risk-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-sm text-on-surface-muted">Cancel</button>
+                <button id="save-risk-btn" type="button" class="px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm">Save risk</button>
+              </div>
+            </div>
             <div id="risk-radar-list" class="flex flex-col gap-sm"></div>
           </section>
 
@@ -341,6 +384,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var DM = window.ScopeShielDataManager;
       var state = DM.getProject();
       var suppressSelfRender = false;
+      var suppressRiskRender = false;
 
       function updateEngineBadge() {
         var engine = state.analysisEngine || state.mode || 'Rules only';
@@ -369,9 +413,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         state = updated;
         if (suppressSelfRender) {
           suppressSelfRender = false;
-          renderTbcAndRisk();
+          var skipRisk = suppressRiskRender;
+          suppressRiskRender = false;
+          renderTbcAndRisk(skipRisk);
           return;
         }
+        suppressRiskRender = false;
         renderAll();
       });
 
@@ -379,10 +426,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function renderTbcAndRisk() {
+      function updateRiskSeveritySummary(risks) {
+        var summaryEl = document.getElementById('risk-severity-summary');
+        if (!summaryEl) return;
+        summaryEl.innerHTML = '';
+        var openCount = risks.filter(function (r) { return (r.status || 'Open') === 'Open'; }).length;
+        var monCount = risks.filter(function (r) { return r.status === 'Monitoring'; }).length;
+        var resCount = risks.filter(function (r) { return r.status === 'Resolved'; }).length;
+        var highCount = risks.filter(function (r) { return r.level === 'High' && r.status !== 'Resolved'; }).length;
+        var medCount = risks.filter(function (r) { return r.level === 'Medium' && r.status !== 'Resolved'; }).length;
+        var lowCount = risks.filter(function (r) { return r.level === 'Low' && r.status !== 'Resolved'; }).length;
+        if (openCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-sm tabular-nums">' + openCount + ' Open</span>';
+        if (monCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-primary font-label text-label-sm tabular-nums">' + monCount + ' Monitoring</span>';
+        if (resCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm tabular-nums">' + resCount + ' Resolved</span>';
+        if (highCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-missing-container/60 text-on-missing-container font-label text-label-sm tabular-nums">' + highCount + ' High</span>';
+        if (medCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm tabular-nums">' + medCount + ' Medium</span>';
+        if (lowCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm tabular-nums">' + lowCount + ' Low</span>';
+      }
+
+      function renderTbcAndRisk(skipRiskRender) {
         // To be confirmed
         var tbcContainer = document.getElementById('tbc-list');
         tbcContainer.innerHTML = '';
+        if (!(state.unclear || []).length && !(state.missing || []).length) {
+          tbcContainer.innerHTML = '<p class="font-body text-body-sm text-on-unclear-container">No open items to confirm.</p>';
+        }
         (state.unclear || []).forEach(function (u) {
           var row = document.createElement('p');
           row.className = 'font-body text-body-md text-on-unclear-container';
@@ -399,43 +467,110 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
 
         // Risk Radar
-        var risks = state.riskRadar && state.riskRadar.length ? state.riskRadar : DM.computeRiskRadar(state);
+        var risks = Array.isArray(state.riskRadar) && state.riskRadarInitialized
+          ? state.riskRadar
+          : DM.computeRiskRadar(state);
+        updateRiskSeveritySummary(risks);
+
         var riskEl = document.getElementById('risk-radar-list');
+        var activeEl = document.activeElement;
+        var editingActiveRiskField = Boolean(
+          activeEl &&
+          riskEl &&
+          riskEl.contains(activeEl) &&
+          (activeEl.classList.contains('risk-edit-title') ||
+            activeEl.classList.contains('risk-edit-reason') ||
+            activeEl.classList.contains('risk-edit-mitigation'))
+        );
+        if (skipRiskRender || editingActiveRiskField) {
+          return;
+        }
         riskEl.innerHTML = '';
         if (!risks.length) {
-          riskEl.textContent = 'No unresolved items were identified by the current rules. Review manually before agreeing scope.';
+          riskEl.textContent = 'No risk factors were identified by the current rules. Add a custom risk above or review manually before agreeing scope.';
         } else {
           risks.forEach(function (r) {
+            var status = r.status || 'Open';
+            var level = r.level || 'Medium';
+            var badgeCls = level === 'High'
+              ? 'bg-missing-container text-on-missing-container'
+              : (level === 'Low' ? 'bg-surface-subtle border border-outline-variant text-on-surface-muted' : 'bg-unclear-container text-on-unclear-container');
+            var statusCls = status === 'Resolved'
+              ? 'bg-confirmed-container text-on-confirmed-container'
+              : (status === 'Monitoring' ? 'bg-surface-subtle border border-outline-variant text-primary' : 'bg-unclear-container text-on-unclear-container');
+
             var card = document.createElement('div');
-            card.className = 'rounded-sm border border-outline-variant p-3 flex flex-col gap-1';
-            var head = document.createElement('div');
-            head.className = 'flex items-center justify-between gap-2';
-            var name = document.createElement('strong');
-            name.textContent = r.title;
-            var level = document.createElement('span');
-            level.className = 'text-xs font-semibold ' + (r.level === 'High' ? 'text-missing' : (r.level === 'Low' ? 'text-on-surface-muted' : 'text-unclear'));
-            level.textContent = r.level + ' risk';
-            head.appendChild(name);
-            head.appendChild(level);
-            var why = document.createElement('p');
-            why.className = 'font-body text-body-sm text-on-surface-muted';
-            why.textContent = r.reason;
-            card.appendChild(head);
-            card.appendChild(why);
+            card.className = 'rounded-sm border border-outline-variant p-3 flex flex-col gap-2 bg-surface ' + (status === 'Resolved' ? 'opacity-80' : '');
+            card.innerHTML =
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex-1 flex flex-wrap items-center gap-2 min-w-0">' +
+                  '<input type="text" value="' + escapeHtml(r.title) + '" aria-label="Risk title" class="risk-edit-title flex-1 min-w-[180px] rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-title text-title-md text-on-surface" data-id="' + r.id + '" />' +
+                  (r.category ? '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted shrink-0">' + escapeHtml(r.category) + '</span>' : '') +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-xs shrink-0">' +
+                  '<select aria-label="Risk severity" class="risk-edit-level px-2.5 py-0.5 rounded-full font-label text-label-sm border border-transparent hover:border-outline cursor-pointer ' + badgeCls + '" data-id="' + r.id + '">' +
+                    '<option value="High"' + (level === 'High' ? ' selected' : '') + '>High risk</option>' +
+                    '<option value="Medium"' + (level === 'Medium' ? ' selected' : '') + '>Medium risk</option>' +
+                    '<option value="Low"' + (level === 'Low' ? ' selected' : '') + '>Low risk</option>' +
+                  '</select>' +
+                  '<select aria-label="Risk status" class="risk-edit-status px-2.5 py-0.5 rounded-full font-label text-label-sm border border-transparent hover:border-outline cursor-pointer ' + statusCls + '" data-id="' + r.id + '">' +
+                    '<option value="Open"' + (status === 'Open' ? ' selected' : '') + '>Open</option>' +
+                    '<option value="Monitoring"' + (status === 'Monitoring' ? ' selected' : '') + '>Monitoring</option>' +
+                    '<option value="Resolved"' + (status === 'Resolved' ? ' selected' : '') + '>Resolved</option>' +
+                  '</select>' +
+                  '<button type="button" aria-label="Delete risk" class="risk-del p-1 rounded-sm text-on-surface-muted hover:text-missing" data-id="' + r.id + '">' +
+                    '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<input type="text" value="' + escapeHtml(r.reason || '') + '" aria-label="Risk explanation" class="risk-edit-reason w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface-muted" data-id="' + r.id + '" />' +
+              '<div class="rounded-sm bg-surface-subtle/70 border border-outline-variant px-2.5 py-1.5 flex items-center gap-xs">' +
+                '<span class="font-label text-label-sm text-primary shrink-0">Mitigation:</span>' +
+                '<input type="text" value="' + escapeHtml(r.mitigation || '') + '" aria-label="Suggested mitigation" class="risk-edit-mitigation flex-1 rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface" data-id="' + r.id + '" />' +
+              '</div>';
             riskEl.appendChild(card);
+          });
+
+          function wireRiskTextField(selector, fieldName) {
+            riskEl.querySelectorAll(selector).forEach(function (inp) {
+              function saveRiskText() {
+                suppressSelfRender = true;
+                suppressRiskRender = true;
+                var payload = {};
+                payload[fieldName] = inp.value;
+                state = DM.updateRiskItem(inp.getAttribute('data-id'), payload);
+              }
+              inp.addEventListener('input', saveRiskText);
+              inp.addEventListener('change', saveRiskText);
+            });
+          }
+          wireRiskTextField('.risk-edit-title', 'title');
+          wireRiskTextField('.risk-edit-reason', 'reason');
+          wireRiskTextField('.risk-edit-mitigation', 'mitigation');
+          riskEl.querySelectorAll('.risk-edit-level').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              state = DM.updateRiskItem(sel.getAttribute('data-id'), { level: sel.value });
+            });
+          });
+          riskEl.querySelectorAll('.risk-edit-status').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              state = DM.updateRiskItem(sel.getAttribute('data-id'), { status: sel.value });
+            });
+          });
+          riskEl.querySelectorAll('.risk-del').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state = DM.deleteRiskItem(btn.getAttribute('data-id'));
+            });
           });
         }
       }
 
-      function renderBrief() {
-        updateEngineBadge();
-        document.getElementById('brief-project-type').textContent = state.projectType || 'Project';
-        var summaryEl = document.getElementById('brief-summary-input');
-        summaryEl.value = state.briefSummary || DM.buildDefaultSummary(state);
-
+      function updateSummaryMetaUI() {
         var originBadge = document.getElementById('summary-origin-badge');
         var resetTemplateBtn = document.getElementById('reset-summary-template-btn');
-        var hasPreservedAiSummary = !!(state.aiSummary && state.analysisEngine === 'AI Analysis' && !state.briefSummaryEdited);
+        var hasAiSummary = !!(state.aiSummary && state.analysisEngine === 'AI Analysis');
+        var hasPreservedAiSummary = !!(hasAiSummary && !state.briefSummaryEdited);
+
         if (originBadge) {
           if (state.briefSummaryEdited) {
             originBadge.textContent = 'Edited manually';
@@ -447,12 +582,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             originBadge.classList.add('hidden');
           }
         }
+
         if (resetTemplateBtn) {
-          if (hasPreservedAiSummary) resetTemplateBtn.classList.remove('hidden');
+          if (hasAiSummary) resetTemplateBtn.classList.remove('hidden');
           else resetTemplateBtn.classList.add('hidden');
         }
+      }
 
-        document.getElementById('brief-original-quote').textContent = '"' + (state.originalText || '') + '"';
+      function renderBrief() {
+        updateEngineBadge();
+        document.getElementById('brief-project-type').textContent = state.projectType || 'Project';
+        var summaryEl = document.getElementById('brief-summary-input');
+        summaryEl.value = state.briefSummary || DM.buildDefaultSummary(state);
+        updateSummaryMetaUI();
+
+        document.getElementById('brief-original-quote').textContent = state.originalText
+          ? ('"' + state.originalText + '"')
+          : 'No client request text provided yet.';
 
         var banner = document.getElementById('rebuild-banner');
         if (state.reviewDirty) banner.classList.remove('hidden');
@@ -467,7 +613,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         var groupContainer = document.getElementById('grouped-requirements');
         groupContainer.innerHTML = '';
-        Object.keys(groups).forEach(function (cat) {
+        var groupKeys = Object.keys(groups);
+        if (!groupKeys.length) {
+          groupContainer.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted">No confirmed requirements yet. Add items in Step 2 Review.</p>';
+        }
+        groupKeys.forEach(function (cat) {
           var sec = document.createElement('div');
           sec.className = 'flex flex-col gap-xs';
           var heading = '<h3 class="font-label text-label-md text-primary" data-design-text-token="label-md">' + escapeHtml(cat) + '</h3>';
@@ -491,22 +641,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         renderTbcAndRisk();
       }
 
+      function updateDodProgress() {
+        var conditions = state.dodItems || [];
+        var completed = conditions.filter(function (d) { return !!d.done; }).length;
+        var pct = conditions.length ? Math.round((completed / conditions.length) * 100) : 0;
+        var pill = document.getElementById('dod-progress-pill');
+        if (pill) {
+          pill.textContent = completed + ' of ' + conditions.length + ' completed (' + pct + '%)';
+        }
+        var bar = document.getElementById('dod-progress-bar');
+        if (bar) {
+          bar.style.width = pct + '%';
+        }
+      }
+
       function renderDodList() {
         var dod = document.getElementById('dod-list');
         var conditions = state.dodItems || [];
         dod.innerHTML = '';
+        updateDodProgress();
         if (!conditions.length) {
           dod.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-xs">No Definition of Done conditions yet. Add one below or click Rebuild from review.</p>';
           return;
         }
         conditions.forEach(function (item) {
+          var isDone = !!item.done;
+          var statusCls = isDone
+            ? 'bg-confirmed-container text-on-confirmed-container'
+            : 'bg-unclear-container text-on-unclear-container';
+          var statusText = isDone ? 'Complete' : 'Incomplete';
           var row = document.createElement('div');
           row.className = 'flex items-start gap-2 rounded-sm border border-outline-variant p-2 bg-surface';
           row.innerHTML =
-            '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' aria-label="Mark condition complete" class="dod-cb mt-1.5 w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0" data-id="' + item.id + '" />' +
+            '<input type="checkbox" ' + (isDone ? 'checked' : '') + ' aria-label="Mark condition complete" class="dod-cb mt-1.5 w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0" data-id="' + item.id + '" />' +
             '<div class="flex-1 flex flex-col gap-1 min-w-0">' +
-              '<input type="text" value="' + escapeHtml(item.text) + '" aria-label="Definition of Done condition" class="dod-edit w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-md text-on-surface" data-id="' + item.id + '" />' +
-              '<span class="font-label text-label-sm text-unclear">' + (item.custom ? 'Custom · awaiting client approval' : 'Proposed · awaiting client approval') + '</span>' +
+              '<input type="text" value="' + escapeHtml(item.text) + '" aria-label="Definition of Done condition" class="dod-edit w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-md ' + (isDone ? 'line-through text-on-surface-muted' : 'text-on-surface') + '" data-id="' + item.id + '" />' +
+              '<div class="flex flex-wrap items-center gap-xs px-1">' +
+                '<span class="dod-status-badge inline-flex items-center px-2 py-0.5 rounded-full font-label text-label-sm ' + statusCls + '" data-id="' + item.id + '">' + statusText + '</span>' +
+                '<span class="font-label text-label-sm text-on-surface-muted">' + (item.custom ? 'Custom · awaiting client approval' : 'Proposed · awaiting client approval') + '</span>' +
+              '</div>' +
             '</div>' +
             '<button type="button" aria-label="Delete condition" class="dod-del p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + item.id + '">' +
               '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
@@ -519,6 +692,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var id = cb.getAttribute('data-id');
             suppressSelfRender = true;
             state = DM.updateDefinitionOfDone(id, { done: cb.checked });
+            var row = cb.closest('div');
+            if (row) {
+              var badge = row.querySelector('.dod-status-badge');
+              var inp = row.querySelector('.dod-edit');
+              if (badge) {
+                badge.textContent = cb.checked ? 'Complete' : 'Incomplete';
+                badge.className = 'dod-status-badge inline-flex items-center px-2 py-0.5 rounded-full font-label text-label-sm ' +
+                  (cb.checked ? 'bg-confirmed-container text-on-confirmed-container' : 'bg-unclear-container text-on-unclear-container');
+              }
+              if (inp) {
+                if (cb.checked) {
+                  inp.classList.add('line-through', 'text-on-surface-muted');
+                  inp.classList.remove('text-on-surface');
+                } else {
+                  inp.classList.remove('line-through', 'text-on-surface-muted');
+                  inp.classList.add('text-on-surface');
+                }
+              }
+            }
+            updateDodProgress();
           });
         });
 
@@ -570,12 +763,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         lines.push('');
         lines.push((isMarkdown ? '## ' : '') + 'Risk Radar');
-        (state.riskRadar || DM.computeRiskRadar(state)).forEach(function (r) {
-          lines.push('- ' + r.level + ' risk: ' + r.title + ' — ' + r.reason);
+        var exportRisks = (Array.isArray(state.riskRadar) && state.riskRadarInitialized)
+          ? state.riskRadar
+          : DM.computeRiskRadar(state);
+        exportRisks.forEach(function (r) {
+          var catPrefix = r.category ? ' | ' + r.category : '';
+          var stLabel = r.status || 'Open';
+          lines.push('- [' + stLabel + ' | ' + r.level + ' risk' + catPrefix + '] ' + r.title + ' — ' + r.reason + (r.mitigation ? ' (Mitigation: ' + r.mitigation + ')' : ''));
         });
         lines.push('');
         lines.push((isMarkdown ? '## ' : '') + 'Original Client Request');
         lines.push('"' + (state.originalText || '') + '"');
+        return lines.join('\n');
+      }
+
+      function buildDodExportText(isMarkdown) {
+        var items = state.dodItems || [];
+        var doneCount = items.filter(function (d) { return !!d.done; }).length;
+        var lines = [];
+        lines.push((isMarkdown ? '# ' : '') + 'Definition of Done: ' + (state.projectType || 'Freelance Project'));
+        lines.push('Progress: ' + doneCount + ' of ' + items.length + ' completed');
+        lines.push('Status: Proposed criteria awaiting client approval');
+        lines.push('');
+        items.forEach(function (d) {
+          lines.push('- [' + (d.done ? 'x' : ' ') + '] ' + d.text);
+        });
         return lines.join('\n');
       }
 
@@ -600,9 +812,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.getElementById('brief-summary-input').addEventListener('input', function (e) {
         suppressSelfRender = true;
+        suppressRiskRender = true;
         state.briefSummary = e.target.value;
         state.briefSummaryEdited = true;
         state = DM.saveProject(state);
+        updateSummaryMetaUI();
       });
 
       function doRebuild() {
@@ -620,13 +834,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('banner-rebuild-btn').addEventListener('click', doRebuild);
 
       document.getElementById('copy-dod-btn').addEventListener('click', function () {
-        var text = (state.dodItems || []).map(function (d) {
-          return '- [' + (d.done ? 'x' : ' ') + '] ' + d.text + ' (proposed, awaiting client approval)';
-        }).join('\n');
+        var text = buildDodExportText(false);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).catch(function () {});
         }
         showToast();
+      });
+
+      document.getElementById('export-dod-txt-btn').addEventListener('click', function () {
+        triggerFileDownload('scopeshiel-definition-of-done.txt', buildDodExportText(false));
+      });
+
+      document.getElementById('export-dod-md-btn').addEventListener('click', function () {
+        triggerFileDownload('scopeshiel-definition-of-done.md', buildDodExportText(true));
       });
 
       var showAddDod = document.getElementById('show-add-dod-btn');
@@ -647,6 +867,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           state = DM.addDefinitionOfDone({ text: txt });
           inp.value = '';
           addDodForm.classList.add('hidden');
+        });
+      }
+
+      var showAddRisk = document.getElementById('show-add-risk-btn');
+      var addRiskForm = document.getElementById('add-risk-form');
+      var cancelRiskBtn = document.getElementById('cancel-risk-btn');
+      var saveRiskBtn = document.getElementById('save-risk-btn');
+      if (showAddRisk && addRiskForm) {
+        showAddRisk.addEventListener('click', function () { addRiskForm.classList.remove('hidden'); });
+      }
+      if (cancelRiskBtn && addRiskForm) {
+        cancelRiskBtn.addEventListener('click', function () { addRiskForm.classList.add('hidden'); });
+      }
+      if (saveRiskBtn && addRiskForm) {
+        saveRiskBtn.addEventListener('click', function () {
+          var titleInp = document.getElementById('new-risk-title');
+          var reasonInp = document.getElementById('new-risk-reason');
+          var mitInp = document.getElementById('new-risk-mitigation');
+          var lvlSel = document.getElementById('new-risk-level');
+          var stSel = document.getElementById('new-risk-status');
+          var title = (titleInp.value || '').trim();
+          if (!title) return;
+          state = DM.addRiskItem({
+            title: title,
+            reason: (reasonInp.value || '').trim() || 'Potential project risk added during brief review.',
+            mitigation: (mitInp.value || '').trim() || 'Confirm mitigation plan with client before kickoff.',
+            level: lvlSel ? lvlSel.value : 'Medium',
+            status: stSel ? stSel.value : 'Open',
+            category: 'Custom risk'
+          });
+          titleInp.value = '';
+          reasonInp.value = '';
+          mitInp.value = '';
+          addRiskForm.classList.add('hidden');
         });
       }
 
