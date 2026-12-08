@@ -384,6 +384,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var DM = window.ScopeShielDataManager;
       var state = DM.getProject();
       var suppressSelfRender = false;
+      var suppressRiskRender = false;
 
       function updateEngineBadge() {
         var engine = state.analysisEngine || state.mode || 'Rules only';
@@ -412,9 +413,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         state = updated;
         if (suppressSelfRender) {
           suppressSelfRender = false;
-          renderTbcAndRisk();
+          var skipRisk = suppressRiskRender;
+          suppressRiskRender = false;
+          renderTbcAndRisk(skipRisk);
           return;
         }
+        suppressRiskRender = false;
         renderAll();
       });
 
@@ -422,7 +426,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function renderTbcAndRisk() {
+      function updateRiskSeveritySummary(risks) {
+        var summaryEl = document.getElementById('risk-severity-summary');
+        if (!summaryEl) return;
+        summaryEl.innerHTML = '';
+        var openCount = risks.filter(function (r) { return (r.status || 'Open') === 'Open'; }).length;
+        var monCount = risks.filter(function (r) { return r.status === 'Monitoring'; }).length;
+        var resCount = risks.filter(function (r) { return r.status === 'Resolved'; }).length;
+        var highCount = risks.filter(function (r) { return r.level === 'High' && r.status !== 'Resolved'; }).length;
+        var medCount = risks.filter(function (r) { return r.level === 'Medium' && r.status !== 'Resolved'; }).length;
+        var lowCount = risks.filter(function (r) { return r.level === 'Low' && r.status !== 'Resolved'; }).length;
+        if (openCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-sm tabular-nums">' + openCount + ' Open</span>';
+        if (monCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-primary font-label text-label-sm tabular-nums">' + monCount + ' Monitoring</span>';
+        if (resCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm tabular-nums">' + resCount + ' Resolved</span>';
+        if (highCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-missing-container/60 text-on-missing-container font-label text-label-sm tabular-nums">' + highCount + ' High</span>';
+        if (medCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm tabular-nums">' + medCount + ' Medium</span>';
+        if (lowCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm tabular-nums">' + lowCount + ' Low</span>';
+      }
+
+      function renderTbcAndRisk(skipRiskRender) {
         // To be confirmed
         var tbcContainer = document.getElementById('tbc-list');
         tbcContainer.innerHTML = '';
@@ -448,24 +470,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var risks = Array.isArray(state.riskRadar) && state.riskRadarInitialized
           ? state.riskRadar
           : DM.computeRiskRadar(state);
-        var summaryEl = document.getElementById('risk-severity-summary');
-        if (summaryEl) {
-          summaryEl.innerHTML = '';
-          var openCount = risks.filter(function (r) { return (r.status || 'Open') === 'Open'; }).length;
-          var monCount = risks.filter(function (r) { return r.status === 'Monitoring'; }).length;
-          var resCount = risks.filter(function (r) { return r.status === 'Resolved'; }).length;
-          var highCount = risks.filter(function (r) { return r.level === 'High' && r.status !== 'Resolved'; }).length;
-          var medCount = risks.filter(function (r) { return r.level === 'Medium' && r.status !== 'Resolved'; }).length;
-          var lowCount = risks.filter(function (r) { return r.level === 'Low' && r.status !== 'Resolved'; }).length;
-          if (openCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-sm tabular-nums">' + openCount + ' Open</span>';
-          if (monCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-primary font-label text-label-sm tabular-nums">' + monCount + ' Monitoring</span>';
-          if (resCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm tabular-nums">' + resCount + ' Resolved</span>';
-          if (highCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-missing-container/60 text-on-missing-container font-label text-label-sm tabular-nums">' + highCount + ' High</span>';
-          if (medCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm tabular-nums">' + medCount + ' Medium</span>';
-          if (lowCount) summaryEl.innerHTML += '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm tabular-nums">' + lowCount + ' Low</span>';
-        }
+        updateRiskSeveritySummary(risks);
 
         var riskEl = document.getElementById('risk-radar-list');
+        var activeEl = document.activeElement;
+        var editingActiveRiskField = Boolean(
+          activeEl &&
+          riskEl &&
+          riskEl.contains(activeEl) &&
+          (activeEl.classList.contains('risk-edit-title') ||
+            activeEl.classList.contains('risk-edit-reason') ||
+            activeEl.classList.contains('risk-edit-mitigation'))
+        );
+        if (skipRiskRender || editingActiveRiskField) {
+          return;
+        }
         riskEl.innerHTML = '';
         if (!risks.length) {
           riskEl.textContent = 'No risk factors were identified by the current rules. Add a custom risk above or review manually before agreeing scope.';
@@ -512,24 +531,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             riskEl.appendChild(card);
           });
 
-          riskEl.querySelectorAll('.risk-edit-title').forEach(function (inp) {
-            inp.addEventListener('input', function () {
-              suppressSelfRender = true;
-              state = DM.updateRiskItem(inp.getAttribute('data-id'), { title: inp.value });
+          function wireRiskTextField(selector, fieldName) {
+            riskEl.querySelectorAll(selector).forEach(function (inp) {
+              function saveRiskText() {
+                suppressSelfRender = true;
+                suppressRiskRender = true;
+                var payload = {};
+                payload[fieldName] = inp.value;
+                state = DM.updateRiskItem(inp.getAttribute('data-id'), payload);
+              }
+              inp.addEventListener('input', saveRiskText);
+              inp.addEventListener('change', saveRiskText);
             });
-          });
-          riskEl.querySelectorAll('.risk-edit-reason').forEach(function (inp) {
-            inp.addEventListener('input', function () {
-              suppressSelfRender = true;
-              state = DM.updateRiskItem(inp.getAttribute('data-id'), { reason: inp.value });
-            });
-          });
-          riskEl.querySelectorAll('.risk-edit-mitigation').forEach(function (inp) {
-            inp.addEventListener('input', function () {
-              suppressSelfRender = true;
-              state = DM.updateRiskItem(inp.getAttribute('data-id'), { mitigation: inp.value });
-            });
-          });
+          }
+          wireRiskTextField('.risk-edit-title', 'title');
+          wireRiskTextField('.risk-edit-reason', 'reason');
+          wireRiskTextField('.risk-edit-mitigation', 'mitigation');
           riskEl.querySelectorAll('.risk-edit-level').forEach(function (sel) {
             sel.addEventListener('change', function () {
               state = DM.updateRiskItem(sel.getAttribute('data-id'), { level: sel.value });
@@ -548,14 +565,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
 
-      function renderBrief() {
-        updateEngineBadge();
-        document.getElementById('brief-project-type').textContent = state.projectType || 'Project';
-        var summaryEl = document.getElementById('brief-summary-input');
-        summaryEl.value = state.briefSummary || DM.buildDefaultSummary(state);
+      function updateSummaryMetaUI() {
         var originBadge = document.getElementById('summary-origin-badge');
         var resetTemplateBtn = document.getElementById('reset-summary-template-btn');
-        var hasPreservedAiSummary = !!(state.aiSummary && state.analysisEngine === 'AI Analysis' && !state.briefSummaryEdited);
+        var hasAiSummary = !!(state.aiSummary && state.analysisEngine === 'AI Analysis');
+        var hasPreservedAiSummary = !!(hasAiSummary && !state.briefSummaryEdited);
 
         if (originBadge) {
           if (state.briefSummaryEdited) {
@@ -570,9 +584,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
 
         if (resetTemplateBtn) {
-          if (hasPreservedAiSummary) resetTemplateBtn.classList.remove('hidden');
+          if (hasAiSummary) resetTemplateBtn.classList.remove('hidden');
           else resetTemplateBtn.classList.add('hidden');
         }
+      }
+
+      function renderBrief() {
+        updateEngineBadge();
+        document.getElementById('brief-project-type').textContent = state.projectType || 'Project';
+        var summaryEl = document.getElementById('brief-summary-input');
+        summaryEl.value = state.briefSummary || DM.buildDefaultSummary(state);
+        updateSummaryMetaUI();
 
         document.getElementById('brief-original-quote').textContent = state.originalText
           ? ('"' + state.originalText + '"')
@@ -790,9 +812,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.getElementById('brief-summary-input').addEventListener('input', function (e) {
         suppressSelfRender = true;
+        suppressRiskRender = true;
         state.briefSummary = e.target.value;
         state.briefSummaryEdited = true;
         state = DM.saveProject(state);
+        updateSummaryMetaUI();
       });
 
       function doRebuild() {
