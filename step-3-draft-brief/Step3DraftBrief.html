@@ -270,9 +270,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="rounded-md border border-primary/25 bg-surface p-md flex flex-col gap-sm">
             <div class="flex flex-wrap items-center justify-between gap-sm">
               <div><h2 class="font-title text-title-md text-on-surface">Definition of Done</h2><p class="font-body text-body-sm text-on-surface-muted">Basic version · Proposed conditions awaiting client approval</p></div>
-              <button id="copy-dod-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md">Copy conditions</button>
+              <div class="flex flex-wrap items-center gap-xs">
+                <button id="show-add-dod-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Add condition</button>
+                <button id="copy-dod-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change">Copy conditions</button>
+              </div>
             </div>
             <div id="dod-list" class="flex flex-col gap-xs"></div>
+            <div id="add-dod-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-sm flex flex-col sm:flex-row gap-xs">
+              <input id="new-dod-text" type="text" placeholder="Add a custom Definition of Done condition..." class="flex-1 rounded-sm border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-sm text-on-surface" />
+              <div class="flex items-center justify-end gap-xs">
+                <button id="cancel-dod-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-sm text-on-surface-muted">Cancel</button>
+                <button id="save-dod-btn" type="button" class="px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm">Save</button>
+              </div>
+            </div>
             <p class="font-body text-body-sm text-on-surface-muted">These are suggested completion conditions, not client-approved commitments.</p>
           </section>
 
@@ -318,30 +328,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
   </div>
 
+<<<<<<< HEAD
   <script src="../assets/scopeshiel-store.js"></script>
+=======
+  <script src="../dataManager.js"></script>
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
   <script>
     (function () {
-      var STATE_KEY = 'scopeshiel_project_state_v1';
-      var state = {
-        originalText: "Hi! We need a refresh of our 5-page bakery website before the spring food fair. We want local cafes to order catering trays more easily online. We already have our logo and pastry photos ready. Not sure yet if we should stay on Squarespace or switch, and we'll need help with text on a couple of pages. Let me know!",
-        projectType: 'Website redesign',
-        briefSummary: '',
-        reviewDirty: false,
-        confirmed: [
-          { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website', quote: 'refresh of our 5-page bakery website' },
-          { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes', quote: 'local cafes to order catering trays more easily online' },
-          { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography', quote: 'already have our logo and pastry photos ready' }
-        ],
-        unclear: [
-          { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date or launch deadline is given.', question: 'What is the exact date of the spring food fair?' },
-          { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Unclear whether you are editing client drafts or writing copy from scratch.', question: 'Which specific pages need copywriting?' }
-        ],
-        missing: [
-          { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope.', priority: 'Blocker' },
-          { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time.', priority: 'Important' }
-        ]
-      };
+      var DM = window.ScopeShielDataManager;
+      var state = DM.getProject();
+      var suppressSelfRender = false;
 
+<<<<<<< HEAD
       var hasSavedState = false;
       try {
         var raw = localStorage.getItem(STATE_KEY);
@@ -361,20 +359,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
         }
       }
+=======
+      DM.subscribe(function (updated) {
+        state = updated;
+        if (suppressSelfRender) {
+          suppressSelfRender = false;
+          renderTbcAndRisk();
+          return;
+        }
+        renderAll();
+      });
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
 
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function buildDefaultSummary() {
-        var count = (state.confirmed || []).length;
-        return (state.projectType || 'Project') + ' brief based on the client request, capturing ' + count + ' confirmed requirements and highlighting open questions to resolve before kickoff.';
+      function renderTbcAndRisk() {
+        // To be confirmed
+        var tbcContainer = document.getElementById('tbc-list');
+        tbcContainer.innerHTML = '';
+        (state.unclear || []).forEach(function (u) {
+          var row = document.createElement('p');
+          row.className = 'font-body text-body-md text-on-unclear-container';
+          row.setAttribute('data-design-text-token', 'body-md');
+          row.innerHTML = '<strong>Clarification:</strong> ' + escapeHtml(u.quote) + ' — <span class="italic">To be confirmed</span>';
+          tbcContainer.appendChild(row);
+        });
+        (state.missing || []).forEach(function (m) {
+          var row = document.createElement('p');
+          row.className = 'font-body text-body-md text-on-unclear-container';
+          row.setAttribute('data-design-text-token', 'body-md');
+          row.innerHTML = '<strong>' + escapeHtml(m.topic) + ':</strong> <span class="italic">To be confirmed</span>';
+          tbcContainer.appendChild(row);
+        });
+
+        // Risk Radar
+        var risks = state.riskRadar && state.riskRadar.length ? state.riskRadar : DM.computeRiskRadar(state);
+        var riskEl = document.getElementById('risk-radar-list');
+        riskEl.innerHTML = '';
+        if (!risks.length) {
+          riskEl.textContent = 'No unresolved items were identified by the current rules. Review manually before agreeing scope.';
+        } else {
+          risks.forEach(function (r) {
+            var card = document.createElement('div');
+            card.className = 'rounded-sm border border-outline-variant p-3 flex flex-col gap-1';
+            var head = document.createElement('div');
+            head.className = 'flex items-center justify-between gap-2';
+            var name = document.createElement('strong');
+            name.textContent = r.title;
+            var level = document.createElement('span');
+            level.className = 'text-xs font-semibold ' + (r.level === 'High' ? 'text-missing' : (r.level === 'Low' ? 'text-on-surface-muted' : 'text-unclear'));
+            level.textContent = r.level + ' risk';
+            head.appendChild(name);
+            head.appendChild(level);
+            var why = document.createElement('p');
+            why.className = 'font-body text-body-sm text-on-surface-muted';
+            why.textContent = r.reason;
+            card.appendChild(head);
+            card.appendChild(why);
+            riskEl.appendChild(card);
+          });
+        }
       }
 
       function renderBrief() {
         document.getElementById('brief-project-type').textContent = state.projectType || 'Project';
         var summaryEl = document.getElementById('brief-summary-input');
-        summaryEl.value = state.briefSummary || buildDefaultSummary();
+        summaryEl.value = state.briefSummary || DM.buildDefaultSummary(state);
         document.getElementById('brief-original-quote').textContent = '"' + (state.originalText || '') + '"';
 
         var banner = document.getElementById('rebuild-banner');
@@ -403,65 +455,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
 
         groupContainer.querySelectorAll('.brief-req-input').forEach(function (inp) {
-          inp.addEventListener('change', function () {
+          inp.addEventListener('input', function () {
             var id = inp.getAttribute('data-id');
-            state.confirmed.forEach(function (c) { if (c.id === id) c.text = inp.value; });
-            saveState();
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { text: inp.value });
+            renderDodList();
           });
         });
 
-        // To be confirmed
-        var tbcContainer = document.getElementById('tbc-list');
-        tbcContainer.innerHTML = '';
-        (state.unclear || []).forEach(function (u) {
-          var row = document.createElement('p');
-          row.className = 'font-body text-body-md text-on-unclear-container';
-          row.setAttribute('data-design-text-token', 'body-md');
-          row.innerHTML = '<strong>Clarification:</strong> ' + escapeHtml(u.quote) + ' — <span class="italic">To be confirmed</span>';
-          tbcContainer.appendChild(row);
+        renderTbcAndRisk();
+      }
+
+      function renderDodList() {
+        var dod = document.getElementById('dod-list');
+        var conditions = state.dodItems || [];
+        dod.innerHTML = '';
+        if (!conditions.length) {
+          dod.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-xs">No Definition of Done conditions yet. Add one below or click Rebuild from review.</p>';
+          return;
+        }
+        conditions.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'flex items-start gap-2 rounded-sm border border-outline-variant p-2 bg-surface';
+          row.innerHTML =
+            '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' aria-label="Mark condition complete" class="dod-cb mt-1.5 w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0" data-id="' + item.id + '" />' +
+            '<div class="flex-1 flex flex-col gap-1 min-w-0">' +
+              '<input type="text" value="' + escapeHtml(item.text) + '" aria-label="Definition of Done condition" class="dod-edit w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-md text-on-surface" data-id="' + item.id + '" />' +
+              '<span class="font-label text-label-sm text-unclear">' + (item.custom ? 'Custom · awaiting client approval' : 'Proposed · awaiting client approval') + '</span>' +
+            '</div>' +
+            '<button type="button" aria-label="Delete condition" class="dod-del p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + item.id + '">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+            '</button>';
+          dod.appendChild(row);
         });
-        (state.missing || []).forEach(function (m) {
-          var row = document.createElement('p');
-          row.className = 'font-body text-body-md text-on-unclear-container';
-          row.setAttribute('data-design-text-token', 'body-md');
-          row.innerHTML = '<strong>' + escapeHtml(m.topic) + ':</strong> <span class="italic">To be confirmed</span>';
-          tbcContainer.appendChild(row);
+
+        dod.querySelectorAll('.dod-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var id = cb.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateDefinitionOfDone(id, { done: cb.checked });
+          });
+        });
+
+        dod.querySelectorAll('.dod-edit').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateDefinitionOfDone(id, { text: inp.value });
+          });
+        });
+
+        dod.querySelectorAll('.dod-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            state = DM.deleteDefinitionOfDone(id);
+          });
         });
       }
 
-      function buildDefinitionAndRisks() {
-        var dod = document.getElementById('dod-list');
-        var conditions = (state.dodItems && state.dodItems.length) ? state.dodItems : (state.confirmed || []).map(function (item, i) {
-          return {id:'dod'+i,text:'完成: '+item.text,done:false,source:item.quote || item.text};
-        });
-        // Project-type checklist adds practical acceptance checks, clearly marked as proposals.
-        var extras = [];
-        if (/website/i.test(state.projectType || '')) extras = ['Website works on mobile and desktop screens','Navigation and all agreed links work','Client-supplied text and images are placed in the agreed sections'];
-        else if (/logo|brand/i.test(state.projectType || '')) extras = ['Final logo supplied in agreed file formats','Approved colour palette and typography documented','Artwork tested at intended print or digital sizes'];
-        else extras = ['All agreed deliverables are provided','Core agreed functionality is tested','Final files and handover notes are delivered'];
-        conditions = conditions.filter(function(x){return !String(x.text).startsWith('完成: ');});
-        (state.confirmed || []).forEach(function(item,i){
-          if (!conditions.some(function(c){return c.source===item.quote;})) conditions.push({id:'dod'+i,text:'Complete: '+item.text,done:false,source:item.quote || item.text});
-        });
-        extras.forEach(function(text,i){ if(!conditions.some(function(c){return c.text===text;})) conditions.push({id:'dod-extra-'+i,text:text,done:false,proposed:true}); });
-        state.dodItems = conditions;
-        dod.innerHTML = '';
-        conditions.forEach(function(item,index){
-          var row=document.createElement('label'); row.className='flex items-start gap-2 rounded-sm border border-outline-variant p-2';
-          var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!item.done; cb.className='mt-1';
-          cb.addEventListener('change',function(){item.done=cb.checked;saveState();});
-          var wrap=document.createElement('span'); wrap.className='flex flex-col gap-1';
-          var title=document.createElement('span'); title.className='font-body text-body-md text-on-surface'; title.textContent=item.text;
-          var tag=document.createElement('span'); tag.className='font-label text-label-sm text-unclear'; tag.textContent='Proposed · awaiting client approval';
-          wrap.appendChild(title);wrap.appendChild(tag);row.appendChild(cb);row.appendChild(wrap);dod.appendChild(row);
-        });
-        var risks=[];
-        (state.missing||[]).forEach(function(m){risks.push({level:m.priority==='Blocker'?'High':'Medium',title:m.topic,reason:m.why || 'This information has not been provided.'});});
-        (state.unclear||[]).forEach(function(u){risks.push({level:'Medium',title:u.quote,reason:u.explanation || 'This requirement needs clarification.'});});
-        var riskEl=document.getElementById('risk-radar-list');riskEl.innerHTML='';
-        if(!risks.length){riskEl.textContent='No unresolved items were identified by the current rules. Review manually before agreeing scope.';}
-        risks.forEach(function(r){var card=document.createElement('div');card.className='rounded-sm border border-outline-variant p-3 flex flex-col gap-1';var head=document.createElement('div');head.className='flex items-center justify-between gap-2';var name=document.createElement('strong');name.textContent=r.title;var level=document.createElement('span');level.className='text-xs font-semibold '+(r.level==='High'?'text-missing':'text-unclear');level.textContent=r.level+' risk';head.appendChild(name);head.appendChild(level);var why=document.createElement('p');why.className='font-body text-body-sm text-on-surface-muted';why.textContent=r.reason;card.appendChild(head);card.appendChild(why);riskEl.appendChild(card);});
-        saveState();
+      function renderAll() {
+        renderBrief();
+        renderDodList();
       }
 
       function buildPlainText(isMarkdown) {
@@ -486,11 +540,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         lines.push('');
         lines.push((isMarkdown ? '## ' : '') + 'Definition of Done (proposed, awaiting client approval)');
-        (state.dodItems || []).forEach(function(d){ lines.push('- ['+(d.done?'x':' ')+'] '+d.text+' — proposed, awaiting approval'); });
+        (state.dodItems || []).forEach(function (d) {
+          lines.push('- [' + (d.done ? 'x' : ' ') + '] ' + d.text + ' — proposed, awaiting approval');
+        });
         lines.push('');
         lines.push((isMarkdown ? '## ' : '') + 'Risk Radar');
-        (state.missing || []).forEach(function(m){ lines.push('- '+(m.priority==='Blocker'?'High':'Medium')+' risk: '+m.topic+' — '+m.why); });
-        (state.unclear || []).forEach(function(u){ lines.push('- Medium risk: '+u.quote+' — '+u.explanation); });
+        (state.riskRadar || DM.computeRiskRadar(state)).forEach(function (r) {
+          lines.push('- ' + r.level + ' risk: ' + r.title + ' — ' + r.reason);
+        });
         lines.push('');
         lines.push((isMarkdown ? '## ' : '') + 'Original Client Request');
         lines.push('"' + (state.originalText || '') + '"');
@@ -516,12 +573,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.body.removeChild(link);
       }
 
-      document.getElementById('brief-summary-input').addEventListener('change', function (e) {
+      document.getElementById('brief-summary-input').addEventListener('input', function (e) {
+        suppressSelfRender = true;
         state.briefSummary = e.target.value;
-        saveState();
+        state.briefSummaryEdited = true;
+        state = DM.saveProject(state);
       });
 
       function doRebuild() {
+<<<<<<< HEAD
         state.briefSummary = buildDefaultSummary();
         state.reviewDirty = false;
         state.briefBuilt = true;
@@ -536,8 +596,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         showToast();
       });
 
+=======
+        state = DM.rebuildBrief({ resetSummary: !state.briefSummaryEdited });
+        renderAll();
+      }
+
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
       document.getElementById('rebuild-btn').addEventListener('click', doRebuild);
       document.getElementById('banner-rebuild-btn').addEventListener('click', doRebuild);
+
+      document.getElementById('copy-dod-btn').addEventListener('click', function () {
+        var text = (state.dodItems || []).map(function (d) {
+          return '- [' + (d.done ? 'x' : ' ') + '] ' + d.text + ' (proposed, awaiting client approval)';
+        }).join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        showToast();
+      });
+
+      var showAddDod = document.getElementById('show-add-dod-btn');
+      var addDodForm = document.getElementById('add-dod-form');
+      var cancelDodBtn = document.getElementById('cancel-dod-btn');
+      var saveDodBtn = document.getElementById('save-dod-btn');
+      if (showAddDod && addDodForm) {
+        showAddDod.addEventListener('click', function () { addDodForm.classList.remove('hidden'); });
+      }
+      if (cancelDodBtn && addDodForm) {
+        cancelDodBtn.addEventListener('click', function () { addDodForm.classList.add('hidden'); });
+      }
+      if (saveDodBtn && addDodForm) {
+        saveDodBtn.addEventListener('click', function () {
+          var inp = document.getElementById('new-dod-text');
+          var txt = (inp.value || '').trim();
+          if (!txt) return;
+          state = DM.addDefinitionOfDone({ text: txt });
+          inp.value = '';
+          addDodForm.classList.add('hidden');
+        });
+      }
 
       document.getElementById('copy-brief-btn').addEventListener('click', function () {
         var txt = buildPlainText(false);
@@ -555,9 +652,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         triggerFileDownload('scopeshiel-draft-brief.md', buildPlainText(true));
       });
 
+<<<<<<< HEAD
       if (hasSavedState) state.briefBuilt = true;
       renderBrief();
       buildDefinitionAndRisks();
+=======
+      renderAll();
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
     })();
   </script>
 

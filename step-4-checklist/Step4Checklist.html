@@ -281,32 +281,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
   </div>
 
+<<<<<<< HEAD
   <script src="../assets/scopeshiel-store.js"></script>
+=======
+  <script src="../dataManager.js"></script>
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
   <script>
     (function () {
-      var STATE_KEY = 'scopeshiel_project_state_v1';
-      var state = {
-        confirmed: [
-          { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website' },
-          { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes' },
-          { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography' }
-        ],
-        unclear: [
-          { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date given.' },
-          { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Copywriting scope unclear.' }
-        ],
-        missing: [
-          { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope.', priority: 'Blocker' },
-          { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time.', priority: 'Important' }
-        ],
-        checklist: [
-          { id: 'cl1', text: 'Refresh of 5-page bakery website', done: true },
-          { id: 'cl2', text: 'Easier online catering tray ordering for local cafes', done: true },
-          { id: 'cl3', text: 'Client will provide existing logo and pastry photography', done: false },
-          { id: 'cl4', text: 'Confirm 2 rounds of included revisions in quote', done: false }
-        ]
-      };
+      var DM = window.ScopeShielDataManager;
+      var state = DM.getProject();
+      var suppressSelfRender = false;
 
+<<<<<<< HEAD
       var hasSavedState = false;
       try {
         var raw = localStorage.getItem(STATE_KEY);
@@ -331,17 +317,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
         }
       }
+=======
+      DM.subscribe(function (updated) {
+        state = updated;
+        if (suppressSelfRender) {
+          suppressSelfRender = false;
+          updateProgress();
+          renderTbc();
+          return;
+        }
+        renderConfirmed();
+        renderTbc();
+      });
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
 
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
+      function updateProgress() {
+        var list = state.checklist || [];
+        var ticked = list.filter(function (item) { return !!item.done; }).length;
+        document.getElementById('checklist-progress').textContent = ticked + ' of ' + list.length + ' ticked';
+      }
+
       function renderConfirmed() {
         var list = document.getElementById('cl-confirmed-list');
         list.innerHTML = '';
-        var ticked = 0;
-        state.checklist.forEach(function (item) {
-          if (item.done) ticked++;
+        var items = state.checklist || [];
+        if (!items.length) {
+          list.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-sm">No deliverables in your checklist yet. Add one below or review Step 2.</p>';
+        }
+        items.forEach(function (item) {
           var row = document.createElement('div');
           row.className = 'rounded-md border border-outline-variant bg-surface p-md flex items-center gap-md';
           row.innerHTML =
@@ -353,31 +360,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           list.appendChild(row);
         });
 
-        document.getElementById('checklist-progress').textContent = ticked + ' of ' + state.checklist.length + ' ticked';
+        updateProgress();
 
         list.querySelectorAll('.cl-cb').forEach(function (cb) {
           cb.addEventListener('change', function () {
             var id = cb.getAttribute('data-id');
-            state.checklist.forEach(function (x) { if (x.id === id) x.done = cb.checked; });
-            saveState();
-            renderConfirmed();
+            state = DM.updateChecklistItem(id, { done: cb.checked });
           });
         });
 
         list.querySelectorAll('.cl-edit').forEach(function (inp) {
-          inp.addEventListener('change', function () {
+          inp.addEventListener('input', function () {
             var id = inp.getAttribute('data-id');
-            state.checklist.forEach(function (x) { if (x.id === id) x.text = inp.value; });
-            saveState();
+            suppressSelfRender = true;
+            state = DM.updateChecklistItem(id, { text: inp.value });
           });
         });
 
         list.querySelectorAll('.cl-del').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-            state.checklist = state.checklist.filter(function (x) { return x.id !== id; });
-            saveState();
-            renderConfirmed();
+            state = DM.deleteChecklistItem(id);
           });
         });
       }
@@ -387,11 +390,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         panel.innerHTML = '';
         var items = [];
         (state.unclear || []).forEach(function (u) {
-          items.push({ title: u.quote, desc: u.explanation, priority: 'Important' });
+          items.push({ title: u.quote, desc: u.explanation, priority: u.priority || 'Important' });
         });
         (state.missing || []).forEach(function (m) {
           items.push({ title: m.topic, desc: m.why, priority: m.priority || 'Important' });
         });
+
+        if (!items.length) {
+          panel.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-sm">Nothing left to confirm.</p>';
+          return;
+        }
 
         items.forEach(function (item) {
           var card = document.createElement('div');
@@ -455,17 +463,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       saveCl.addEventListener('click', function () {
         var val = document.getElementById('new-cl-text').value.trim();
         if (!val) return;
-        state.checklist.push({ id: 'cl' + Date.now(), text: val, done: false });
+        state = DM.addChecklistItem({ text: val, done: false });
         document.getElementById('new-cl-text').value = '';
         addForm.classList.add('hidden');
-        saveState();
-        renderConfirmed();
       });
 
       // Copy checklist
       document.getElementById('copy-checklist-btn').addEventListener('click', function () {
         var lines = ['Deliverables checklist:'];
-        state.checklist.forEach(function (c) {
+        (state.checklist || []).forEach(function (c) {
           lines.push((c.done ? '[x] ' : '[ ] ') + c.text);
         });
         if (navigator.clipboard && navigator.clipboard.writeText) {

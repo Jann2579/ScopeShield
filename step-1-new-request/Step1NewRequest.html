@@ -310,10 +310,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+<<<<<<< HEAD
   <script src="../assets/scopeshiel-store.js"></script>
+=======
+  <script src="../dataManager.js"></script>
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
   <script>
     (function () {
-      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var DM = window.ScopeShielDataManager;
       var MAX_CHARS = 6000;
 
       var EXAMPLES = {
@@ -565,6 +569,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         var mode = 'Rules only';
         var nextState = buildStateFromText(textarea.value, mode);
+<<<<<<< HEAD
         try {
           var prevRaw = localStorage.getItem(STATE_KEY);
           if (prevRaw) {
@@ -582,6 +587,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           try {
             localStorage.setItem(STATE_KEY, JSON.stringify(nextState));
           } catch (e) {}
+=======
+        if (DM && typeof DM.startAnalysisProject === 'function') {
+          DM.startAnalysisProject(nextState);
+>>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
         }
 
         setTimeout(function () {
@@ -668,17 +677,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // Restore draft text if returning from Review
-      try {
-        var saved = localStorage.getItem(STATE_KEY);
-        if (saved) {
-          var parsed = JSON.parse(saved);
-          if (parsed && parsed.originalText) {
-            textarea.value = parsed.originalText;
-            updateCounterAndButton();
+      // Restore draft text if returning from Review or reloading
+      if (DM && typeof DM.getProject === 'function') {
+        var existing = DM.getProject();
+        if (existing && existing.hasUserDraft && existing.originalText) {
+          textarea.value = existing.originalText;
+          if (maskCb && typeof existing.masked === 'boolean') {
+            maskCb.checked = existing.masked;
           }
+          updateCounterAndButton();
         }
-      } catch (e) {}
+      }
     })();
   </script>
 
