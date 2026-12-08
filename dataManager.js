@@ -75,6 +75,8 @@
       questionsInitialized: false,
       dismissedQuestionSourceIds: [],
       riskRadar: [],
+      riskRadarInitialized: false,
+      dismissedRiskKeys: [],
       hasUserDraft: false,
       projectId: null,
       createdAt: null,
@@ -90,50 +92,424 @@
     return (project.projectType || 'Project') + ' brief based on the client request, capturing ' + count + ' confirmed requirements and highlighting open questions to resolve before kickoff.';
   }
 
-  function buildProjectTypeExtras(projectType) {
-    if (/website/i.test(projectType || '')) {
-      return [
-        'Website works on mobile and desktop screens',
-        'Navigation and all agreed links work',
-        'Client-supplied text and images are placed in the agreed sections'
-      ];
+  function buildRequirementExtras(project) {
+    var text = String((project && project.originalText) || '').toLowerCase();
+    var projectType = String((project && project.projectType) || '');
+    var extras = [];
+
+    function pushUnique(label) {
+      if (extras.indexOf(label) === -1) extras.push(label);
     }
-    if (/logo|brand/i.test(projectType || '')) {
-      return [
-        'Final logo supplied in agreed file formats',
-        'Approved colour palette and typography documented',
-        'Artwork tested at intended print or digital sizes'
-      ];
+
+    if (/\b(responsive|mobile|ios|android)\b/.test(text) || /website/i.test(projectType)) {
+      pushUnique('Verified responsive layout and navigation on mobile and desktop screens');
     }
-    return [
-      'All agreed deliverables are provided',
-      'Core agreed functionality is tested',
-      'Final files and handover notes are delivered'
-    ];
+    if (/\b(checkout|payment|stripe|cart|e-?commerce|order)\b/.test(text)) {
+      pushUnique('End-to-end cart, checkout, and payment integration tested in sandbox');
+    }
+    if (/\b(product|catalogue|catalog|listing)\b/.test(text)) {
+      pushUnique('Product listing, detail pages, and supplied imagery populated accurately');
+    }
+    if (/\b(content|copy|text)\b/.test(text)) {
+      pushUnique('Final client-approved copy and content placed in all agreed sections');
+    }
+    if (/\b(mailchimp|whatsapp|form|email)\b/.test(text)) {
+      pushUnique('Lead capture, form submission, and third-party notification flow verified');
+    }
+
+    if (/logo|brand/i.test(projectType)) {
+      pushUnique('Final logo supplied in agreed vector and web file formats');
+      pushUnique('Approved colour palette and typography documented');
+      pushUnique('Artwork tested at intended print or digital sizes');
+    } else if (/website/i.test(projectType)) {
+      pushUnique('Navigation and all agreed links tested without errors');
+      pushUnique('Client-supplied text and images placed in the agreed sections');
+    } else {
+      pushUnique('All agreed deliverables reviewed and accepted against scope');
+      pushUnique('Core functionality tested and final handover notes delivered');
+    }
+
+    return extras.slice(0, 5);
+  }
+
+  function formatDodCriterion(confirmedItem) {
+    var cat = (confirmedItem && confirmedItem.category) || 'Deliverable';
+    var txt = String((confirmedItem && confirmedItem.text) || '').trim();
+    if (!txt) return '';
+    if (cat === 'Responsibility') return 'Client asset handover verified: ' + txt;
+    if (cat === 'Budget') return 'Budget and payment milestones confirmed: ' + txt;
+    if (cat === 'Date') return 'Delivery timeline milestone agreed: ' + txt;
+    return 'Delivered & verified: ' + txt;
+  }
+
+  function normalizeRiskLevel(level) {
+    if (level === 'High' || level === 'Medium' || level === 'Low') return level;
+    return 'Medium';
+  }
+
+  function normalizeRiskStatus(status) {
+    if (status === 'Open' || status === 'Monitoring' || status === 'Resolved') return status;
+    return 'Open';
   }
 
   function computeRiskRadar(project) {
     var risks = [];
-    (project.missing || []).forEach(function (m) {
+    var seenKeys = {};
+    var text = String((project && project.originalText) || '');
+    var lower = text.toLowerCase();
+    var confirmed = Array.isArray(project && project.confirmed) ? project.confirmed : [];
+    var unclear = Array.isArray(project && project.unclear) ? project.unclear : [];
+    var missing = Array.isArray(project && project.missing) ? project.missing : [];
+    var questions = Array.isArray(project && project.questions) ? project.questions : [];
+
+    if (!text.trim() && !confirmed.length && !unclear.length && !missing.length && !questions.length) {
+      return [];
+    }
+
+    function addRisk(key, risk) {
+      if (key && seenKeys[key]) return;
+      if (key) seenKeys[key] = true;
+      risk.key = key || ('risk_' + risks.length);
+      risk.level = normalizeRiskLevel(risk.level);
+      risk.status = normalizeRiskStatus(risk.status);
+      risks.push(risk);
+    }
+
+    // 1. Missing requirements
+    missing.forEach(function (m) {
+      var topic = String(m.topic || 'Missing detail');
+      var topicLower = topic.toLowerCase();
+      var category = 'Missing requirement';
+      var mitigation = 'Confirm this decision with the client in writing before project kickoff.';
+
+      if (/\b(date|deadline|launch|timeline|schedule)\b/.test(topicLower)) {
+        category = 'Unclear deadline';
+        mitigation = 'Lock in an exact calendar delivery date and intermediate review milestones before starting.';
+      } else if (/\b(content|copy|product|quantity|assets|images|text)\b/.test(topicLower)) {
+        category = 'Missing content';
+        mitigation = 'Set a fixed deadline for client content handover and specify that delays shift the launch date.';
+      } else if (/\b(hosting|platform|domain|store|account|vendor|payment|api)\b/.test(topicLower)) {
+        category = 'Dependency';
+        mitigation = 'Collect required account access, platform decisions, and third-party credentials upfront.';
+      } else if (/\b(budget|revision|maintenance)\b/.test(topicLower)) {
+        category = 'Scope ambiguity';
+        mitigation = /\bbudget\b/.test(topicLower)
+          ? 'Confirm an approved budget range before finalizing architecture and deliverable scope.'
+          : 'Define exact included revision rounds or post-launch support terms in the agreement.';
+      }
+
       var level = m.priority === 'Blocker' ? 'High' : (m.priority === 'Nice-to-have' ? 'Low' : 'Medium');
-      risks.push({
+      addRisk('missing:' + m.id, {
         level: level,
-        title: m.topic || 'Missing detail',
-        reason: m.why || 'This information has not been provided.',
+        category: category,
+        title: topic,
+        reason: m.why || 'This information has not been provided in the request.',
+        mitigation: mitigation,
+        status: 'Open',
         sourceId: m.id,
         sourceType: 'missing'
       });
     });
-    (project.unclear || []).forEach(function (u) {
-      risks.push({
-        level: 'Medium',
-        title: u.quote || 'Unclear requirement',
-        reason: u.explanation || 'This requirement needs clarification.',
+
+    // 2. Unclear requirements
+    unclear.forEach(function (u) {
+      var quote = String(u.quote || 'Unclear requirement');
+      var quoteLower = quote.toLowerCase();
+      var category = 'Unclear requirement';
+      var level = 'Medium';
+      var mitigation = 'Send a focused clarification question and document the agreed boundary in the brief.';
+
+      if (/\b(before|next month|october|january|weeks?|days?|urgent|asap|deadline|launch|ready)\b/.test(quoteLower)) {
+        category = 'Unclear deadline';
+        if (/\b(urgent|asap|rush)\b/.test(quoteLower) || /\b(1?\d|20|21)\s+days?\b/.test(quoteLower)) {
+          level = 'High';
+        }
+        mitigation = 'Confirm the exact target date, client review turnaround, and whether rush delivery applies.';
+      } else if (/\b(text|copy|content|not yet decided|undecided)\b/.test(quoteLower)) {
+        category = 'Missing content';
+        mitigation = 'Clarify whether the client supplies final copy or if copywriting should be quoted separately.';
+      } else if (/\b(mailchimp|squarespace|shopify|wordpress|payment|stripe|api)\b/.test(quoteLower)) {
+        category = 'Dependency';
+        mitigation = 'Verify platform ownership, API access, and integration requirements before committing to estimates.';
+      } else if (/\b(modern|minimal|clean|timeless|trendy|simple)\b/.test(quoteLower)) {
+        level = 'Low';
+        mitigation = 'Request 2–3 reference examples and explicitly list what is included in the design scope.';
+      }
+
+      addRisk('unclear:' + u.id, {
+        level: level,
+        category: category,
+        title: quote,
+        reason: u.explanation || 'This requirement needs clarification before quoting.',
+        mitigation: mitigation,
+        status: 'Open',
         sourceId: u.id,
         sourceType: 'unclear'
       });
     });
+
+    // 3. Conflicting requirements
+    var hasClientProvidesAssets = /\b(client will provide|already have our|provide product images|photos ready)\b/i.test(text) ||
+      confirmed.some(function (c) { return c.category === 'Responsibility'; });
+    var hasUndecidedContent = /\b(content is not yet decided|not yet decided|help with text|content.*tbd|copy.*tbd)\b/i.test(text);
+
+    if (hasClientProvidesAssets && hasUndecidedContent) {
+      addRisk('conflict:content_responsibility', {
+        level: 'High',
+        category: 'Conflicting requirements',
+        title: 'Client asset handover conflicts with undecided content',
+        reason: 'The request states the client will supply media/assets, while website copy or content remains undecided.',
+        mitigation: 'Separate image handover from copywriting deliverables and set a firm content freeze date.',
+        status: 'Open',
+        sourceType: 'conflict'
+      });
+    } else if (hasUndecidedContent) {
+      addRisk('text:missing_content', {
+        level: 'High',
+        category: 'Missing content',
+        title: 'Website content not yet decided',
+        reason: 'Pages cannot be finalized or tested accurately while copy and content remain undecided.',
+        mitigation: 'Add a content freeze milestone and clarify whether placeholder text or copywriting is included.',
+        status: 'Open',
+        sourceType: 'analysis'
+      });
+    }
+
+    var hasPlatformUncertain = /\b(not sure yet if|stay on squarespace or switch|maybe connect|or switch)\b/i.test(text);
+    var hasSpecificFeature = confirmed.some(function (c) { return c.category === 'Feature' || c.category === 'Deliverable'; });
+    if (hasPlatformUncertain && hasSpecificFeature) {
+      addRisk('conflict:platform_vs_features', {
+        level: 'Medium',
+        category: 'Conflicting requirements',
+        title: 'Platform choice undecided despite specific feature scope',
+        reason: 'Deliverables and integrations depend on whether the build stays on the current platform or migrates.',
+        mitigation: 'Confirm platform selection before finalizing architecture, estimates, or integration scope.',
+        status: 'Open',
+        sourceType: 'conflict'
+      });
+    }
+
+    var hasSimpleClaim = /\b(nothing crazy|simple|just clean|quick quote|minimal)\b/i.test(text);
+    var complexScopeCount = confirmed.length;
+    var hasHeavyFeatures = /\b(e-?commerce|payment gateway|checkout|shopping cart|ios and android|live walk maps)\b/i.test(text);
+    var daysMatch = lower.match(/\bwithin\s+(\d+)\s+days?\b|\b(\d+)\s+days?\b/);
+    var weeksMatch = lower.match(/\bin\s+(\d+)\s+weeks?\b/);
+    var tightDays = daysMatch ? parseInt(daysMatch[1] || daysMatch[2], 10) : null;
+    var tightWeeks = weeksMatch ? parseInt(weeksMatch[1], 10) : null;
+    var isTightTimeline = (tightDays !== null && tightDays <= 25) || (tightWeeks !== null && tightWeeks <= 8) || /\b(urgent|asap|rush)\b/i.test(text);
+    var budgetMatch = text.match(/\$\s?([\d,]+)/);
+    var statedBudget = budgetMatch ? parseInt(budgetMatch[1].replace(/,/g, ''), 10) : null;
+    var isLowBudgetHeavy = statedBudget !== null && statedBudget <= 5000 && (hasHeavyFeatures || complexScopeCount >= 3);
+
+    if (hasSimpleClaim && (hasHeavyFeatures || complexScopeCount >= 4)) {
+      addRisk('conflict:simplicity_vs_scope', {
+        level: 'Medium',
+        category: 'Conflicting requirements',
+        title: 'Requested simplicity conflicts with multi-part scope',
+        reason: 'The client describes the build as simple or lightweight while requesting multiple deliverables or integrations.',
+        mitigation: 'Walk through each requested page and feature line-by-line to align expectations on effort and cost.',
+        status: 'Open',
+        sourceType: 'conflict'
+      });
+    }
+
+    if ((hasHeavyFeatures && isTightTimeline) || isLowBudgetHeavy) {
+      addRisk('conflict:constraints_vs_scope', {
+        level: 'High',
+        category: 'Conflicting requirements',
+        title: isLowBudgetHeavy ? 'Stated budget conflicts with multi-platform scope' : 'Tight timeline conflicts with multi-feature scope',
+        reason: isLowBudgetHeavy
+          ? 'Delivering the requested scope (' + complexScopeCount + ' confirmed items) on a $' + statedBudget.toLocaleString() + ' budget requires prioritization.'
+          : 'Delivering full functionality (' + complexScopeCount + ' confirmed items) within the stated short timeframe increases delivery risk.',
+        mitigation: 'Propose a phased MVP rollout or adjust timeline and budget before signing off on scope.',
+        status: 'Open',
+        sourceType: 'conflict'
+      });
+    } else if (hasHeavyFeatures && complexScopeCount >= 4) {
+      addRisk('text:unrealistic', {
+        level: 'Medium',
+        category: 'Unrealistic expectations',
+        title: 'Complex feature scope requires phasing',
+        reason: 'Multiple interconnected deliverables and integrations require structured milestones and buffer time.',
+        mitigation: 'Propose a phased rollout (core MVP first) and include integration testing buffers.',
+        status: 'Open',
+        sourceType: 'analysis'
+      });
+    }
+
+    var distinctMonths = text.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/gi) || [];
+    if ((distinctMonths.length >= 2) || (distinctMonths.length >= 1 && (tightDays !== null || tightWeeks !== null))) {
+      addRisk('conflict:timeline_dates', {
+        level: 'High',
+        category: 'Conflicting requirements',
+        title: 'Multiple or conflicting timeline targets mentioned',
+        reason: 'The request references competing target timeframes that must be reconciled into one launch date.',
+        mitigation: 'Confirm one authoritative launch deadline and align all milestone dates to it.',
+        status: 'Open',
+        sourceType: 'conflict'
+      });
+    }
+
+    // 4. Dependencies from request text
+    if (/\b(payment gateway|stripe|paypal|mailchimp|squarespace|whatsapp|app store|hosting|domain)\b/i.test(text)) {
+      addRisk('text:dependency_external', {
+        level: 'Medium',
+        category: 'Dependency',
+        title: 'Third-party platform or gateway dependency',
+        reason: 'External accounts, API keys, or approval processes can delay testing and launch if not ready early.',
+        mitigation: 'Request client account credentials, sandbox access, and provider confirmation in week 1.',
+        status: 'Open',
+        sourceType: 'analysis'
+      });
+    }
+
+    if (/\b(client will provide|already have our)\b/i.test(text)) {
+      var assetsReady = /\balready have\b/i.test(text);
+      addRisk('text:dependency_client_assets', {
+        level: assetsReady ? 'Low' : 'Medium',
+        category: 'Dependency',
+        title: 'Client-supplied media & assets dependency',
+        reason: assetsReady
+          ? 'Client states assets are ready, though file formats and resolutions still need verification.'
+          : 'Project completion depends on timely delivery of client-provided images and brand assets.',
+        mitigation: 'Collect and audit all client media files before build begins, with a clear asset handover date.',
+        status: 'Open',
+        sourceType: 'analysis'
+      });
+    }
+
+    // 5. Important unanswered client questions (custom or unlinked Blocker/Important questions)
+    questions.forEach(function (q) {
+      if (!q || (q.priority !== 'Blocker' && q.priority !== 'Important')) return;
+      var sourceKey = q.sourceId && q.sourceType ? (q.sourceType + ':' + q.sourceId) : null;
+      if (sourceKey && seenKeys[sourceKey]) return;
+      addRisk('question:' + q.id, {
+        level: q.priority === 'Blocker' ? 'High' : 'Medium',
+        category: 'Unanswered question',
+        title: 'Unanswered ' + q.priority.toLowerCase() + ' client question',
+        reason: q.text + (q.reason ? ' — ' + q.reason : ''),
+        mitigation: 'Send this question to the client and record their decision before finalizing scope.',
+        status: 'Open',
+        sourceId: q.id,
+        sourceType: 'question'
+      });
+    });
+
+    var order = { High: 0, Medium: 1, Low: 2 };
+    risks.sort(function (a, b) {
+      return (order[a.level] !== undefined ? order[a.level] : 1) - (order[b.level] !== undefined ? order[b.level] : 1);
+    });
     return risks;
+  }
+
+  function syncRiskRadar(project) {
+    var dismissed = {};
+    (project.dismissedRiskKeys || []).forEach(function (k) { dismissed[k] = true; });
+
+    var existing = Array.isArray(project.riskRadar) ? project.riskRadar : [];
+    var existingByKey = {};
+    var customRisks = [];
+
+    existing.forEach(function (item) {
+      if (!item) return;
+      if (item.custom) {
+        customRisks.push({
+          id: item.id || generateId('risk'),
+          key: item.key || ('custom:' + (item.id || generateId('risk'))),
+          title: item.title || 'Custom risk',
+          reason: item.reason || '',
+          level: normalizeRiskLevel(item.level),
+          category: item.category || 'Custom risk',
+          mitigation: item.mitigation || '',
+          status: normalizeRiskStatus(item.status),
+          custom: true,
+          manuallyEdited: true
+        });
+        return;
+      }
+      var k = item.key || (item.sourceType && item.sourceId ? (item.sourceType + ':' + item.sourceId) : null);
+      if (k) existingByKey[k] = item;
+    });
+
+    var candidates = computeRiskRadar(project);
+    var nextRisks = [];
+    var matchedKeys = {};
+
+    candidates.forEach(function (cand) {
+      if (dismissed[cand.key]) return;
+      matchedKeys[cand.key] = true;
+      var prev = existingByKey[cand.key];
+      if (prev) {
+        nextRisks.push({
+          id: prev.id || generateId('risk'),
+          key: cand.key,
+          title: prev.manuallyEdited ? (prev.title || cand.title) : cand.title,
+          reason: prev.manuallyEdited ? (prev.reason !== undefined ? prev.reason : cand.reason) : cand.reason,
+          level: prev.manuallyEdited ? normalizeRiskLevel(prev.level) : cand.level,
+          category: prev.manuallyEdited ? (prev.category || cand.category) : cand.category,
+          mitigation: prev.manuallyEdited ? (prev.mitigation !== undefined ? prev.mitigation : cand.mitigation) : cand.mitigation,
+          status: normalizeRiskStatus(prev.status),
+          sourceId: cand.sourceId,
+          sourceType: cand.sourceType,
+          manuallyEdited: !!prev.manuallyEdited,
+          custom: false
+        });
+      } else {
+        nextRisks.push({
+          id: generateId('risk'),
+          key: cand.key,
+          title: cand.title,
+          reason: cand.reason,
+          level: cand.level,
+          category: cand.category,
+          mitigation: cand.mitigation,
+          status: 'Open',
+          sourceId: cand.sourceId,
+          sourceType: cand.sourceType,
+          manuallyEdited: false,
+          custom: false
+        });
+      }
+    });
+
+    // Preserve any non-custom risks that were manually edited or marked Monitoring/Resolved even if underlying item changed
+    existing.forEach(function (prev) {
+      if (!prev || prev.custom) return;
+      var k = prev.key || (prev.sourceType && prev.sourceId ? (prev.sourceType + ':' + prev.sourceId) : null);
+      if (k && !matchedKeys[k] && !dismissed[k] && (prev.manuallyEdited || prev.status === 'Monitoring' || prev.status === 'Resolved')) {
+        nextRisks.push({
+          id: prev.id || generateId('risk'),
+          key: k,
+          title: prev.title || 'Project risk',
+          reason: prev.reason || '',
+          level: normalizeRiskLevel(prev.level),
+          category: prev.category || 'Scope ambiguity',
+          mitigation: prev.mitigation || '',
+          status: normalizeRiskStatus(prev.status),
+          sourceId: prev.sourceId,
+          sourceType: prev.sourceType,
+          manuallyEdited: !!prev.manuallyEdited,
+          custom: false
+        });
+      }
+    });
+
+    customRisks.forEach(function (cr) {
+      nextRisks.push(cr);
+    });
+
+    var statusOrder = { Open: 0, Monitoring: 1, Resolved: 2 };
+    var levelOrder = { High: 0, Medium: 1, Low: 2 };
+    nextRisks.sort(function (a, b) {
+      var sDiff = (statusOrder[a.status] !== undefined ? statusOrder[a.status] : 0) -
+        (statusOrder[b.status] !== undefined ? statusOrder[b.status] : 0);
+      if (sDiff !== 0) return sDiff;
+      return (levelOrder[a.level] !== undefined ? levelOrder[a.level] : 1) -
+        (levelOrder[b.level] !== undefined ? levelOrder[b.level] : 1);
+    });
+
+    project.riskRadar = nextRisks;
+    project.riskRadarInitialized = true;
   }
 
   function ensureIds(project) {
@@ -289,8 +665,10 @@
       }
 
       if (item.proposed && !item.sourceId) {
+        if (item.extraKey) bySourceId[item.extraKey] = true;
         nextDod.push({
           id: item.id || generateId('dod'),
+          extraKey: item.extraKey || null,
           text: text,
           done: !!item.done,
           proposed: true,
@@ -316,7 +694,7 @@
           id: item.id || generateId('dod'),
           sourceId: sid,
           source: confirmedMap[sid].quote || confirmedMap[sid].text,
-          text: item.manuallyEdited ? text : ('Complete: ' + confirmedMap[sid].text),
+          text: item.manuallyEdited ? text : formatDodCriterion(confirmedMap[sid]),
           done: !!item.done,
           manuallyEdited: !!item.manuallyEdited
         });
@@ -330,26 +708,29 @@
           id: generateId('dod'),
           sourceId: c.id,
           source: c.quote || c.text,
-          text: 'Complete: ' + c.text,
+          text: formatDodCriterion(c),
           done: false
         });
       }
     });
 
-    // Add default project-type proposed checks once (or on rebuild if none exist)
-    if (!project.dodInitialized) {
-      var extras = buildProjectTypeExtras(project.projectType);
-      extras.forEach(function (extraText, idx) {
-        var extraId = 'extra_' + idx;
-        if (!dismissed[extraId] && !nextDod.some(function (d) { return d.text === extraText; })) {
+    // Add requirement-derived and project-type proposed checks once when project has content
+    if (!project.dodInitialized && (project.originalText || project.confirmed.length > 0)) {
+      var extras = buildRequirementExtras(project);
+      extras.forEach(function (extraText) {
+        var extraKey = 'extra:' + extraText.toLowerCase().slice(0, 48);
+        if (!dismissed[extraKey] && !bySourceId[extraKey] && !nextDod.some(function (d) { return d.text === extraText; })) {
           nextDod.push({
             id: generateId('dod_extra'),
+            extraKey: extraKey,
             text: extraText,
             done: false,
             proposed: true
           });
         }
       });
+      project.dodInitialized = true;
+    } else if (!project.dodInitialized) {
       project.dodInitialized = true;
     }
 
@@ -532,7 +913,9 @@
       questions: Array.isArray(p.questions) ? p.questions : [],
       questionsInitialized: Boolean(p.questionsInitialized || (Array.isArray(p.questions) && p.questions.length > 0)),
       dismissedQuestionSourceIds: Array.isArray(p.dismissedQuestionSourceIds) ? p.dismissedQuestionSourceIds : [],
-      riskRadar: [],
+      riskRadar: Array.isArray(p.riskRadar) ? p.riskRadar : [],
+      riskRadarInitialized: Boolean(p.riskRadarInitialized || (Array.isArray(p.riskRadar) && p.riskRadar.length > 0)),
+      dismissedRiskKeys: Array.isArray(p.dismissedRiskKeys) ? p.dismissedRiskKeys : [],
       hasUserDraft: Boolean(p.hasUserDraft || (p.originalText && !p.isDefaultFallback)),
       projectId: typeof p.projectId === 'string' && p.projectId ? p.projectId : null,
       createdAt: typeof p.createdAt === 'number' ? p.createdAt : null,
@@ -546,7 +929,7 @@
     syncChecklist(merged);
     syncDodItems(merged);
     syncQuestions(merged);
-    merged.riskRadar = computeRiskRadar(merged);
+    syncRiskRadar(merged);
 
     if (!merged.briefSummaryEdited && !merged.briefSummary) {
       merged.briefSummary = buildDefaultSummary(merged);
@@ -905,8 +1288,9 @@
       var next = [];
       project.dodItems.forEach(function (item) {
         if (item.id === id) {
-          if (item.sourceId && project.dismissedDodSourceIds.indexOf(item.sourceId) === -1) {
-            project.dismissedDodSourceIds.push(item.sourceId);
+          var dismissKey = item.sourceId || item.extraKey;
+          if (dismissKey && project.dismissedDodSourceIds.indexOf(dismissKey) === -1) {
+            project.dismissedDodSourceIds.push(dismissKey);
           }
         } else {
           next.push(item);
@@ -914,6 +1298,80 @@
       });
       project.dodItems = next;
     });
+  }
+
+  function updateRiskItem(id, updates) {
+    if (!id || !updates || typeof updates !== 'object') return getProject();
+    return mutateProject(function (project) {
+      project.riskRadarInitialized = true;
+      for (var i = 0; i < project.riskRadar.length; i++) {
+        var item = project.riskRadar[i];
+        if (item.id === id) {
+          if (typeof updates.status === 'string') {
+            item.status = normalizeRiskStatus(updates.status);
+          }
+          if (typeof updates.level === 'string') {
+            item.level = normalizeRiskLevel(updates.level);
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.title === 'string') {
+            item.title = updates.title;
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.reason === 'string') {
+            item.reason = updates.reason;
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.mitigation === 'string') {
+            item.mitigation = updates.mitigation;
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.category === 'string') {
+            item.category = updates.category;
+            item.manuallyEdited = true;
+          }
+          break;
+        }
+      }
+    }, 'risk');
+  }
+
+  function addRiskItem(item) {
+    var entry = clone(item || {});
+    return mutateProject(function (project) {
+      project.riskRadarInitialized = true;
+      var id = entry.id || generateId('risk');
+      project.riskRadar.unshift({
+        id: id,
+        key: 'custom:' + id,
+        title: entry.title || 'Project risk',
+        reason: entry.reason || 'Potential scope or delivery risk identified during review.',
+        level: normalizeRiskLevel(entry.level),
+        category: entry.category || 'Custom risk',
+        mitigation: entry.mitigation || 'Discuss mitigation steps with the client before starting.',
+        status: normalizeRiskStatus(entry.status),
+        custom: true,
+        manuallyEdited: true
+      });
+    }, 'risk');
+  }
+
+  function deleteRiskItem(id) {
+    if (!id) return getProject();
+    return mutateProject(function (project) {
+      project.riskRadarInitialized = true;
+      var next = [];
+      project.riskRadar.forEach(function (item) {
+        if (item.id === id) {
+          if (!item.custom && item.key && project.dismissedRiskKeys.indexOf(item.key) === -1) {
+            project.dismissedRiskKeys.push(item.key);
+          }
+        } else {
+          next.push(item);
+        }
+      });
+      project.riskRadar = next;
+    }, 'risk');
   }
 
   function rebuildBrief(options) {
@@ -925,7 +1383,9 @@
       }
       project.reviewDirty = false;
       project.briefBuilt = true;
-      project.dismissedDodSourceIds = [];
+      if (!project.dodItems || !project.dodItems.length) {
+        project.dismissedDodSourceIds = [];
+      }
       project.dodInitialized = false;
     }, 'brief');
   }
@@ -957,6 +1417,9 @@
       questions: [],
       questionsInitialized: false,
       dismissedQuestionSourceIds: [],
+      riskRadar: [],
+      riskRadarInitialized: false,
+      dismissedRiskKeys: [],
       projectId: payload.projectId || (reuseExisting ? current.projectId : null),
       createdAt: payload.createdAt || (reuseExisting ? current.createdAt : null),
       status: payload.status || (reuseExisting ? current.status : 'active'),
@@ -991,6 +1454,9 @@
       checklistInitialized: true,
       questions: [],
       questionsInitialized: true,
+      riskRadar: [],
+      riskRadarInitialized: true,
+      dismissedRiskKeys: [],
       hasUserDraft: false
     });
     memoryProject = clone(emptyDraft);
@@ -1039,6 +1505,9 @@
     updateDefinitionOfDone: updateDefinitionOfDone,
     addDefinitionOfDone: addDefinitionOfDone,
     deleteDefinitionOfDone: deleteDefinitionOfDone,
+    updateRiskItem: updateRiskItem,
+    addRiskItem: addRiskItem,
+    deleteRiskItem: deleteRiskItem,
     rebuildBrief: rebuildBrief,
     resetProject: resetProject,
     subscribe: subscribe

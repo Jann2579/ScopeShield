@@ -251,7 +251,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Risk Alerts & Scope Change Alerts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg items-start">
-        <!-- Risk Alerts -->
+        <!-- Risk Alerts (Risk Radar) -->
         <section class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
           <header class="flex items-center justify-between gap-sm">
             <div class="flex items-center gap-sm">
@@ -259,12 +259,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="material-symbols-outlined text-[20px] text-missing" aria-hidden="true">warning</span>
               </span>
               <div class="flex flex-col">
-                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Risk Alerts</h2>
-                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Detected from missing &amp; unclear items</p>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Risk Radar</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Severity, explanation &amp; suggested mitigations</p>
               </div>
             </div>
             <span id="risk-alerts-count" class="px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">0</span>
           </header>
+
+          <div id="risk-severity-pills" class="hidden flex flex-wrap items-center gap-xs"></div>
 
           <div id="risk-alerts-list" class="flex flex-col gap-sm"></div>
         </section>
@@ -287,6 +289,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div id="scope-alerts-list" class="flex flex-col gap-sm"></div>
         </section>
       </div>
+
+      <!-- Definition of Done Overview -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+        <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="w-9 h-9 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">checklist</span>
+            </span>
+            <div class="flex flex-col">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Definition of Done</h2>
+              <p id="dod-card-subtitle" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                Completion criteria generated from your original project requirements.
+              </p>
+            </div>
+          </div>
+
+          <div id="dod-card-actions" class="hidden flex flex-wrap items-center gap-sm">
+            <select id="dod-project-select" aria-label="Select project for Definition of Done" class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"></select>
+            <button id="dash-export-dod-txt" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Export (.txt)</span>
+            </button>
+            <button id="dash-export-dod-md" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Export (.md)</span>
+            </button>
+            <button id="dash-open-dod-btn" type="button" class="inline-flex items-center gap-1.5 px-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Edit in Draft brief</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="dod-progress-wrap" class="hidden flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span id="dod-selected-project-label" class="font-label text-label-md text-on-surface" data-design-text-token="label-md"></span>
+            <span id="dod-card-progress-pill" class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">0 of 0 completed</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+            <div id="dod-card-progress-bar" class="h-full bg-confirmed transition-all duration-surface-enter" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="dod-dashboard-list" class="flex flex-col gap-xs"></div>
+      </section>
 
       <!-- Recent Projects -->
       <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
@@ -315,6 +362,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var store = window.ScopeShieldStore;
+      var selectedDodProjectId = null;
 
       function escapeHtml(str) {
         return String(str)
@@ -322,6 +370,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function triggerDownload(filename, content) {
+        var link = document.createElement('a');
+        link.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function buildDodExportText(proj, isMarkdown) {
+        var st = (proj && proj.state) || {};
+        var items = Array.isArray(st.dodItems) ? st.dodItems : [];
+        var doneCount = items.filter(function (d) { return !!d.done; }).length;
+        var lines = [];
+        lines.push((isMarkdown ? '# ' : '') + 'Definition of Done: ' + (proj.name || proj.projectType || 'Project'));
+        lines.push('Project type: ' + (proj.projectType || 'Freelance project'));
+        lines.push('Progress: ' + doneCount + ' of ' + items.length + ' completed');
+        lines.push('');
+        items.forEach(function (d) {
+          lines.push('- [' + (d.done ? 'x' : ' ') + '] ' + d.text);
+        });
+        return lines.join('\n');
       }
 
       function formatTimestamp(ts) {
@@ -398,63 +470,111 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             'Analyze a client request to see confirmed, unclear, and missing requirements.';
         }
 
-        // Risk Alerts
+        // Risk Alerts (Risk Radar)
         var riskCountEl = document.getElementById('risk-alerts-count');
+        var riskPillsEl = document.getElementById('risk-severity-pills');
         var riskListEl = document.getElementById('risk-alerts-list');
-        riskCountEl.textContent = String(metrics.riskAlerts.length);
+        var unresolvedRisks = metrics.riskAlerts.filter(function (r) { return (r.status || 'Open') !== 'Resolved'; });
+        riskCountEl.textContent = String(unresolvedRisks.length);
         riskListEl.innerHTML = '';
 
         if (!metrics.riskAlerts.length) {
+          riskPillsEl.classList.add('hidden');
+          riskPillsEl.innerHTML = '';
           riskListEl.innerHTML =
             '<div class="rounded-md border border-outline-variant bg-surface-subtle/50 p-md flex items-start gap-sm">' +
               '<span class="material-symbols-outlined text-[20px] text-confirmed shrink-0 mt-0.5" aria-hidden="true">verified</span>' +
               '<div class="flex flex-col gap-xs">' +
                 '<p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">No risk alerts detected</p>' +
-                '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Risk alerts appear automatically when active projects have missing or unclear requirements.</p>' +
+                '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Risk Radar flags missing, unclear, or conflicting requirements and unanswered client questions automatically.</p>' +
               '</div>' +
             '</div>';
         } else {
-          metrics.riskAlerts.slice(0, 8).forEach(function (alert) {
+          var openCnt = metrics.riskAlerts.filter(function (r) { return (r.status || 'Open') === 'Open'; }).length;
+          var monCnt = metrics.riskAlerts.filter(function (r) { return r.status === 'Monitoring'; }).length;
+          var resCnt = metrics.riskAlerts.filter(function (r) { return r.status === 'Resolved'; }).length;
+          var highCount = unresolvedRisks.filter(function (r) { return r.level === 'High'; }).length;
+          var medCount = unresolvedRisks.filter(function (r) { return r.level === 'Medium'; }).length;
+          var lowCount = unresolvedRisks.filter(function (r) { return r.level === 'Low'; }).length;
+          riskPillsEl.classList.remove('hidden');
+          riskPillsEl.innerHTML =
+            (openCnt ? '<span class="px-2.5 py-0.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-sm tabular-nums">' + openCnt + ' Open</span>' : '') +
+            (monCnt ? '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-primary font-label text-label-sm tabular-nums">' + monCnt + ' Monitoring</span>' : '') +
+            (resCnt ? '<span class="px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm tabular-nums">' + resCnt + ' Resolved</span>' : '') +
+            (highCount ? '<span class="px-2.5 py-0.5 rounded-full bg-missing-container/60 text-on-missing-container font-label text-label-sm tabular-nums">' + highCount + ' High</span>' : '') +
+            (medCount ? '<span class="px-2.5 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm tabular-nums">' + medCount + ' Medium</span>' : '') +
+            (lowCount ? '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm tabular-nums">' + lowCount + ' Low</span>' : '');
+
+          metrics.riskAlerts.slice(0, 6).forEach(function (alert) {
             var isHigh = alert.level === 'High';
+            var isLow = alert.level === 'Low';
+            var status = alert.status || 'Open';
             var badgeCls = isHigh
               ? 'bg-missing-container text-on-missing-container'
-              : 'bg-unclear-container text-on-unclear-container';
-            var iconName = isHigh ? 'error' : 'help';
-            var iconCls = isHigh ? 'text-missing' : 'text-unclear';
+              : (isLow ? 'bg-surface-subtle border border-outline-variant text-on-surface-muted' : 'bg-unclear-container text-on-unclear-container');
+            var statusCls = status === 'Resolved'
+              ? 'bg-confirmed-container text-on-confirmed-container'
+              : (status === 'Monitoring' ? 'bg-surface-subtle border border-outline-variant text-primary' : 'bg-unclear-container text-on-unclear-container');
+            var iconName = isHigh ? 'error' : (isLow ? 'info' : 'help');
+            var iconCls = isHigh ? 'text-missing' : (isLow ? 'text-primary' : 'text-unclear');
 
             var row = document.createElement('div');
-            row.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-xs';
+            row.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-xs ' + (status === 'Resolved' ? 'opacity-80' : '');
             row.innerHTML =
-              '<div class="flex items-start justify-between gap-sm">' +
+              '<div class="flex flex-wrap items-start justify-between gap-sm">' +
                 '<div class="flex flex-col gap-xs">' +
-                  '<span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">' + escapeHtml(alert.projectName) + '</span>' +
+                  '<div class="flex flex-wrap items-center gap-xs">' +
+                    '<span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">' + escapeHtml(alert.projectName) + '</span>' +
+                    (alert.category ? '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">' + escapeHtml(alert.category) + '</span>' : '') +
+                  '</div>' +
                   '<p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">' + escapeHtml(alert.title) + '</p>' +
                 '</div>' +
-                '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm shrink-0 ' + badgeCls + '" data-design-text-token="label-sm">' +
-                  '<span class="material-symbols-outlined text-[14px] ' + iconCls + '" aria-hidden="true">' + iconName + '</span>' +
-                  escapeHtml(alert.level + ' risk') +
-                '</span>' +
+                '<div class="flex flex-wrap items-center gap-xs shrink-0">' +
+                  '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm ' + badgeCls + '" data-design-text-token="label-sm">' +
+                    '<span class="material-symbols-outlined text-[14px] ' + iconCls + '" aria-hidden="true">' + iconName + '</span>' +
+                    escapeHtml(alert.level + ' risk') +
+                  '</span>' +
+                  '<select aria-label="Risk status" class="dash-risk-status px-2.5 py-0.5 rounded-full font-label text-label-sm border border-transparent hover:border-outline cursor-pointer ' + statusCls + '" data-project-id="' + escapeHtml(alert.projectId) + '" data-risk-id="' + escapeHtml(alert.id || '') + '">' +
+                    '<option value="Open"' + (status === 'Open' ? ' selected' : '') + '>Open</option>' +
+                    '<option value="Monitoring"' + (status === 'Monitoring' ? ' selected' : '') + '>Monitoring</option>' +
+                    '<option value="Resolved"' + (status === 'Resolved' ? ' selected' : '') + '>Resolved</option>' +
+                  '</select>' +
+                '</div>' +
               '</div>' +
               '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(alert.reason) + '</p>' +
+              (alert.mitigation
+                ? '<p class="rounded-sm bg-surface-subtle/60 border border-outline-variant px-2.5 py-1.5 font-body text-body-sm text-on-surface"><strong class="font-label text-label-sm text-primary">Mitigation:</strong> ' + escapeHtml(alert.mitigation) + '</p>'
+                : '') +
               '<div class="pt-xs">' +
                 '<button type="button" class="open-risk-btn inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline" data-project-id="' + escapeHtml(alert.projectId) + '">' +
-                  '<span>Inspect in Draft brief</span>' +
+                  '<span>Review &amp; edit in Risk Radar</span>' +
                   '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>' +
                 '</button>' +
               '</div>';
             riskListEl.appendChild(row);
           });
 
-          if (metrics.riskAlerts.length > 8) {
+          if (metrics.riskAlerts.length > 6) {
             var moreNote = document.createElement('p');
             moreNote.className = 'font-body text-body-sm text-on-surface-muted pt-xs';
-            moreNote.textContent = '+' + (metrics.riskAlerts.length - 8) + ' more risk items across active projects.';
+            moreNote.textContent = '+' + (metrics.riskAlerts.length - 6) + ' more risk items across active projects.';
             riskListEl.appendChild(moreNote);
           }
 
+          riskListEl.querySelectorAll('.dash-risk-status').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              store.updateRiskItem(
+                sel.getAttribute('data-project-id'),
+                sel.getAttribute('data-risk-id'),
+                { status: sel.value }
+              );
+              renderDashboard();
+            });
+          });
+
           riskListEl.querySelectorAll('.open-risk-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              openProjectInStep(btn.getAttribute('data-project-id'), '../step-3-draft-brief/Step3DraftBrief.html');
+              openProjectInStep(btn.getAttribute('data-project-id'), '../step-3-draft-brief/Step3DraftBrief.html#risk-radar');
             });
           });
         }
@@ -514,6 +634,81 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           });
         }
 
+        // Definition of Done Overview
+        var dodActionsEl = document.getElementById('dod-card-actions');
+        var dodProgressWrap = document.getElementById('dod-progress-wrap');
+        var dodListEl = document.getElementById('dod-dashboard-list');
+        var dodSelectEl = document.getElementById('dod-project-select');
+        dodListEl.innerHTML = '';
+
+        if (!metrics.recentProjects.length) {
+          selectedDodProjectId = null;
+          dodActionsEl.classList.add('hidden');
+          dodProgressWrap.classList.add('hidden');
+          dodListEl.innerHTML =
+            '<div class="rounded-md border border-outline-variant bg-surface-subtle/50 p-md flex items-start gap-sm">' +
+              '<span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" aria-hidden="true">checklist</span>' +
+              '<div class="flex flex-col gap-xs">' +
+                '<p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">No Definition of Done criteria yet</p>' +
+                '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Create and analyze a project to automatically generate an editable Definition of Done checklist you can track and export.</p>' +
+              '</div>' +
+            '</div>';
+        } else {
+          var validSelected = metrics.recentProjects.some(function (p) { return p.id === selectedDodProjectId; });
+          if (!validSelected) {
+            selectedDodProjectId = (latestActive && latestActive.id) || metrics.recentProjects[0].id;
+          }
+          var dodProj = metrics.recentProjects.filter(function (p) { return p.id === selectedDodProjectId; })[0];
+          var dodItems = (dodProj && dodProj.state && Array.isArray(dodProj.state.dodItems)) ? dodProj.state.dodItems : [];
+          var dodDoneCount = dodItems.filter(function (d) { return !!d.done; }).length;
+          var dodPct = dodItems.length ? Math.round((dodDoneCount / dodItems.length) * 100) : 0;
+
+          dodActionsEl.classList.remove('hidden');
+          dodProgressWrap.classList.remove('hidden');
+          dodSelectEl.innerHTML = metrics.recentProjects.map(function (p) {
+            return '<option value="' + escapeHtml(p.id) + '"' + (p.id === dodProj.id ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>';
+          }).join('');
+          dodSelectEl.onchange = function () {
+            selectedDodProjectId = dodSelectEl.value;
+            renderDashboard();
+          };
+
+          document.getElementById('dod-selected-project-label').textContent = dodProj.name + ' · ' + dodProj.projectType;
+          document.getElementById('dod-card-progress-pill').textContent = dodDoneCount + ' of ' + dodItems.length + ' completed (' + dodPct + '%)';
+          document.getElementById('dod-card-progress-bar').style.width = dodPct + '%';
+
+          document.getElementById('dash-open-dod-btn').onclick = function () {
+            openProjectInStep(dodProj.id, '../step-3-draft-brief/Step3DraftBrief.html#definition-of-done');
+          };
+          document.getElementById('dash-export-dod-txt').onclick = function () {
+            triggerDownload('scopeshiel-definition-of-done.txt', buildDodExportText(dodProj, false));
+          };
+          document.getElementById('dash-export-dod-md').onclick = function () {
+            triggerDownload('scopeshiel-definition-of-done.md', buildDodExportText(dodProj, true));
+          };
+
+          if (!dodItems.length) {
+            dodListEl.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-xs">No Definition of Done items for this project yet. Open Draft brief to add criteria.</p>';
+          } else {
+            dodItems.forEach(function (item) {
+              var row = document.createElement('label');
+              row.className = 'rounded-md border border-outline-variant bg-surface p-3 flex items-start gap-sm cursor-pointer hover:bg-surface-subtle/40 transition-colors duration-state-change';
+              row.innerHTML =
+                '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' class="dash-dod-cb mt-0.5 w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0" data-dod-id="' + escapeHtml(item.id) + '" />' +
+                '<span class="flex-1 font-body text-body-sm ' + (item.done ? 'line-through text-on-surface-muted' : 'text-on-surface') + '">' + escapeHtml(item.text) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full font-label text-label-sm ' + (item.done ? 'bg-confirmed-container text-on-confirmed-container' : 'bg-unclear-container text-on-unclear-container') + ' shrink-0">' + (item.done ? 'Complete' : 'Incomplete') + '</span>';
+              dodListEl.appendChild(row);
+            });
+
+            dodListEl.querySelectorAll('.dash-dod-cb').forEach(function (cb) {
+              cb.addEventListener('change', function () {
+                store.toggleDodItem(dodProj.id, cb.getAttribute('data-dod-id'));
+                renderDashboard();
+              });
+            });
+          }
+        }
+
         // Recent Projects
         var recentCountEl = document.getElementById('recent-projects-count');
         var recentListEl = document.getElementById('recent-projects-list');
@@ -549,6 +744,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var confCount = Array.isArray(st.confirmed) ? st.confirmed.length : 0;
             var uncCount = Array.isArray(st.unclear) ? st.unclear.length : 0;
             var misCount = Array.isArray(st.missing) ? st.missing.length : 0;
+            var dodArr = Array.isArray(st.dodItems) ? st.dodItems : [];
+            var dodDone = dodArr.filter(function (d) { return !!d.done; }).length;
+            var riskArr = Array.isArray(proj.risks) ? proj.risks : [];
+            var riskCount = riskArr.filter(function (r) { return (r.status || 'Open') !== 'Resolved'; }).length;
 
             var statusPillCls = isCompleted
               ? 'bg-confirmed-container text-on-confirmed-container'
@@ -570,6 +769,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-md font-body text-body-sm text-on-surface-muted">' +
                   '<span class="tabular-nums">' + confCount + ' confirmed · ' + uncCount + ' unclear · ' + misCount + ' missing</span>' +
+                  '<span class="tabular-nums">' + dodDone + '/' + dodArr.length + ' DoD</span>' +
+                  '<span class="tabular-nums">' + riskCount + ' open ' + (riskCount === 1 ? 'risk' : 'risks') + '</span>' +
                   '<span class="tabular-nums">' + pendingCount + ' pending ' + (pendingCount === 1 ? 'decision' : 'decisions') + '</span>' +
                   '<span>Updated ' + escapeHtml(formatTimestamp(proj.updatedAt)) + '</span>' +
                 '</div>' +

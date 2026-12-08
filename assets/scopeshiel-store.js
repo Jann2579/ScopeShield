@@ -73,22 +73,37 @@
   }
 
   function extractRisks(state) {
+    if (state && (state.riskRadarInitialized || (Array.isArray(state.riskRadar) && state.riskRadar.length > 0))) {
+      return clone(state.riskRadar || []);
+    }
+    if (global.ScopeShielDataManager && typeof global.ScopeShielDataManager.computeRiskRadar === 'function') {
+      return global.ScopeShielDataManager.computeRiskRadar(state);
+    }
     var risks = [];
     (state.missing || []).forEach(function (m) {
+      var level = m.priority === 'Blocker' ? 'High' : (m.priority === 'Nice-to-have' ? 'Low' : 'Medium');
       risks.push({
         id: 'risk_m_' + (m.id || m.topic),
-        level: m.priority === 'Blocker' ? 'High' : 'Medium',
+        key: 'missing:' + (m.id || m.topic),
+        level: level,
+        status: 'Open',
+        category: 'Missing requirement',
         title: m.topic || 'Missing requirement',
         reason: m.why || 'This information has not been provided.',
+        mitigation: 'Confirm this detail with the client before finalizing the brief.',
         sourceType: 'missing'
       });
     });
     (state.unclear || []).forEach(function (u) {
       risks.push({
         id: 'risk_u_' + (u.id || u.quote),
+        key: 'unclear:' + (u.id || u.quote),
         level: 'Medium',
+        status: 'Open',
+        category: 'Unclear requirement',
         title: u.quote || 'Unclear requirement',
         reason: u.explanation || 'This requirement needs clarification.',
+        mitigation: 'Send a clarification question and document the agreed scope.',
         sourceType: 'unclear'
       });
     });
@@ -107,11 +122,21 @@
     var now = Date.now();
     var baseConfirmed = Array.isArray(existing.baselineConfirmed) ? existing.baselineConfirmed : [];
     var currConfirmed = Array.isArray(nextState.confirmed) ? nextState.confirmed : [];
-    var baseTexts = baseConfirmed.map(function (c) { return String(c.text || '').trim(); });
-    var currTexts = currConfirmed.map(function (c) { return String(c.text || '').trim(); });
+    var baseIds = baseConfirmed.map(function (c) { return String(c.id || ''); });
+    var currIds = currConfirmed.map(function (c) { return String(c.id || ''); });
 
-    var added = currTexts.filter(function (t) { return t && baseTexts.indexOf(t) === -1; });
-    var removed = baseTexts.filter(function (t) { return t && currTexts.indexOf(t) === -1; });
+    var addedItems = [];
+    var removedItems = [];
+
+    if (source === 'analyze') {
+      var baseTexts = baseConfirmed.map(function (c) { return String(c.text || '').trim(); });
+      var currTexts = currConfirmed.map(function (c) { return String(c.text || '').trim(); });
+      addedItems = currTexts.filter(function (t) { return t && baseTexts.indexOf(t) === -1; });
+      removedItems = baseTexts.filter(function (t) { return t && currTexts.indexOf(t) === -1; });
+    } else {
+      addedItems = currConfirmed.filter(function (c) { return c.id && baseIds.indexOf(String(c.id)) === -1; });
+      removedItems = baseConfirmed.filter(function (b) { return b.id && currIds.indexOf(String(b.id)) === -1; });
+    }
 
     function upsertAlert(id, type, message) {
       var found = false;
@@ -139,26 +164,30 @@
       );
     }
 
-    if (added.length > 0 || removed.length > 0) {
+    if (addedItems.length > 0 || removedItems.length > 0) {
       var parts = [];
-      if (added.length > 0) parts.push('+' + added.length + ' added');
-      if (removed.length > 0) parts.push(removed.length + ' removed');
+      if (addedItems.length > 0) parts.push('+' + addedItems.length + ' added');
+      if (removedItems.length > 0) parts.push(removedItems.length + ' removed');
       upsertAlert(
         'sc_scope_diff',
         'modified',
         'Confirmed scope changed from initial analysis (' + parts.join(', ') + ').'
       );
+      if (nextState.briefBuilt && nextState.reviewDirty) {
+        upsertAlert(
+          'sc_review_dirty',
+          'review-dirty',
+          'Scope items changed after the draft brief was built. Rebuild brief to sync.'
+        );
+      }
     } else if (source === 'review' || source === 'analyze') {
       removeAlert('sc_scope_diff');
+      if (!nextState.reviewDirty) {
+        removeAlert('sc_review_dirty');
+      }
     }
 
-    if (nextState.reviewDirty) {
-      upsertAlert(
-        'sc_review_dirty',
-        'review-dirty',
-        'Review items changed after the draft brief was built. Rebuild brief to sync.'
-      );
-    } else {
+    if (!nextState.reviewDirty) {
       removeAlert('sc_review_dirty');
     }
 
@@ -339,6 +368,91 @@
     return projects;
   }
 
+  function toggleDodItem(projectId, dodId) {
+    var projects = readProjects();
+    var updated = null;
+    for (var i = 0; i < projects.length; i++) {
+      if (projects[i].id === projectId && projects[i].state && Array.isArray(projects[i].state.dodItems)) {
+        projects[i].state.dodItems.forEach(function (item) {
+          if (item.id === dodId) {
+            item.done = !item.done;
+          }
+        });
+        projects[i].updatedAt = Date.now();
+        updated = projects[i];
+        break;
+      }
+    }
+    if (updated) {
+      writeProjects(projects);
+      var curr = readCurrentState();
+      if (curr && curr.projectId === projectId) {
+        if (global.ScopeShielDataManager && typeof global.ScopeShielDataManager.updateDefinitionOfDone === 'function') {
+          var targetItem = (updated.state.dodItems || []).filter(function (d) { return d.id === dodId; })[0];
+          if (targetItem) {
+            global.ScopeShielDataManager.updateDefinitionOfDone(dodId, { done: !!targetItem.done });
+          }
+        } else {
+          curr.dodItems = clone(updated.state.dodItems);
+          writeCurrentState(curr);
+        }
+      }
+    }
+    return updated;
+  }
+
+  function updateRiskItem(projectId, riskId, updates) {
+    var projects = readProjects();
+    var updated = null;
+    for (var i = 0; i < projects.length; i++) {
+      if (projects[i].id === projectId && projects[i].state) {
+        var st = projects[i].state;
+        if (!Array.isArray(st.riskRadar)) {
+          st.riskRadar = extractRisks(st);
+          st.riskRadarInitialized = true;
+        }
+        st.riskRadar.forEach(function (item) {
+          if (item.id === riskId) {
+            if (typeof updates.status === 'string') item.status = updates.status;
+            if (typeof updates.level === 'string') {
+              item.level = updates.level;
+              item.manuallyEdited = true;
+            }
+            if (typeof updates.title === 'string') {
+              item.title = updates.title;
+              item.manuallyEdited = true;
+            }
+            if (typeof updates.reason === 'string') {
+              item.reason = updates.reason;
+              item.manuallyEdited = true;
+            }
+            if (typeof updates.mitigation === 'string') {
+              item.mitigation = updates.mitigation;
+              item.manuallyEdited = true;
+            }
+          }
+        });
+        projects[i].risks = clone(st.riskRadar);
+        projects[i].updatedAt = Date.now();
+        updated = projects[i];
+        break;
+      }
+    }
+    if (updated) {
+      writeProjects(projects);
+      var curr = readCurrentState();
+      if (curr && curr.projectId === projectId) {
+        if (global.ScopeShielDataManager && typeof global.ScopeShielDataManager.updateRiskItem === 'function') {
+          global.ScopeShielDataManager.updateRiskItem(riskId, updates);
+        } else {
+          curr.riskRadar = clone(updated.state.riskRadar);
+          writeCurrentState(curr);
+        }
+      }
+    }
+    return updated;
+  }
+
   function getDashboardMetrics() {
     var projects = syncActiveStateIfReal();
     var totalProjects = projects.length;
@@ -352,6 +466,8 @@
 
     var riskAlerts = [];
     var scopeChangeAlerts = [];
+    var dodTotal = 0;
+    var dodCompleted = 0;
 
     projects.forEach(function (p) {
       var st = p.state || {};
@@ -370,15 +486,27 @@
       unclearTotal += uCount;
       missingTotal += mCount;
 
+      var dodItems = Array.isArray(st.dodItems) ? st.dodItems : [];
       if (!isCompleted) {
-        var risks = Array.isArray(p.risks) ? p.risks : extractRisks(st);
+        dodTotal += dodItems.length;
+        dodCompleted += dodItems.filter(function (d) { return !!d.done; }).length;
+      }
+
+      if (!isCompleted) {
+        var risks = extractRisks(st);
+        p.risks = risks;
         risks.forEach(function (r) {
           riskAlerts.push({
+            id: r.id,
+            key: r.key,
             projectId: p.id,
             projectName: p.name,
-            level: r.level,
+            level: r.level || 'Medium',
+            status: r.status || 'Open',
+            category: r.category || 'Scope ambiguity',
             title: r.title,
-            reason: r.reason
+            reason: r.reason,
+            mitigation: r.mitigation || 'Review and confirm this detail with the client before starting.'
           });
         });
 
@@ -396,9 +524,14 @@
       }
     });
 
+    var statusOrder = { Open: 0, Monitoring: 1, Resolved: 2 };
+    var riskOrder = { High: 0, Medium: 1, Low: 2 };
     riskAlerts.sort(function (a, b) {
-      if (a.level === b.level) return 0;
-      return a.level === 'High' ? -1 : 1;
+      var sDiff = (statusOrder[a.status] !== undefined ? statusOrder[a.status] : 0) -
+                  (statusOrder[b.status] !== undefined ? statusOrder[b.status] : 0);
+      if (sDiff !== 0) return sDiff;
+      return (riskOrder[a.level] !== undefined ? riskOrder[a.level] : 1) -
+             (riskOrder[b.level] !== undefined ? riskOrder[b.level] : 1);
     });
 
     var reqTotal = confirmedTotal + unclearTotal + missingTotal;
@@ -416,6 +549,10 @@
         total: reqTotal,
         percent: clarityPercent
       },
+      dodSummary: {
+        total: dodTotal,
+        completed: dodCompleted
+      },
       riskAlerts: riskAlerts,
       scopeChangeAlerts: scopeChangeAlerts,
       recentProjects: projects
@@ -431,6 +568,8 @@
     startNewProject: startNewProject,
     openProject: openProject,
     toggleProjectStatus: toggleProjectStatus,
+    toggleDodItem: toggleDodItem,
+    updateRiskItem: updateRiskItem,
     dismissScopeChange: dismissScopeChange,
     deleteProject: deleteProject,
     computePendingDecisions: computePendingDecisions,
