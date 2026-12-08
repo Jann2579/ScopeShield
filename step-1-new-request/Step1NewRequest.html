@@ -304,9 +304,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="../dataManager.js"></script>
   <script>
     (function () {
-      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var DM = window.ScopeShielDataManager;
       var MAX_CHARS = 6000;
 
       var EXAMPLES = {
@@ -558,9 +559,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         var mode = 'Rules only';
         var nextState = buildStateFromText(textarea.value, mode);
-        try {
-          localStorage.setItem(STATE_KEY, JSON.stringify(nextState));
-        } catch (e) {}
+        if (DM && typeof DM.startAnalysisProject === 'function') {
+          DM.startAnalysisProject(nextState);
+        }
 
         setTimeout(function () {
           window.location.href = '../step-2-review/Step2Review.html';
@@ -643,17 +644,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // Restore draft text if returning from Review
-      try {
-        var saved = localStorage.getItem(STATE_KEY);
-        if (saved) {
-          var parsed = JSON.parse(saved);
-          if (parsed && parsed.originalText) {
-            textarea.value = parsed.originalText;
-            updateCounterAndButton();
+      // Restore draft text if returning from Review or reloading
+      if (DM && typeof DM.getProject === 'function') {
+        var existing = DM.getProject();
+        if (existing && existing.hasUserDraft && existing.originalText) {
+          textarea.value = existing.originalText;
+          if (maskCb && typeof existing.masked === 'boolean') {
+            maskCb.checked = existing.masked;
           }
+          updateCounterAndButton();
         }
-      } catch (e) {}
+      }
     })();
   </script>
 

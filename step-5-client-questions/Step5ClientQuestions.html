@@ -1,138 +1,171 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ScopeShiel — 5. Client Questions</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#1E73BE',
-        'on-primary': '#FFFFFF',
-        'primary-hover': '#165C99',
-        'on-primary-hover': '#FFFFFF',
-        'primary-container': '#E4F2FC',
-        'on-primary-container': '#12324A',
-        'secondary-container': '#CBE6F8',
-        'on-secondary-container': '#12324A',
-        'background': '#F3F9FE',
-        'on-background': '#12324A',
-        'surface': '#FFFFFF',
-        'on-surface': '#12324A',
-        'surface-subtle': '#E4F2FC',
-        'on-surface-subtle': '#12324A',
-        'surface-accent': '#CBE6F8',
-        'on-surface-accent': '#12324A',
-        'on-surface-muted': '#4A6B82',
-        'outline': '#A8CCE8',
-        'outline-variant': '#D6E8F7',
-        'confirmed': '#1E8A5A',
-        'on-confirmed': '#0C0C0C',
-        'confirmed-container': '#E8F6EF',
-        'on-confirmed-container': '#145E3D',
-        'unclear': '#B7791F',
-        'on-unclear': '#1F1F1F',
-        'unclear-container': '#FEF5E7',
-        'on-unclear-container': '#7A4F10',
-        'missing': '#C0392B',
-        'on-missing': '#FFFFFF',
-        'missing-container': '#FDEDEB',
-        'on-missing-container': '#8B241A',
-        'butterfly-accent': '#F5C451',
-        'on-butterfly-accent': '#12324A',
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#1E73BE',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#165C99',
+            'on-primary-hover': '#FFFFFF',
+            'primary-container': '#E4F2FC',
+            'on-primary-container': '#12324A',
+            'secondary-container': '#CBE6F8',
+            'on-secondary-container': '#12324A',
+            'background': '#F3F9FE',
+            'on-background': '#12324A',
+            'surface': '#FFFFFF',
+            'on-surface': '#12324A',
+            'surface-subtle': '#E4F2FC',
+            'on-surface-subtle': '#12324A',
+            'surface-accent': '#CBE6F8',
+            'on-surface-accent': '#12324A',
+            'on-surface-muted': '#4A6B82',
+            'outline': '#A8CCE8',
+            'outline-variant': '#D6E8F7',
+            'confirmed': '#1E8A5A',
+            'on-confirmed': '#0C0C0C',
+            'confirmed-container': '#E8F6EF',
+            'on-confirmed-container': '#145E3D',
+            'unclear': '#B7791F',
+            'on-unclear': '#1F1F1F',
+            'unclear-container': '#FEF5E7',
+            'on-unclear-container': '#7A4F10',
+            'missing': '#C0392B',
+            'on-missing': '#FFFFFF',
+            'missing-container': '#FDEDEB',
+            'on-missing-container': '#8B241A',
+            'butterfly-accent': '#F5C451',
+            'on-butterfly-accent': '#12324A',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '40px',
+            'section': '48px',
+          },
+          fontFamily: {
+            'display': ['"Poppins"', 'sans-serif'],
+            'headline': ['"Poppins"', 'sans-serif'],
+            'title': ['"Poppins"', 'sans-serif'],
+            'body': ['"Commissioner"', 'sans-serif'],
+            'label': ['"Poppins"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '280ms',
+            'splash-reveal': '2500ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'splash-reveal': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+          },
+        },
       },
-      borderRadius: {
-        'sm': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '16px',
-        'lg': '24px',
-        'xl': '32px',
-        '2xl': '40px',
-        'section': '48px',
-      },
-      fontFamily: {
-        'display': ['"Poppins"', 'sans-serif'],
-        'headline': ['"Poppins"', 'sans-serif'],
-        'title': ['"Poppins"', 'sans-serif'],
-        'body': ['"Commissioner"', 'sans-serif'],
-        'label': ['"Poppins"', 'sans-serif'],
-        'mono': ['"Spline Sans Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
-        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
-        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '280ms',
-        'splash-reveal': '2500ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'splash-reveal': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+    rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
 </head>
+
 <body class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex flex-col justify-between pb-24" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <!-- Global Header -->
     <header class="w-full bg-surface border-b border-outline-variant">
       <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
         <div class="flex items-center gap-sm sm:gap-md">
-          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+          <div
+            class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
             <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
-              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
-              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
-              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
-              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
-              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2"
+                stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2"
+                stroke-linejoin="round"></polygon>
             </svg>
           </div>
           <div class="flex flex-col">
-            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
-            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
+            <span class="font-headline text-title-lg text-on-surface"
+              data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague
+              request to clear brief</span>
           </div>
         </div>
 
-        <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+        <button type="button" aria-pressed="true"
+          class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
           <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
           <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
         </button>
@@ -146,76 +179,99 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <ol class="grid grid-cols-5 gap-xs sm:gap-sm">
           <li class="flex flex-col items-center text-center gap-xs">
             <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
-            <a href="../step-1-new-request/Step1NewRequest.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
-              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+            <a href="../step-1-new-request/Step1NewRequest.html"
+              class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span
+                class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
               </span>
-              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">New request</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted"
+                data-design-text-token="label-md">New request</span>
             </a>
           </li>
 
           <li class="flex flex-col items-center text-center gap-xs">
             <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
             <a href="../step-2-review/Step2Review.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
-              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+              <span
+                class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
               </span>
-              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Review</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted"
+                data-design-text-token="label-md">Review</span>
             </a>
           </li>
 
           <li class="flex flex-col items-center text-center gap-xs">
             <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
-            <a href="../step-3-draft-brief/Step3DraftBrief.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
-              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+            <a href="../step-3-draft-brief/Step3DraftBrief.html"
+              class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span
+                class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
               </span>
-              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Draft brief</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted"
+                data-design-text-token="label-md">Draft brief</span>
             </a>
           </li>
 
           <li class="flex flex-col items-center text-center gap-xs">
             <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
-            <a href="../step-4-checklist/Step4Checklist.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
-              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+            <a href="../step-4-checklist/Step4Checklist.html"
+              class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span
+                class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
               </span>
-              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Checklist</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted"
+                data-design-text-token="label-md">Checklist</span>
             </a>
           </li>
 
           <li class="flex flex-col items-center text-center gap-xs">
             <div class="w-full h-1.5 rounded-full bg-primary"></div>
             <div class="inline-flex items-center gap-1.5 pt-xs">
-              <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">5</span>
-              <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Client questions</span>
+              <span
+                class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0"
+                data-design-text-token="label-sm">5</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface"
+                data-design-text-token="label-md">Client questions</span>
             </div>
           </li>
         </ol>
       </nav>
 
       <!-- Main Step Card -->
-      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-lg">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+        class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-lg">
         <header class="flex flex-col gap-xs">
-          <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Step 5 of 5 · Client questions</span>
-          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Questions to send your client</h1>
-          <p class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose" data-design-text-token="body-md">
+          <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Step 5 of 5 · Client
+            questions</span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Questions to send your client</h1>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose"
+            data-design-text-token="body-md">
             Ordered by what blocks you most.
           </p>
         </header>
 
         <!-- Three Priority Tabs: Blocker, Important, Nice-to-have -->
-        <div role="tablist" aria-label="Question priority" class="grid grid-cols-3 gap-xs p-1 rounded-md bg-surface-subtle border border-outline-variant">
-          <button role="tab" id="tab-q-blocker" aria-selected="true" data-priority="Blocker" type="button" class="q-tab px-3 py-2 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+        <div role="tablist" aria-label="Question priority"
+          class="grid grid-cols-3 gap-xs p-1 rounded-md bg-surface-subtle border border-outline-variant">
+          <button role="tab" id="tab-q-blocker" aria-selected="true" data-priority="Blocker" type="button"
+            class="q-tab px-3 py-2 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[16px] text-missing" aria-hidden="true">error</span>
             <span data-design-text-token="label-md">Blocker</span>
           </button>
-          <button role="tab" id="tab-q-important" aria-selected="false" data-priority="Important" type="button" class="q-tab px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+          <button role="tab" id="tab-q-important" aria-selected="false" data-priority="Important" type="button"
+            class="q-tab px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[16px] text-unclear" aria-hidden="true">help</span>
             <span data-design-text-token="label-md">Important</span>
           </button>
-          <button role="tab" id="tab-q-nice" aria-selected="false" data-priority="Nice-to-have" type="button" class="q-tab px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">chat_bubble_outline</span>
+          <button role="tab" id="tab-q-nice" aria-selected="false" data-priority="Nice-to-have" type="button"
+            class="q-tab px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-primary"
+              aria-hidden="true">chat_bubble_outline</span>
             <span data-design-text-token="label-md">Nice-to-have</span>
           </button>
         </div>
@@ -224,16 +280,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-md">
           <div id="questions-list" class="flex flex-col gap-sm"></div>
 
-          <div id="add-q-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-md flex flex-col gap-sm">
-            <input id="new-q-text" type="text" placeholder="Question to ask the client..." class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface">
-            <input id="new-q-reason" type="text" placeholder="One-line reason why this matters..." class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+          <div id="add-q-form"
+            class="hidden rounded-md border border-outline-variant bg-surface-subtle p-md flex flex-col gap-sm">
+            <input id="new-q-text" type="text" placeholder="Question to ask the client..."
+              class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+            <input id="new-q-reason" type="text" placeholder="One-line reason why this matters..."
+              class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
             <div class="flex items-center justify-end gap-sm">
-              <button id="cancel-q-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-md text-on-surface-muted">Cancel</button>
-              <button id="save-q-btn" type="button" class="px-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Save question</button>
+              <button id="cancel-q-btn" type="button"
+                class="px-3 py-1.5 rounded-sm font-label text-label-md text-on-surface-muted">Cancel</button>
+              <button id="save-q-btn" type="button"
+                class="px-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Save
+                question</button>
             </div>
           </div>
 
-          <button id="show-add-q" type="button" class="inline-flex items-center justify-center gap-1.5 px-md py-2.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change self-start">
+          <button id="show-add-q" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-md py-2.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change self-start">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
             <span data-design-text-token="label-md">Add question</span>
           </button>
@@ -243,23 +306,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="rounded-md bg-surface-subtle border border-outline-variant p-md flex flex-col gap-md">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Copy as</span>
-            <div role="group" aria-label="Copy format" class="inline-flex p-1 rounded-md bg-surface border border-outline-variant self-start">
-              <button type="button" data-format="whatsapp" class="fmt-btn px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <div role="group" aria-label="Copy format"
+              class="inline-flex p-1 rounded-md bg-surface border border-outline-variant self-start">
+              <button type="button" data-format="whatsapp"
+                class="fmt-btn px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
                 <span data-design-text-token="label-md">WhatsApp</span>
               </button>
-              <button type="button" data-format="email" class="fmt-btn px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+              <button type="button" data-format="email"
+                class="fmt-btn px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
                 <span data-design-text-token="label-md">Email</span>
               </button>
-              <button type="button" data-format="markdown" class="fmt-btn px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+              <button type="button" data-format="markdown"
+                class="fmt-btn px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
                 <span data-design-text-token="label-md">Markdown</span>
               </button>
             </div>
           </div>
 
-          <pre id="copy-preview-box" class="whitespace-pre-wrap rounded-md border border-outline-variant bg-surface p-md font-body text-body-sm text-on-surface"></pre>
+          <pre id="copy-preview-box"
+            class="whitespace-pre-wrap rounded-md border border-outline-variant bg-surface p-md font-body text-body-sm text-on-surface"></pre>
 
           <div class="flex justify-end">
-            <button id="copy-questions-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+            <button id="copy-questions-btn" data-component-id="button-with-icon" data-component-type="button"
+              data-component-variant="with-icon" type="button"
+              class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
               <span data-design-text-token="label-lg">Copy</span>
             </button>
@@ -268,12 +338,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Card Footer Actions -->
         <footer class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-outline-variant">
-          <a href="../step-4-checklist/Step4Checklist.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+          <a href="../step-4-checklist/Step4Checklist.html" data-component-id="button-secondary"
+            data-component-type="button" data-component-variant="secondary"
+            class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             <span data-design-text-token="label-lg">Back</span>
           </a>
 
-          <button id="start-new-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+          <button id="start-new-btn" data-component-id="button-secondary" data-component-type="button"
+            data-component-variant="secondary" type="button"
+            class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
             <span data-design-text-token="label-lg">Start a new request</span>
           </button>
@@ -284,74 +358,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Global Footer -->
     <footer class="w-full py-lg px-md text-center">
       <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
-        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no
+        AI service is connected.
       </p>
     </footer>
   </div>
 
   <!-- Confirmation Dialog: Clear current results? -->
-  <div id="confirm-clear-modal" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title" class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-md">
-    <div class="w-full max-w-md bg-surface border border-outline-variant rounded-lg p-lg shadow-xl flex flex-col gap-md">
-      <h2 id="clear-modal-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Clear current results?</h2>
+  <div id="confirm-clear-modal" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title"
+    class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-md">
+    <div
+      class="w-full max-w-md bg-surface border border-outline-variant rounded-lg p-lg shadow-xl flex flex-col gap-md">
+      <h2 id="clear-modal-title" class="font-headline text-headline-md text-on-surface"
+        data-design-text-token="headline-md">Clear current results?</h2>
       <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
         This will clear your current request, review notes, draft brief, and checklist so you can start fresh.
       </p>
       <div class="flex items-center justify-end gap-sm pt-sm">
-        <button id="cancel-clear-btn" type="button" class="px-md py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle">Cancel</button>
-        <button id="confirm-clear-btn" type="button" class="px-md py-2 rounded-md bg-missing text-on-missing font-label text-label-md">Clear &amp; start new</button>
+        <button id="cancel-clear-btn" type="button"
+          class="px-md py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle">Cancel</button>
+        <button id="confirm-clear-btn" type="button"
+          class="px-md py-2 rounded-md bg-missing text-on-missing font-label text-label-md">Clear &amp; start
+          new</button>
       </div>
     </div>
   </div>
 
   <!-- Copied Confirmation Toast -->
-  <div id="copied-toast" role="status" aria-live="polite" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-sm px-md py-2.5 rounded-full bg-on-surface text-surface shadow-lg transition-[opacity,transform] duration-surface-enter">
+  <div id="copied-toast" role="status" aria-live="polite"
+    class="pointer-events-none opacity-0 translate-y-2 fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-sm px-md py-2.5 rounded-full bg-on-surface text-surface shadow-lg transition-[opacity,transform] duration-surface-enter">
     <span class="material-symbols-outlined text-[18px] text-confirmed" aria-hidden="true">check_circle</span>
     <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
   </div>
 
+  <script src="../dataManager.js"></script>
   <script>
     (function () {
-      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var DM = window.ScopeShielDataManager;
       var activePriority = 'Blocker';
       var activeFormat = 'whatsapp';
 
       var params = new URLSearchParams(window.location.search);
       if (params.get('priority')) activePriority = params.get('priority');
 
-      var state = {
-        projectType: 'Website redesign',
-        questions: [
-          { id: 'q1', priority: 'Blocker', text: 'Do you have a target budget range in mind for this refresh?', reason: 'Determines platform options and level of custom design.' },
-          { id: 'q2', priority: 'Important', text: 'What is the exact date of the spring food fair, and when do you need the site live?', reason: 'Sets realistic milestones and launch buffer.' },
-          { id: 'q3', priority: 'Important', text: 'Which specific pages need copywriting, and will you provide rough bullet points?', reason: 'Clarifies whether copywriting is included or separate.' },
-          { id: 'q4', priority: 'Important', text: 'Would you prefer to stay on Squarespace or migrate to another platform?', reason: 'Affects build time and ongoing hosting costs.' },
-          { id: 'q5', priority: 'Nice-to-have', text: 'Would you like an ongoing monthly maintenance plan after launch?', reason: 'Sets post-launch support expectations early.' }
-        ]
-      };
+      var state = DM.getProject();
+      var suppressSelfRender = false;
 
-      try {
-        var raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed) {
-            state = parsed;
-            if (!state.questions || !state.questions.length) {
-              var generated = [];
-              (state.missing || []).forEach(function (m, i) {
-                generated.push({ id: 'qm' + i, priority: m.priority || 'Important', text: 'Could you share more details about ' + m.topic.toLowerCase() + '?', reason: m.why });
-              });
-              (state.unclear || []).forEach(function (u, i) {
-                generated.push({ id: 'qu' + i, priority: 'Important', text: u.question || ('Could you clarify "' + u.quote + '"?'), reason: u.explanation });
-              });
-              if (generated.length) state.questions = generated;
-            }
-          }
+      DM.subscribe(function (updated) {
+        state = updated;
+        if (suppressSelfRender) {
+          suppressSelfRender = false;
+          renderPreview();
+          return;
         }
-      } catch (e) {}
-
-      function saveState() {
-        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-      }
+        renderQuestions();
+        renderPreview();
+      });
 
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -360,45 +422,63 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderQuestions() {
         var list = document.getElementById('questions-list');
         list.innerHTML = '';
+        var priorities = ['Blocker', 'Important', 'Nice-to-have'];
         var filtered = (state.questions || []).filter(function (q) { return q.priority === activePriority; });
         if (!filtered.length) {
           list.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-sm">No questions in this priority group.</p>';
         } else {
           filtered.forEach(function (q) {
+            var prioOptions = priorities.map(function (prio) {
+              return '<option value="' + prio + '"' + (q.priority === prio ? ' selected' : '') + '>' + prio + '</option>';
+            }).join('');
             var card = document.createElement('div');
             card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-xs';
             card.innerHTML =
               '<div class="flex items-start justify-between gap-sm">' +
-                '<input type="text" value="' + escapeHtml(q.text) + '" aria-label="Question text" class="q-edit flex-1 rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-title text-title-md text-on-surface" data-id="' + q.id + '" />' +
-                '<button type="button" aria-label="Delete question" class="q-del p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + q.id + '">' +
-                  '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
-                '</button>' +
+              '<input type="text" value="' + escapeHtml(q.text) + '" aria-label="Question text" class="q-edit flex-1 rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-title text-title-md text-on-surface" data-id="' + q.id + '" />' +
+              '<div class="flex items-center gap-xs shrink-0">' +
+              '<select aria-label="Question priority" class="q-prio-edit px-2 py-0.5 rounded-full border border-outline-variant bg-surface-subtle font-label text-label-sm text-on-surface cursor-pointer" data-id="' + q.id + '">' + prioOptions + '</select>' +
+              '<button type="button" aria-label="Delete question" class="q-del p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + q.id + '">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+              '</button>' +
               '</div>' +
-              '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(q.reason) + '</p>' +
+              '</div>' +
+              '<input type="text" value="' + escapeHtml(q.reason || '') + '" aria-label="Reason why this question matters" class="q-reason-edit w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface-muted" data-id="' + q.id + '" />' +
               '<a href="../step-2-review/Step2Review.html" class="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline self-start pt-xs">' +
-                '<span data-design-text-token="label-sm">See in Review</span>' +
-                '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>' +
+              '<span data-design-text-token="label-sm">See in Review</span>' +
+              '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>' +
               '</a>';
             list.appendChild(card);
           });
         }
 
         list.querySelectorAll('.q-edit').forEach(function (inp) {
-          inp.addEventListener('change', function () {
+          inp.addEventListener('input', function () {
             var id = inp.getAttribute('data-id');
-            state.questions.forEach(function (item) { if (item.id === id) item.text = inp.value; });
-            saveState();
-            renderPreview();
+            suppressSelfRender = true;
+            state = DM.updateClientQuestion(id, { text: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.q-reason-edit').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateClientQuestion(id, { reason: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.q-prio-edit').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var id = sel.getAttribute('data-id');
+            state = DM.updateClientQuestion(id, { priority: sel.value });
           });
         });
 
         list.querySelectorAll('.q-del').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-            state.questions = state.questions.filter(function (item) { return item.id !== id; });
-            saveState();
-            renderQuestions();
-            renderPreview();
+            state = DM.deleteClientQuestion(id);
           });
         });
       }
@@ -411,21 +491,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return out.join('\n');
         }
         if (activeFormat === 'email') {
-          var out = ['Hi there,', '', 'Thanks for sending over your project details! To put together an accurate scope and timeline, could you confirm a few quick questions?', ''];
-          qs.forEach(function (q, i) { out.push((i + 1) + '. ' + q.text); });
-          out.push('', 'Once I have your answers, I will send over a clear brief and next steps.', '', 'Best,');
-          return out.join('\n');
+          var emailOut = ['Hi there,', '', 'Thanks for sending over your project details! To put together an accurate scope and timeline, could you confirm a few quick questions?', ''];
+          qs.forEach(function (q, i) { emailOut.push((i + 1) + '. ' + q.text); });
+          emailOut.push('', 'Once I have your answers, I will send over a clear brief and next steps.', '', 'Best,');
+          return emailOut.join('\n');
         }
-        var out = ['### Client Follow-Up Questions', ''];
+        var mdOut = ['### Client Follow-Up Questions', ''];
         ['Blocker', 'Important', 'Nice-to-have'].forEach(function (prio) {
           var group = qs.filter(function (q) { return q.priority === prio; });
           if (group.length) {
-            out.push('**' + prio + '**');
-            group.forEach(function (q) { out.push('- ' + q.text); });
-            out.push('');
+            mdOut.push('**' + prio + '**');
+            group.forEach(function (q) { mdOut.push('- ' + q.text); });
+            mdOut.push('');
           }
         });
-        return out.join('\n').trim();
+        return mdOut.join('\n').trim();
       }
 
       function renderPreview() {
@@ -474,15 +554,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       // Add Question
-      var showAddQ = document.getElementById('show-add-q');
       var addQForm = document.getElementById('add-q-form');
       document.getElementById('show-add-q').addEventListener('click', function () { addQForm.classList.remove('hidden'); });
       document.getElementById('cancel-q-btn').addEventListener('click', function () { addQForm.classList.add('hidden'); });
       document.getElementById('save-q-btn').addEventListener('click', function () {
         var txt = document.getElementById('new-q-text').value.trim();
         if (!txt) return;
-        state.questions.push({
-          id: 'q' + Date.now(),
+        state = DM.addClientQuestion({
           priority: activePriority,
           text: txt,
           reason: document.getElementById('new-q-reason').value.trim() || 'Added during client question review.'
@@ -490,16 +568,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('new-q-text').value = '';
         document.getElementById('new-q-reason').value = '';
         addQForm.classList.add('hidden');
-        saveState();
-        renderQuestions();
-        renderPreview();
       });
 
       // Copy button + Toast
       document.getElementById('copy-questions-btn').addEventListener('click', function () {
         var txt = formatQuestionsText();
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).catch(function () {});
+          navigator.clipboard.writeText(txt).catch(function () { });
         }
         var toast = document.getElementById('copied-toast');
         toast.classList.remove('opacity-0', 'translate-y-2');
@@ -519,7 +594,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         modal.classList.add('hidden');
       });
       document.getElementById('confirm-clear-btn').addEventListener('click', function () {
-        try { localStorage.removeItem(STATE_KEY); } catch (e) {}
+        DM.resetProject();
         window.location.href = '../step-1-new-request/Step1NewRequest.html';
       });
 
@@ -530,4 +605,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
-</body></html>
+</body>
+
+</html>

@@ -360,46 +360,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="../dataManager.js"></script>
   <script>
     (function () {
-      var STATE_KEY = 'scopeshiel_project_state_v1';
-      var DEFAULT_STATE = {
-        mode: 'AI on',
-        masked: true,
-        originalText: "Hi! We need a refresh of our 5-page bakery website before the spring food fair. We want local cafes to order catering trays more easily online. We already have our logo and pastry photos ready. Not sure yet if we should stay on Squarespace or switch, and we'll need help with text on a couple of pages. Let me know!",
-        projectType: 'Website redesign',
-        removedNotice: true,
-        selectedItemId: 'c1',
-        confirmed: [
-          { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website', quote: 'refresh of our 5-page bakery website' },
-          { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes', quote: 'local cafes to order catering trays more easily online' },
-          { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography', quote: 'already have our logo and pastry photos ready' }
-        ],
-        unclear: [
-          { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date or launch deadline is given.', question: 'What is the exact date of the spring food fair, and when do you need the site live?' },
-          { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Unclear whether you are editing client drafts or writing copy from scratch.', question: 'Which specific pages need copywriting, and will you provide rough bullet points?' }
-        ],
-        missing: [
-          { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope to what the client can invest.', priority: 'Blocker' },
-          { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time and cost.', priority: 'Important' },
-          { id: 'm3', topic: 'Included revision rounds', why: 'Prevents open-ended design tweaks after layout approval.', priority: 'Important' },
-          { id: 'm4', topic: 'Ongoing maintenance plan', why: 'Clarifies post-launch support expectations.', priority: 'Nice-to-have' }
-        ]
-      };
+      var DM = window.ScopeShielDataManager;
+      var state = DM.getProject();
+      var suppressSelfRender = false;
 
-      var state = DEFAULT_STATE;
-      try {
-        var raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && parsed.originalText) state = parsed;
-        } else {
-          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      function refreshFromManager() {
+        state = DM.getProject();
+        renderAll();
+      }
+
+      DM.subscribe(function (updated) {
+        state = updated;
+        if (suppressSelfRender) {
+          suppressSelfRender = false;
+          renderSummary();
+          renderHighlightedOriginal();
+          return;
         }
-      } catch (e) {}
+        renderAll();
+      });
 
-      function saveState() {
-        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      function saveFullState() {
+        suppressSelfRender = true;
+        state = DM.saveProject(state);
       }
 
       function escapeHtml(str) {
@@ -410,10 +396,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var container = document.getElementById('original-request-highlighted');
         var text = state.originalText || '';
         var tokens = [];
-        state.confirmed.forEach(function (item) {
+        (state.confirmed || []).forEach(function (item) {
           if (item.quote) tokens.push({ id: item.id, quote: item.quote, type: 'confirmed' });
         });
-        state.unclear.forEach(function (item) {
+        (state.unclear || []).forEach(function (item) {
           if (item.quote) tokens.push({ id: item.id, quote: item.quote, type: 'unclear' });
         });
 
@@ -450,7 +436,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('detected-project-type').textContent = state.projectType || 'Project';
         var totalQuotes = state.confirmed.length + state.unclear.length;
         var verified = state.confirmed.filter(function (c) { return c.quote; }).length + state.unclear.filter(function (u) { return u.quote; }).length;
-        document.getElementById('trust-indicator').textContent = (verified || 9) + ' of ' + (totalQuotes || 9) + ' quotes verified';
+        document.getElementById('trust-indicator').textContent = verified + ' of ' + totalQuotes + ' quotes verified';
         var notice = document.getElementById('ai-removed-notice');
         if (notice) {
           if (state.removedNotice) notice.classList.remove('hidden');
@@ -461,13 +447,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderConfirmed() {
         var list = document.getElementById('confirmed-list');
         list.innerHTML = '';
+        var categories = ['Deliverable', 'Feature', 'Date', 'Budget', 'Responsibility', 'Platform'];
         state.confirmed.forEach(function (item) {
           var isSel = state.selectedItemId === item.id;
           var card = document.createElement('div');
           card.className = 'rounded-md border p-md flex flex-col gap-xs cursor-pointer transition-colors duration-state-change ' + (isSel ? 'border-primary bg-surface-subtle/60' : 'border-outline-variant bg-surface hover:bg-surface-subtle/40');
+          var catOptions = categories.slice();
+          if (item.category && catOptions.indexOf(item.category) === -1) catOptions.push(item.category);
+          var optionsHtml = catOptions.map(function (cat) {
+            return '<option value="' + escapeHtml(cat) + '"' + (item.category === cat ? ' selected' : '') + '>' + escapeHtml(cat) + '</option>';
+          }).join('');
           card.innerHTML =
             '<div class="flex items-center justify-between gap-sm">' +
-              '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm" data-design-text-token="label-sm">' + escapeHtml(item.category) + '</span>' +
+              '<select aria-label="Confirmed category" class="edit-conf-cat px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container border border-transparent hover:border-confirmed font-label text-label-sm cursor-pointer" data-id="' + item.id + '">' + optionsHtml + '</select>' +
               '<button type="button" aria-label="Delete item" class="delete-conf-btn p-1 rounded-sm text-on-surface-muted hover:text-missing" data-id="' + item.id + '">' +
                 '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
               '</button>' +
@@ -475,28 +467,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<input type="text" value="' + escapeHtml(item.text) + '" aria-label="Confirmed item text" class="edit-conf-input w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-title text-title-md text-on-surface" data-id="' + item.id + '" />' +
             (item.quote ? '<p class="font-body text-body-sm text-on-surface-muted italic" data-design-text-token="body-sm">"' + escapeHtml(item.quote) + '"</p>' : '');
           card.addEventListener('click', function (e) {
-            if (e.target.closest('.delete-conf-btn') || e.target.closest('.edit-conf-input')) return;
+            if (e.target.closest('.delete-conf-btn') || e.target.closest('.edit-conf-input') || e.target.closest('.edit-conf-cat')) return;
             state.selectedItemId = item.id;
-            saveState();
+            saveFullState();
             renderAll();
           });
           list.appendChild(card);
         });
 
         list.querySelectorAll('.edit-conf-input').forEach(function (inp) {
-          inp.addEventListener('change', function () {
+          inp.addEventListener('input', function () {
             var id = inp.getAttribute('data-id');
-            state.confirmed.forEach(function (c) { if (c.id === id) c.text = inp.value; });
-            saveState();
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { text: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.edit-conf-cat').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var id = sel.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { category: sel.value });
           });
         });
 
         list.querySelectorAll('.delete-conf-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-            state.confirmed = state.confirmed.filter(function (c) { return c.id !== id; });
-            saveState();
-            renderAll();
+            state = DM.deleteRequirement('confirmed', id);
           });
         });
       }
@@ -510,28 +508,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           card.className = 'rounded-md border p-md flex flex-col gap-xs cursor-pointer transition-colors duration-state-change ' + (isSel ? 'border-primary bg-surface-subtle/60' : 'border-outline-variant bg-surface hover:bg-surface-subtle/40');
           card.innerHTML =
             '<div class="flex items-start justify-between gap-sm">' +
-              '<p class="font-body text-body-md text-on-surface italic" data-design-text-token="body-md">"' + escapeHtml(item.quote) + '"</p>' +
+              '<input type="text" value="' + escapeHtml(item.quote) + '" aria-label="Unclear quoted phrase" class="edit-unc-quote flex-1 rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-md text-on-surface italic" data-id="' + item.id + '" />' +
               '<button type="button" aria-label="Delete item" class="delete-unc-btn p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + item.id + '">' +
                 '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
               '</button>' +
             '</div>' +
-            '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(item.explanation) + '</p>' +
-            '<div class="rounded-sm bg-unclear-container/60 px-3 py-2 font-body text-body-sm text-on-unclear-container" data-design-text-token="body-sm"><strong>Suggested question:</strong> ' + escapeHtml(item.question) + '</div>';
+            '<input type="text" value="' + escapeHtml(item.explanation) + '" aria-label="Why it is unclear" class="edit-unc-exp w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface-muted" data-id="' + item.id + '" />' +
+            '<div class="rounded-sm bg-unclear-container/60 px-3 py-2 flex flex-col gap-1">' +
+              '<span class="font-label text-label-sm text-on-unclear-container">Suggested question:</span>' +
+              '<input type="text" value="' + escapeHtml(item.question) + '" aria-label="Suggested clarification question" class="edit-unc-q w-full rounded-sm border border-transparent hover:border-unclear/40 focus:border-primary focus:ring-1 focus:ring-primary bg-surface/60 px-2 py-1 font-body text-body-sm text-on-unclear-container" data-id="' + item.id + '" />' +
+            '</div>';
           card.addEventListener('click', function (e) {
-            if (e.target.closest('.delete-unc-btn')) return;
+            if (e.target.closest('.delete-unc-btn') || e.target.closest('input')) return;
             state.selectedItemId = item.id;
-            saveState();
+            saveFullState();
             renderAll();
           });
           list.appendChild(card);
         });
 
+        list.querySelectorAll('.edit-unc-quote').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { quote: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.edit-unc-exp').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { explanation: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.edit-unc-q').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { question: inp.value });
+          });
+        });
+
         list.querySelectorAll('.delete-unc-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-            state.unclear = state.unclear.filter(function (u) { return u.id !== id; });
-            saveState();
-            renderAll();
+            state = DM.deleteRequirement('unclear', id);
           });
         });
       }
@@ -539,22 +562,61 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderMissing() {
         var list = document.getElementById('missing-list');
         list.innerHTML = '';
+        var priorities = ['Blocker', 'Important', 'Nice-to-have'];
         state.missing.forEach(function (item) {
           var badgeCls = item.priority === 'Blocker'
             ? 'bg-missing-container text-on-missing-container'
             : item.priority === 'Important'
               ? 'bg-unclear-container text-on-unclear-container'
               : 'bg-surface-subtle text-on-surface-muted';
+          var prioOptions = priorities.map(function (prio) {
+            return '<option value="' + prio + '"' + (item.priority === prio ? ' selected' : '') + '>' + prio + '</option>';
+          }).join('');
           var card = document.createElement('div');
           card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-xs';
           card.innerHTML =
             '<div class="flex items-center justify-between gap-sm">' +
-              '<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">' + escapeHtml(item.topic) + '</h3>' +
-              '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + badgeCls + '" data-design-text-token="label-sm">' + escapeHtml(item.priority) + '</span>' +
+              '<input type="text" value="' + escapeHtml(item.topic) + '" aria-label="Missing topic" class="edit-mis-topic flex-1 rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-title text-title-md text-on-surface" data-id="' + item.id + '" />' +
+              '<div class="flex items-center gap-xs shrink-0">' +
+                '<select aria-label="Missing priority" class="edit-mis-priority px-2.5 py-0.5 rounded-full font-label text-label-sm border border-transparent hover:border-outline cursor-pointer ' + badgeCls + '" data-id="' + item.id + '">' + prioOptions + '</select>' +
+                '<button type="button" aria-label="Delete missing item" class="delete-mis-btn p-1 rounded-sm text-on-surface-muted hover:text-missing" data-id="' + item.id + '">' +
+                  '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+                '</button>' +
+              '</div>' +
             '</div>' +
-            '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(item.why) + '</p>' +
+            '<input type="text" value="' + escapeHtml(item.why) + '" aria-label="Why missing information matters" class="edit-mis-why w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface-muted" data-id="' + item.id + '" />' +
             '<span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Not mentioned in the request</span>';
           list.appendChild(card);
+        });
+
+        list.querySelectorAll('.edit-mis-topic').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { topic: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.edit-mis-why').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var id = inp.getAttribute('data-id');
+            suppressSelfRender = true;
+            state = DM.updateRequirement(id, { why: inp.value });
+          });
+        });
+
+        list.querySelectorAll('.edit-mis-priority').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var id = sel.getAttribute('data-id');
+            state = DM.updateRequirement(id, { priority: sel.value });
+          });
+        });
+
+        list.querySelectorAll('.delete-mis-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            state = DM.deleteRequirement('missing', id);
+          });
         });
       }
 
@@ -595,7 +657,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (dismissNotice) {
         dismissNotice.addEventListener('click', function () {
           state.removedNotice = false;
-          saveState();
+          saveFullState();
           renderSummary();
         });
       }
@@ -614,24 +676,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       wireAddForm('show-add-confirmed', 'add-confirmed-form', 'cancel-conf-btn', 'save-conf-btn', function () {
         var txt = document.getElementById('new-conf-text').value.trim();
         if (!txt) return;
-        state.confirmed.push({
-          id: 'c' + Date.now(),
+        state = DM.addRequirement('confirmed', {
           category: document.getElementById('new-conf-cat').value,
           text: txt,
           quote: document.getElementById('new-conf-quote').value.trim()
         });
         document.getElementById('new-conf-text').value = '';
         document.getElementById('new-conf-quote').value = '';
-        saveState();
-        renderAll();
       });
 
       wireAddForm('show-add-unclear', 'add-unclear-form', 'cancel-unc-btn', 'save-unc-btn', function () {
         var q = document.getElementById('new-unc-quote').value.trim();
         var exp = document.getElementById('new-unc-exp').value.trim();
         if (!q && !exp) return;
-        state.unclear.push({
-          id: 'u' + Date.now(),
+        state = DM.addRequirement('unclear', {
           quote: q || 'Added item',
           explanation: exp || 'Needs clarification before quoting.',
           question: document.getElementById('new-unc-q').value.trim() || 'Could you clarify this detail?'
@@ -639,26 +697,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('new-unc-quote').value = '';
         document.getElementById('new-unc-exp').value = '';
         document.getElementById('new-unc-q').value = '';
-        saveState();
-        renderAll();
       });
 
       wireAddForm('show-add-missing', 'add-missing-form', 'cancel-mis-btn', 'save-mis-btn', function () {
         var topic = document.getElementById('new-mis-topic').value.trim();
         if (!topic) return;
-        state.missing.push({
-          id: 'm' + Date.now(),
+        state = DM.addRequirement('missing', {
           topic: topic,
           priority: document.getElementById('new-mis-priority').value,
           why: document.getElementById('new-mis-why').value.trim() || 'Important to confirm before starting work.'
         });
         document.getElementById('new-mis-topic').value = '';
         document.getElementById('new-mis-why').value = '';
-        saveState();
-        renderAll();
       });
 
-      renderAll();
+      refreshFromManager();
     })();
   </script>
 
