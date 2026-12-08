@@ -1,7 +1,8 @@
 (function (global) {
   'use strict';
 
-  var STATE_KEY = 'scopeshiel_project_state_v1';
+  var STATE_KEY = 'scopeShielProject';
+  var LEGACY_KEY = 'scopeshiel_project_state_v1';
   var PROJECTS_KEY = 'scopeshiel_projects_v1';
 
   function safeParse(raw, fallback) {
@@ -38,6 +39,10 @@
 
   function readCurrentState() {
     try {
+      if (global.ScopeShielDataManager && typeof global.ScopeShielDataManager.getProject === 'function') {
+        var dmProj = global.ScopeShielDataManager.getProject();
+        return dmProj && dmProj.hasUserDraft ? dmProj : null;
+      }
       return safeParse(localStorage.getItem(STATE_KEY), null);
     } catch (e) {
       return null;
@@ -46,6 +51,10 @@
 
   function writeCurrentState(state) {
     try {
+      if (global.ScopeShielDataManager && typeof global.ScopeShielDataManager.saveProject === 'function') {
+        global.ScopeShielDataManager.saveProject(state, { force: true, skipStoreSync: true });
+        return;
+      }
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
@@ -226,7 +235,10 @@
 
     snapshotState.createdAt = record.createdAt;
     snapshotState.status = record.status;
-    writeCurrentState(snapshotState);
+    snapshotState.hasUserDraft = true;
+    if (!opts.skipActiveWrite) {
+      writeCurrentState(snapshotState);
+    }
 
     if (existingIdx >= 0) {
       projects[existingIdx] = record;
@@ -243,18 +255,21 @@
 
   function syncActiveStateIfReal() {
     var current = readCurrentState();
-    if (!current || !current.originalText || current.isDefaultFallback) {
+    if (!current || !current.originalText || current.isDefaultFallback || current.hasUserDraft === false) {
       return readProjects();
     }
-    if (!current.projectId) {
-      upsertFromState(current, { source: 'sync' });
-    }
+    upsertFromState(current, { source: 'sync', skipActiveWrite: true });
     return readProjects();
   }
 
   function startNewProject() {
     try {
+      if (global.ScopeShielDataManager && typeof global.ScopeShielDataManager.resetProject === 'function') {
+        global.ScopeShielDataManager.resetProject();
+        return;
+      }
       localStorage.removeItem(STATE_KEY);
+      localStorage.removeItem(LEGACY_KEY);
     } catch (e) {}
   }
 
@@ -264,7 +279,9 @@
       if (projects[i].id === projectId && projects[i].state) {
         var st = clone(projects[i].state);
         st.projectId = projects[i].id;
+        st.createdAt = projects[i].createdAt || st.createdAt;
         st.status = projects[i].status || 'active';
+        st.hasUserDraft = true;
         writeCurrentState(st);
         return projects[i];
       }

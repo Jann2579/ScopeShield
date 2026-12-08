@@ -328,38 +328,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
   </div>
 
-<<<<<<< HEAD
-  <script src="../assets/scopeshiel-store.js"></script>
-=======
   <script src="../dataManager.js"></script>
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
+  <script src="../assets/scopeshiel-store.js"></script>
   <script>
     (function () {
       var DM = window.ScopeShielDataManager;
       var state = DM.getProject();
       var suppressSelfRender = false;
 
-<<<<<<< HEAD
-      var hasSavedState = false;
-      try {
-        var raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && parsed.originalText) {
-            state = parsed;
-            hasSavedState = !state.isDefaultFallback;
-          }
-        }
-      } catch (e) {}
-
-      function saveState(source) {
-        if (window.ScopeShieldStore && hasSavedState && !state.isDefaultFallback) {
-          window.ScopeShieldStore.upsertFromState(state, { source: source || 'brief' });
-        } else {
-          try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-        }
-      }
-=======
       DM.subscribe(function (updated) {
         state = updated;
         if (suppressSelfRender) {
@@ -369,7 +345,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         renderAll();
       });
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
 
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -581,27 +556,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       function doRebuild() {
-<<<<<<< HEAD
-        state.briefSummary = buildDefaultSummary();
-        state.reviewDirty = false;
-        state.briefBuilt = true;
-        saveState('brief');
-        renderBrief();
-        buildDefinitionAndRisks();
-      }
-
-      document.getElementById('copy-dod-btn').addEventListener('click', function () {
-        var text = (state.dodItems || []).map(function (d) { return '- ' + d.text + ' (proposed, awaiting client approval)'; }).join('\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
-        showToast();
-      });
-
-=======
         state = DM.rebuildBrief({ resetSummary: !state.briefSummaryEdited });
         renderAll();
       }
-
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
       document.getElementById('rebuild-btn').addEventListener('click', doRebuild);
       document.getElementById('banner-rebuild-btn').addEventListener('click', doRebuild);
 
@@ -652,13 +609,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         triggerFileDownload('scopeshiel-draft-brief.md', buildPlainText(true));
       });
 
-<<<<<<< HEAD
-      if (hasSavedState) state.briefBuilt = true;
-      renderBrief();
-      buildDefinitionAndRisks();
-=======
+      if (state.hasUserDraft && !state.briefBuilt) {
+        state.briefBuilt = true;
+        suppressSelfRender = true;
+        state = DM.saveProject(state, { force: true, source: 'brief' });
+      }
       renderAll();
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
     })();
   </script>
 

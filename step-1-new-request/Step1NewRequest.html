@@ -310,11 +310,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-<<<<<<< HEAD
-  <script src="../assets/scopeshiel-store.js"></script>
-=======
   <script src="../dataManager.js"></script>
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
+  <script src="../assets/scopeshiel-store.js"></script>
   <script>
     (function () {
       var DM = window.ScopeShielDataManager;
@@ -569,28 +566,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         var mode = 'Rules only';
         var nextState = buildStateFromText(textarea.value, mode);
-<<<<<<< HEAD
-        try {
-          var prevRaw = localStorage.getItem(STATE_KEY);
-          if (prevRaw) {
-            var prev = JSON.parse(prevRaw);
-            if (prev && prev.projectId) {
-              nextState.projectId = prev.projectId;
-              nextState.createdAt = prev.createdAt;
-              nextState.status = prev.status || 'active';
-            }
-          }
-        } catch (e) {}
-        if (window.ScopeShieldStore) {
-          window.ScopeShieldStore.upsertFromState(nextState, { source: 'analyze' });
-        } else {
-          try {
-            localStorage.setItem(STATE_KEY, JSON.stringify(nextState));
-          } catch (e) {}
-=======
         if (DM && typeof DM.startAnalysisProject === 'function') {
           DM.startAnalysisProject(nextState);
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
+        } else if (window.ScopeShieldStore) {
+          window.ScopeShieldStore.upsertFromState(nextState, { source: 'analyze' });
         }
 
         setTimeout(function () {

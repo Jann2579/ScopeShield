@@ -366,28 +366,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-<<<<<<< HEAD
-  <script src="../assets/scopeshiel-store.js"></script>
-=======
   <script src="../dataManager.js"></script>
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
+  <script src="../assets/scopeshiel-store.js"></script>
   <script>
     (function () {
       var DM = window.ScopeShielDataManager;
       var state = DM.getProject();
       var suppressSelfRender = false;
 
-<<<<<<< HEAD
-      var state = DEFAULT_STATE;
-      try {
-        var raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && parsed.originalText) state = parsed;
-        } else {
-          state.isDefaultFallback = true;
-          localStorage.setItem(STATE_KEY, JSON.stringify(state));
-=======
       function refreshFromManager() {
         state = DM.getProject();
         renderAll();
@@ -400,29 +386,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           renderSummary();
           renderHighlightedOriginal();
           return;
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
         }
         renderAll();
       });
 
-<<<<<<< HEAD
-      function saveState(markScopeEdited) {
-        if (markScopeEdited) {
-          delete state.isDefaultFallback;
-          if (state.briefBuilt || (state.dodItems && state.dodItems.length)) {
-            state.reviewDirty = true;
-          }
-        }
-        if (window.ScopeShieldStore && !state.isDefaultFallback) {
-          window.ScopeShieldStore.upsertFromState(state, { source: markScopeEdited ? 'review' : 'sync' });
-        } else {
-          try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-        }
-=======
       function saveFullState() {
         suppressSelfRender = true;
         state = DM.saveProject(state);
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
       }
 
       function escapeHtml(str) {
@@ -515,10 +485,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         list.querySelectorAll('.edit-conf-input').forEach(function (inp) {
           inp.addEventListener('input', function () {
             var id = inp.getAttribute('data-id');
-<<<<<<< HEAD
-            state.confirmed.forEach(function (c) { if (c.id === id) c.text = inp.value; });
-            saveState(true);
-=======
             suppressSelfRender = true;
             state = DM.updateRequirement(id, { text: inp.value });
           });
@@ -529,20 +495,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var id = sel.getAttribute('data-id');
             suppressSelfRender = true;
             state = DM.updateRequirement(id, { category: sel.value });
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
           });
         });
 
         list.querySelectorAll('.delete-conf-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-<<<<<<< HEAD
-            state.confirmed = state.confirmed.filter(function (c) { return c.id !== id; });
-            saveState(true);
-            renderAll();
-=======
             state = DM.deleteRequirement('confirmed', id);
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
           });
         });
       }
@@ -602,13 +561,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         list.querySelectorAll('.delete-unc-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
-<<<<<<< HEAD
-            state.unclear = state.unclear.filter(function (u) { return u.id !== id; });
-            saveState(true);
-            renderAll();
-=======
             state = DM.deleteRequirement('unclear', id);
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
           });
         });
       }
@@ -737,11 +690,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         document.getElementById('new-conf-text').value = '';
         document.getElementById('new-conf-quote').value = '';
-<<<<<<< HEAD
-        saveState(true);
-        renderAll();
-=======
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
       });
 
       wireAddForm('show-add-unclear', 'add-unclear-form', 'cancel-unc-btn', 'save-unc-btn', function () {
@@ -756,11 +704,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('new-unc-quote').value = '';
         document.getElementById('new-unc-exp').value = '';
         document.getElementById('new-unc-q').value = '';
-<<<<<<< HEAD
-        saveState(true);
-        renderAll();
-=======
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
       });
 
       wireAddForm('show-add-missing', 'add-missing-form', 'cancel-mis-btn', 'save-mis-btn', function () {
@@ -773,11 +716,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         document.getElementById('new-mis-topic').value = '';
         document.getElementById('new-mis-why').value = '';
-<<<<<<< HEAD
-        saveState(true);
-        renderAll();
-=======
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
       });
 
       refreshFromManager();

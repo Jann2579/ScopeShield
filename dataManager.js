@@ -76,6 +76,10 @@
       dismissedQuestionSourceIds: [],
       riskRadar: [],
       hasUserDraft: false,
+      projectId: null,
+      createdAt: null,
+      status: 'active',
+      briefBuilt: false,
       revision: 1,
       updatedAt: new Date().toISOString()
     };
@@ -529,7 +533,11 @@
       questionsInitialized: Boolean(p.questionsInitialized || (Array.isArray(p.questions) && p.questions.length > 0)),
       dismissedQuestionSourceIds: Array.isArray(p.dismissedQuestionSourceIds) ? p.dismissedQuestionSourceIds : [],
       riskRadar: [],
-      hasUserDraft: Boolean(p.hasUserDraft || p.originalText),
+      hasUserDraft: Boolean(p.hasUserDraft || (p.originalText && !p.isDefaultFallback)),
+      projectId: typeof p.projectId === 'string' && p.projectId ? p.projectId : null,
+      createdAt: typeof p.createdAt === 'number' ? p.createdAt : null,
+      status: p.status === 'completed' ? 'completed' : 'active',
+      briefBuilt: Boolean(p.briefBuilt),
       revision: typeof p.revision === 'number' && p.revision > 0 ? p.revision : 1,
       updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : new Date().toISOString()
     };
@@ -615,6 +623,21 @@
     return clone(normalized);
   }
 
+  function syncToDashboardStore(project, source) {
+    if (!project || !project.hasUserDraft) return;
+    if (global.ScopeShieldStore && typeof global.ScopeShieldStore.upsertFromState === 'function') {
+      var record = global.ScopeShieldStore.upsertFromState(project, {
+        source: source || 'sync',
+        skipActiveWrite: true
+      });
+      if (record) {
+        project.projectId = record.id;
+        project.createdAt = record.createdAt;
+        project.status = record.status;
+      }
+    }
+  }
+
   function saveProject(project, options) {
     var opts = options || {};
     var currentStored = readRawFromStorage();
@@ -630,16 +653,20 @@
     next.revision = Math.max(currentRev, typeof incoming.revision === 'number' ? incoming.revision : 0) + 1;
     next.updatedAt = new Date().toISOString();
 
+    if (!opts.skipStoreSync) {
+      syncToDashboardStore(next, opts.source || 'sync');
+    }
+
     writeRawToStorage(next);
     notifyListeners(next);
     return clone(next);
   }
 
-  function mutateProject(mutator) {
+  function mutateProject(mutator, source) {
     var latest = getProject();
     mutator(latest);
     latest.hasUserDraft = true;
-    return saveProject(latest, { force: true });
+    return saveProject(latest, { force: true, source: source || 'sync' });
   }
 
   function findRequirementLocation(project, id, preferredType) {
@@ -671,7 +698,7 @@
       if (!project.briefSummaryEdited) {
         project.briefSummary = buildDefaultSummary(project);
       }
-    });
+    }, 'review');
   }
 
   function addRequirement(type, item) {
@@ -687,7 +714,7 @@
       if (!project.briefSummaryEdited) {
         project.briefSummary = buildDefaultSummary(project);
       }
-    });
+    }, 'review');
   }
 
   function deleteRequirement(type, id) {
@@ -705,7 +732,7 @@
       if (!project.briefSummaryEdited) {
         project.briefSummary = buildDefaultSummary(project);
       }
-    });
+    }, 'review');
   }
 
   function updateChecklistItem(id, updates) {
@@ -897,13 +924,16 @@
         project.briefSummaryEdited = false;
       }
       project.reviewDirty = false;
+      project.briefBuilt = true;
       project.dismissedDodSourceIds = [];
       project.dodInitialized = false;
-    });
+    }, 'brief');
   }
 
   function startAnalysisProject(analysisPayload) {
     var payload = clone(analysisPayload || {});
+    var current = readRawFromStorage();
+    var reuseExisting = current && current.hasUserDraft && current.projectId && !payload.forceNew;
     var fresh = normalizeAndSync({
       originalText: payload.originalText || '',
       mode: payload.mode || 'Rules only',
@@ -917,6 +947,7 @@
       briefSummary: '',
       briefSummaryEdited: false,
       reviewDirty: false,
+      briefBuilt: false,
       dodItems: [],
       dodInitialized: false,
       dismissedDodSourceIds: [],
@@ -926,9 +957,12 @@
       questions: [],
       questionsInitialized: false,
       dismissedQuestionSourceIds: [],
+      projectId: payload.projectId || (reuseExisting ? current.projectId : null),
+      createdAt: payload.createdAt || (reuseExisting ? current.createdAt : null),
+      status: payload.status || (reuseExisting ? current.status : 'active'),
       hasUserDraft: true
     });
-    return saveProject(fresh, { force: true });
+    return saveProject(fresh, { force: true, source: 'analyze' });
   }
 
   function resetProject() {

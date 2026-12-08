@@ -281,43 +281,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
   </div>
 
-<<<<<<< HEAD
-  <script src="../assets/scopeshiel-store.js"></script>
-=======
   <script src="../dataManager.js"></script>
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
+  <script src="../assets/scopeshiel-store.js"></script>
   <script>
     (function () {
       var DM = window.ScopeShielDataManager;
       var state = DM.getProject();
       var suppressSelfRender = false;
 
-<<<<<<< HEAD
-      var hasSavedState = false;
-      try {
-        var raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed) {
-            state = parsed;
-            hasSavedState = !state.isDefaultFallback;
-            if (!state.checklist || !state.checklist.length) {
-              state.checklist = (state.confirmed || []).map(function (c, i) {
-                return { id: 'cl_' + c.id, text: c.text, done: i < 2 };
-              });
-            }
-          }
-        }
-      } catch (e) {}
-
-      function saveState() {
-        if (window.ScopeShieldStore && hasSavedState && !state.isDefaultFallback) {
-          window.ScopeShieldStore.upsertFromState(state, { source: 'checklist' });
-        } else {
-          try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-        }
-      }
-=======
       DM.subscribe(function (updated) {
         state = updated;
         if (suppressSelfRender) {
@@ -329,7 +300,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         renderConfirmed();
         renderTbc();
       });
->>>>>>> acfcc26f76bb40ce7c4797099549b1b4a8c8f580
 
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
