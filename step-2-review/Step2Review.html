@@ -112,7 +112,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Global Header -->
     <header class="w-full bg-surface border-b border-outline-variant">
       <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
-        <div class="flex items-center gap-sm sm:gap-md">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-sm sm:gap-md hover:opacity-90 transition-opacity duration-state-change">
           <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
             <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
               <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
@@ -130,12 +130,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
             <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
           </div>
-        </div>
+        </a>
 
-        <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
-          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
-          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
-        </button>
+        <div class="flex items-center gap-sm shrink-0">
+          <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface hover:bg-surface-accent transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -360,6 +366,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="../assets/scopeshiel-store.js"></script>
   <script>
     (function () {
       var STATE_KEY = 'scopeshiel_project_state_v1';
@@ -394,12 +401,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var parsed = JSON.parse(raw);
           if (parsed && parsed.originalText) state = parsed;
         } else {
+          state.isDefaultFallback = true;
           localStorage.setItem(STATE_KEY, JSON.stringify(state));
         }
       } catch (e) {}
 
-      function saveState() {
-        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      function saveState(markScopeEdited) {
+        if (markScopeEdited) {
+          delete state.isDefaultFallback;
+          if (state.briefBuilt || (state.dodItems && state.dodItems.length)) {
+            state.reviewDirty = true;
+          }
+        }
+        if (window.ScopeShieldStore && !state.isDefaultFallback) {
+          window.ScopeShieldStore.upsertFromState(state, { source: markScopeEdited ? 'review' : 'sync' });
+        } else {
+          try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
       }
 
       function escapeHtml(str) {
@@ -487,7 +505,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           inp.addEventListener('change', function () {
             var id = inp.getAttribute('data-id');
             state.confirmed.forEach(function (c) { if (c.id === id) c.text = inp.value; });
-            saveState();
+            saveState(true);
           });
         });
 
@@ -495,7 +513,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
             state.confirmed = state.confirmed.filter(function (c) { return c.id !== id; });
-            saveState();
+            saveState(true);
             renderAll();
           });
         });
@@ -530,7 +548,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-id');
             state.unclear = state.unclear.filter(function (u) { return u.id !== id; });
-            saveState();
+            saveState(true);
             renderAll();
           });
         });
@@ -622,7 +640,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         document.getElementById('new-conf-text').value = '';
         document.getElementById('new-conf-quote').value = '';
-        saveState();
+        saveState(true);
         renderAll();
       });
 
@@ -639,7 +657,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('new-unc-quote').value = '';
         document.getElementById('new-unc-exp').value = '';
         document.getElementById('new-unc-q').value = '';
-        saveState();
+        saveState(true);
         renderAll();
       });
 
@@ -654,7 +672,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         document.getElementById('new-mis-topic').value = '';
         document.getElementById('new-mis-why').value = '';
-        saveState();
+        saveState(true);
         renderAll();
       });
 
