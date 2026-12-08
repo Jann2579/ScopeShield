@@ -137,7 +137,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">dashboard</span>
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dashboard</span>
           </a>
-          <button id="mode-badge" type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface hover:bg-surface-accent transition-colors duration-state-change shrink-0">
+          <button id="mode-badge" type="button" aria-pressed="false" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
             <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
             <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
           </button>
@@ -208,8 +208,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div id="error-fallback-actions" class="hidden pt-xs flex flex-wrap items-center gap-sm">
               <button id="fallback-rules-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface border border-missing/40 font-label text-label-md text-on-missing-container hover:bg-surface-subtle transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">rule</span>
-                <span data-design-text-token="label-md">Use Rules only fallback</span>
+                <span data-design-text-token="label-md">Use Rules-only fallback</span>
               </button>
+              <button id="retry-ai-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-md">Retry AI</span>
+              </button>
+              <a id="continue-fallback-link" href="../step-2-review/Step2Review.html" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Open Rules-only fallback results</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
             </div>
           </div>
         </div>
@@ -260,6 +268,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <textarea id="request-textarea" rows="7" placeholder="Paste the client&#39;s request here..." class="w-full rounded-md border border-outline-variant bg-surface p-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change resize-y"></textarea>
         </div>
 
+        <!-- Explicit Analysis Engine Selector (Rules-only default) -->
+        <div class="flex flex-col gap-xs">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Analysis engine</span>
+            <span id="engine-hint" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Instant offline rules (default)</span>
+          </div>
+          <div role="radiogroup" aria-label="Analysis engine" class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+            <button id="engine-rules-btn" type="button" role="radio" aria-checked="true" data-engine="Rules only" class="engine-option-btn rounded-md border-2 border-primary bg-surface-subtle p-sm text-left flex items-start gap-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" aria-hidden="true">rule</span>
+              <span class="flex flex-col">
+                <span class="font-label text-label-md text-on-surface">Rules-only (Default)</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Fast deterministic check on this device.</span>
+              </span>
+            </button>
+            <button id="engine-ai-btn" type="button" role="radio" aria-checked="false" data-engine="AI Analysis" class="engine-option-btn rounded-md border border-outline-variant bg-surface p-sm text-left flex items-start gap-sm hover:bg-surface-subtle transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" aria-hidden="true">auto_awesome</span>
+              <span class="flex flex-col">
+                <span class="font-label text-label-md text-on-surface">AI Analysis (Local Qwen2.5-0.5B)</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Browser ONNX inference (~490 MB first download).</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
         <!-- Privacy Masking Checkbox + Explainer -->
         <div class="flex flex-col gap-xs">
           <div class="flex flex-wrap items-center justify-between gap-sm">
@@ -276,12 +308,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- Loading State -->
-        <div id="loading-state" class="hidden bg-surface-subtle border border-outline-variant rounded-md p-md flex items-center gap-md">
-          <span class="material-symbols-outlined text-[24px] text-primary animate-spin shrink-0" aria-hidden="true">progress_activity</span>
-          <div class="flex flex-col">
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Analyzing your request...</span>
-            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Checking every quote against your original text</span>
+        <!-- Loading State (Download & Inference Progress) -->
+        <div id="loading-state" class="hidden bg-surface-subtle border border-outline-variant rounded-md p-md flex flex-col gap-sm">
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[24px] text-primary animate-spin shrink-0" aria-hidden="true">progress_activity</span>
+            <div class="flex flex-col flex-1 min-w-0">
+              <span id="loading-title" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Analyzing your request...</span>
+              <span id="loading-subtitle" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Checking every quote against your original text</span>
+            </div>
+            <span id="ai-progress-pct" class="hidden font-label text-label-sm text-primary tabular-nums shrink-0">0%</span>
+          </div>
+          <div id="ai-progress-track" class="hidden w-full h-2 rounded-full bg-surface border border-outline-variant overflow-hidden">
+            <div id="ai-progress-bar" class="h-full bg-primary transition-all duration-150" style="width: 0%"></div>
           </div>
         </div>
 
@@ -305,13 +343,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Global Footer -->
     <footer class="w-full py-lg px-md text-center">
       <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
-        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+        Your request and edits are stored locally in this browser. Rules-only runs by default; optional local AI runs inside your browser with WebGPU/WASM and no paid API keys.
       </p>
     </footer>
   </div>
 
+  <!-- Confirmation Dialog: Preserve existing edited project before re-analyzing -->
+  <div id="confirm-reanalyze-modal" role="dialog" aria-modal="true" aria-labelledby="reanalyze-modal-title" class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-md">
+    <div class="w-full max-w-md bg-surface border border-outline-variant rounded-lg p-lg shadow-xl flex flex-col gap-md">
+      <h2 id="reanalyze-modal-title" class="font-headline text-headline-md text-on-surface">Existing project has edits</h2>
+      <p class="font-body text-body-md text-on-surface-muted">
+        You have saved requirements, brief edits, checklist progress, or questions on this project. Start a new project to keep those edits intact, or overwrite this project?
+      </p>
+      <div class="flex flex-wrap items-center justify-end gap-sm pt-sm">
+        <button id="reanalyze-cancel-btn" type="button" class="px-md py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle">Cancel</button>
+        <button id="reanalyze-overwrite-btn" type="button" class="px-md py-2 rounded-md bg-missing-container border border-missing/40 font-label text-label-md text-on-missing-container">Overwrite current</button>
+        <button id="reanalyze-new-btn" type="button" class="px-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md">Save as new project</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../dataManager.js"></script>
   <script src="../assets/scopeshiel-store.js"></script>
+  <script src="../aiAnalyzer.js"></script>
   <script>
     (function () {
       var DM = window.ScopeShielDataManager;
@@ -392,6 +446,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var modeBadge = document.getElementById('mode-badge');
       var modeText = document.getElementById('mode-badge-text');
+      var engineRulesBtn = document.getElementById('engine-rules-btn');
+      var engineAiBtn = document.getElementById('engine-ai-btn');
+      var engineHint = document.getElementById('engine-hint');
       var textarea = document.getElementById('request-textarea');
       var charCount = document.getElementById('char-count');
       var analyzeBtn = document.getElementById('analyze-btn');
@@ -400,16 +457,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var maskToggle = document.getElementById('mask-info-toggle');
       var maskPanel = document.getElementById('mask-info-panel');
       var loadingState = document.getElementById('loading-state');
+      var loadingTitle = document.getElementById('loading-title');
+      var loadingSubtitle = document.getElementById('loading-subtitle');
+      var aiProgressPct = document.getElementById('ai-progress-pct');
+      var aiProgressTrack = document.getElementById('ai-progress-track');
+      var aiProgressBar = document.getElementById('ai-progress-bar');
       var errorBanner = document.getElementById('error-banner');
       var errorTitle = document.getElementById('error-title');
       var errorDesc = document.getElementById('error-desc');
       var errorFallback = document.getElementById('error-fallback-actions');
       var fallbackRulesBtn = document.getElementById('fallback-rules-btn');
+      var retryAiBtn = document.getElementById('retry-ai-btn');
+      var continueFallbackLink = document.getElementById('continue-fallback-link');
       var dismissError = document.getElementById('dismiss-error');
       var simulateAiErrBtn = document.getElementById('simulate-ai-error-btn');
       var exampleBtns = document.querySelectorAll('.example-btn');
+      var reanalyzeModal = document.getElementById('confirm-reanalyze-modal');
+      var reanalyzeCancelBtn = document.getElementById('reanalyze-cancel-btn');
+      var reanalyzeOverwriteBtn = document.getElementById('reanalyze-overwrite-btn');
+      var reanalyzeNewBtn = document.getElementById('reanalyze-new-btn');
 
       var activeExampleKey = null;
+      var selectedEngine = 'Rules only';
+      var forceSimulatedFailure = false;
+      var isRunning = false;
 
       function maskText(raw) {
         return raw
@@ -418,11 +489,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           .replace(/https?:\/\/[^\s]+/gi, '[LINK]');
       }
 
-      function showError(title, desc, showFallback) {
+      function showError(title, desc, showFallback, fallbackOpts) {
+        var opts = fallbackOpts || {};
         errorTitle.textContent = title;
         errorDesc.textContent = desc;
         if (showFallback) {
           errorFallback.classList.remove('hidden');
+          if (fallbackRulesBtn) {
+            if (opts.alreadyRanFallback) fallbackRulesBtn.classList.add('hidden');
+            else fallbackRulesBtn.classList.remove('hidden');
+          }
+          if (retryAiBtn) {
+            if (opts.showRetry) retryAiBtn.classList.remove('hidden');
+            else retryAiBtn.classList.add('hidden');
+          }
+          if (continueFallbackLink) {
+            if (opts.alreadyRanFallback) continueFallbackLink.classList.remove('hidden');
+            else continueFallbackLink.classList.add('hidden');
+          }
         } else {
           errorFallback.classList.add('hidden');
         }
@@ -431,6 +515,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function hideError() {
         errorBanner.classList.add('hidden');
+      }
+
+      function setSelectedEngine(engine) {
+        selectedEngine = engine === 'AI Analysis' ? 'AI Analysis' : 'Rules only';
+        var isAi = selectedEngine === 'AI Analysis';
+        if (engineRulesBtn) {
+          engineRulesBtn.setAttribute('aria-checked', String(!isAi));
+          engineRulesBtn.className = 'engine-option-btn rounded-md p-sm text-left flex items-start gap-sm transition-colors duration-state-change ' +
+            (!isAi ? 'border-2 border-primary bg-surface-subtle' : 'border border-outline-variant bg-surface hover:bg-surface-subtle');
+        }
+        if (engineAiBtn) {
+          engineAiBtn.setAttribute('aria-checked', String(isAi));
+          engineAiBtn.className = 'engine-option-btn rounded-md p-sm text-left flex items-start gap-sm transition-colors duration-state-change ' +
+            (isAi ? 'border-2 border-primary bg-surface-subtle' : 'border border-outline-variant bg-surface hover:bg-surface-subtle');
+        }
+        if (engineHint) {
+          engineHint.textContent = isAi
+            ? 'Explicit opt-in: runs local Transformers.js Qwen2.5-0.5B in browser'
+            : 'Instant offline rules (default)';
+        }
+        if (modeBadge && modeText) {
+          modeBadge.setAttribute('aria-pressed', String(isAi));
+          modeText.textContent = selectedEngine;
+        }
+      }
+
+      function setLoadingProgress(percent, titleText, subtitleText, showBar) {
+        loadingState.classList.remove('hidden');
+        if (loadingTitle && titleText) loadingTitle.textContent = titleText;
+        if (loadingSubtitle && subtitleText) loadingSubtitle.textContent = subtitleText;
+        if (aiProgressTrack && aiProgressBar && aiProgressPct) {
+          if (showBar) {
+            var p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+            aiProgressTrack.classList.remove('hidden');
+            aiProgressPct.classList.remove('hidden');
+            aiProgressPct.textContent = p + '%';
+            aiProgressBar.style.width = p + '%';
+          } else {
+            aiProgressTrack.classList.add('hidden');
+            aiProgressPct.classList.add('hidden');
+          }
+        }
+      }
+
+      function hideLoading() {
+        loadingState.classList.add('hidden');
       }
 
       function updateCounterAndButton() {
@@ -550,39 +680,153 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         };
       }
 
-      function runAnalysis(modeOverride) {
-        var raw = (textarea.value || '').trim();
-        if (!raw) {
-          showError('Please paste a client request first.', 'Use one of the four examples above or paste any email or chat note.', false);
-          return;
-        }
-        if (raw.length > MAX_CHARS) {
-          updateCounterAndButton();
-          return;
-        }
-        hideError();
-        loadingState.classList.remove('hidden');
-        analyzeBtn.disabled = true;
+      function hasProtectedEdits(existing) {
+        if (!existing || !existing.hasUserDraft || !existing.projectId) return false;
+        if (existing.hasManualReviewEdits || existing.reviewDirty || existing.briefBuilt || existing.briefSummaryEdited) return true;
+        if ((existing.checklist || []).some(function (c) { return c.done || c.custom; })) return true;
+        if ((existing.dodItems || []).some(function (d) { return d.done || d.custom || d.manuallyEdited; })) return true;
+        if ((existing.questions || []).some(function (q) { return q.custom || q.manuallyEdited; })) return true;
+        return false;
+      }
 
-        var mode = 'Rules only';
-        var nextState = buildStateFromText(textarea.value, mode);
+      function persistStateAndProceed(nextState, rawInput, options) {
+        var opts = options || {};
+        var isMasked = !!(maskCb && maskCb.checked);
+        nextState.originalText = rawInput;
+        nextState.masked = isMasked;
+        nextState.maskedText = isMasked ? maskText(rawInput) : rawInput;
+        if (opts.forceNew) nextState.forceNew = true;
+
         if (DM && typeof DM.startAnalysisProject === 'function') {
           DM.startAnalysisProject(nextState);
         } else if (window.ScopeShieldStore) {
           window.ScopeShieldStore.upsertFromState(nextState, { source: 'analyze' });
         }
 
-        setTimeout(function () {
-          window.location.href = '../step-2-review/Step2Review.html';
-        }, 900);
+        if (!opts.stayOnPage) {
+          setTimeout(function () {
+            window.location.href = '../step-2-review/Step2Review.html';
+          }, typeof opts.delayMs === 'number' ? opts.delayMs : 450);
+        }
       }
 
-      if (modeBadge && modeText) {
-        modeBadge.setAttribute('aria-pressed', 'false');
-        modeBadge.disabled = true;
-        modeText.textContent = 'Rules only';
-        modeBadge.title = 'This prototype currently uses offline rule-based analysis.';
+      function executeAnalysis(engineToRun, reanalyzeChoice) {
+        if (isRunning) return;
+        var rawInput = textarea.value || '';
+        var trimmed = rawInput.trim();
+        if (!trimmed) {
+          showError('Please paste a client request first.', 'Use one of the four examples above or paste any email or chat note.', false);
+          return;
+        }
+        if (rawInput.length > MAX_CHARS) {
+          updateCounterAndButton();
+          return;
+        }
+
+        var existing = DM && typeof DM.getProject === 'function' ? DM.getProject() : null;
+        if (!reanalyzeChoice && hasProtectedEdits(existing) && reanalyzeModal) {
+          reanalyzeModal.classList.remove('hidden');
+          reanalyzeModal.dataset.pendingEngine = engineToRun;
+          return;
+        }
+
+        var forceNew = reanalyzeChoice === 'new';
+        hideError();
+        isRunning = true;
+        analyzeBtn.disabled = true;
+
+        if (engineToRun !== 'AI Analysis') {
+          var ruleMode = engineToRun === 'Rules-only fallback' ? 'Rules-only fallback' : 'Rules only';
+          setLoadingProgress(100, 'Running rule-based analysis...', 'Checking every quote against your original text', false);
+          var nextState = buildStateFromText(rawInput, ruleMode);
+          nextState.mode = ruleMode;
+          nextState.analysisEngine = ruleMode;
+          nextState.requestedMode = ruleMode === 'Rules-only fallback' ? 'AI Analysis' : 'Rules only';
+          nextState.fallbackReason = reanalyzeChoice === 'fallback-error'
+            ? 'AI analysis could not be completed.'
+            : '';
+          persistStateAndProceed(nextState, rawInput, { forceNew: forceNew, delayMs: 650 });
+          isRunning = false;
+          return;
+        }
+
+        var AI = window.ScopeShieldAIAnalyzer;
+        if (!AI || typeof AI.analyzeRequest !== 'function') {
+          var fallbackState = buildStateFromText(rawInput, 'Rules-only fallback');
+          fallbackState.mode = 'Rules-only fallback';
+          fallbackState.analysisEngine = 'Rules-only fallback';
+          fallbackState.requestedMode = 'AI Analysis';
+          fallbackState.fallbackReason = 'AI analyzer script is not loaded.';
+          persistStateAndProceed(fallbackState, rawInput, { forceNew: forceNew, stayOnPage: true });
+          isRunning = false;
+          hideLoading();
+          analyzeBtn.disabled = false;
+          showError(
+            'AI analysis could not be completed — Rules-only fallback used',
+            'AI module is unavailable, so offline rule-based results were generated instead.',
+            true,
+            { alreadyRanFallback: true, showRetry: true }
+          );
+          return;
+        }
+
+        var simErr = forceSimulatedFailure ? 'Simulated AI service unavailability for testing fallback.' : '';
+        forceSimulatedFailure = false;
+        setLoadingProgress(5, 'Preparing local AI model...', 'Loading Web Worker (Transformers.js v3.8.1)', true);
+
+        AI.analyzeRequest(rawInput, {
+          masked: !!(maskCb && maskCb.checked),
+          forceFailureMessage: simErr,
+          onProgress: function (prog) {
+            if (!prog) return;
+            var phaseTitle = prog.phase === 'analyzing'
+              ? 'Analyzing request with local AI...'
+              : (prog.phase === 'ready' ? 'Model ready — running analysis...' : 'Downloading local AI model...');
+            setLoadingProgress(prog.percent || 10, phaseTitle, prog.message || 'Running locally in your browser...', true);
+          }
+        }).then(function (aiResult) {
+          setLoadingProgress(100, 'AI analysis complete', 'Verified quotes and saved project locally.', true);
+          persistStateAndProceed(aiResult, rawInput, { forceNew: forceNew, delayMs: 300 });
+          isRunning = false;
+        }).catch(function (err) {
+          var reason = (err && err.message) ? err.message : 'Local AI model failed to run on this browser or device.';
+          var fbState = buildStateFromText(rawInput, 'Rules-only fallback');
+          fbState.mode = 'Rules-only fallback';
+          fbState.analysisEngine = 'Rules-only fallback';
+          fbState.requestedMode = 'AI Analysis';
+          fbState.fallbackReason = reason;
+          persistStateAndProceed(fbState, rawInput, { forceNew: forceNew, stayOnPage: true });
+          isRunning = false;
+          hideLoading();
+          updateCounterAndButton();
+          showError(
+            'AI analysis could not be completed — Rules-only fallback used',
+            reason + ' Your original request is preserved and analyzed using Rules-only fallback.',
+            true,
+            { alreadyRanFallback: true, showRetry: true }
+          );
+        });
       }
+
+      function runAnalysis(modeOverride) {
+        var engine = modeOverride || selectedEngine;
+        executeAnalysis(engine, null);
+      }
+
+      if (engineRulesBtn) {
+        engineRulesBtn.addEventListener('click', function () {
+          setSelectedEngine('Rules only');
+          hideError();
+        });
+      }
+      if (engineAiBtn) {
+        engineAiBtn.addEventListener('click', function () {
+          setSelectedEngine('AI Analysis');
+          hideError();
+        });
+      }
+
+      setSelectedEngine('Rules only');
 
       exampleBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -627,26 +871,59 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (simulateAiErrBtn) {
         simulateAiErrBtn.addEventListener('click', function () {
-          showError(
-            "AI analysis is temporarily unavailable.",
-            "Your text is still safe here. You can switch to rule-based analysis right now.",
-            true
-          );
+          setSelectedEngine('AI Analysis');
+          forceSimulatedFailure = true;
+          if ((textarea.value || '').trim()) {
+            executeAnalysis('AI Analysis', null);
+          } else {
+            showError(
+              'AI analysis is temporarily unavailable.',
+              'Your text is still safe here. You can switch to Rules-only fallback right now.',
+              true,
+              { alreadyRanFallback: false, showRetry: false }
+            );
+          }
+        });
+      }
+
+      if (retryAiBtn) {
+        retryAiBtn.addEventListener('click', function () {
+          forceSimulatedFailure = false;
+          setSelectedEngine('AI Analysis');
+          executeAnalysis('AI Analysis', 'overwrite');
         });
       }
 
       if (fallbackRulesBtn) {
         fallbackRulesBtn.addEventListener('click', function () {
-          if (modeBadge && modeText) {
-            modeBadge.setAttribute('aria-pressed', 'false');
-            modeText.textContent = 'Rules only';
-          }
+          forceSimulatedFailure = false;
+          setSelectedEngine('Rules only');
           if (!textarea.value.trim()) {
             activeExampleKey = 'website';
             textarea.value = EXAMPLES.website.text;
             updateCounterAndButton();
           }
-          runAnalysis('Rules only');
+          executeAnalysis('Rules-only fallback', 'fallback-error');
+        });
+      }
+
+      if (reanalyzeCancelBtn && reanalyzeModal) {
+        reanalyzeCancelBtn.addEventListener('click', function () {
+          reanalyzeModal.classList.add('hidden');
+        });
+      }
+      if (reanalyzeOverwriteBtn && reanalyzeModal) {
+        reanalyzeOverwriteBtn.addEventListener('click', function () {
+          var pending = reanalyzeModal.dataset.pendingEngine || selectedEngine;
+          reanalyzeModal.classList.add('hidden');
+          executeAnalysis(pending, 'overwrite');
+        });
+      }
+      if (reanalyzeNewBtn && reanalyzeModal) {
+        reanalyzeNewBtn.addEventListener('click', function () {
+          var pending = reanalyzeModal.dataset.pendingEngine || selectedEngine;
+          reanalyzeModal.classList.add('hidden');
+          executeAnalysis(pending, 'new');
         });
       }
 

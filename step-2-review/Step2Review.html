@@ -137,9 +137,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">dashboard</span>
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dashboard</span>
           </a>
-          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
-            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+          <button id="mode-badge" type="button" aria-pressed="false" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+            <span id="mode-badge-icon" class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rule</span>
+            <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
           </button>
         </div>
       </div>
@@ -223,11 +223,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
+      <!-- Rules-only Fallback Notice -->
+      <div id="fallback-banner" class="hidden bg-unclear-container border border-unclear/40 rounded-md px-md py-3 flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-unclear shrink-0 mt-0.5" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-label text-label-md text-on-unclear-container">Rules-only fallback active</span>
+          <span id="fallback-reason-text" class="font-body text-body-sm text-on-unclear-container">AI analysis could not be completed, so offline rule-based results were generated instead.</span>
+        </div>
+      </div>
+
       <!-- Optional Notice -->
-      <div id="ai-removed-notice" class="bg-surface-subtle border border-outline-variant rounded-md px-md py-3 flex items-center justify-between gap-md">
+      <div id="ai-removed-notice" class="hidden bg-surface-subtle border border-outline-variant rounded-md px-md py-3 flex items-center justify-between gap-md">
         <div class="flex items-center gap-sm">
           <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">info</span>
-          <span class="font-body text-body-sm text-on-surface-subtle" data-design-text-token="body-sm">1 AI item removed: quote not found in your request</span>
+          <span id="ai-removed-notice-text" class="font-body text-body-sm text-on-surface-subtle" data-design-text-token="body-sm">1 AI item removed: quote not found in your request</span>
         </div>
         <button id="dismiss-notice-btn" type="button" aria-label="Dismiss notice" class="p-1 rounded-sm text-on-surface-muted hover:text-on-surface">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -239,8 +248,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Left Card: Original Request with Highlighted Phrases -->
         <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
           <header class="flex flex-col gap-xs">
-            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Original request</h1>
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Original request</h1>
+              <button id="toggle-masked-view-btn" type="button" class="hidden px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-accent">View masked text</button>
+            </div>
             <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Select any item on the right to highlight its exact quote.</p>
+            <p id="masked-preservation-note" class="hidden font-body text-body-sm text-primary">Privacy masking enabled: [EMAIL]/[PHONE]/[LINK] masked for analysis; original unmasked request preserved.</p>
           </header>
 
           <!-- Labelled Colour Key -->
@@ -341,6 +354,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span data-design-text-token="label-md">Add item</span>
             </button>
           </div>
+
+          <!-- Detected Conflicting Requirements (if any) -->
+          <div id="conflicts-section" class="hidden rounded-md border border-missing/30 bg-missing-container/30 p-md flex flex-col gap-sm">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-missing" aria-hidden="true">warning</span>
+              <h2 class="font-title text-title-md text-on-surface">Conflicting requirements detected</h2>
+            </div>
+            <div id="conflicts-list" class="flex flex-col gap-xs"></div>
+          </div>
         </section>
       </div>
 
@@ -361,7 +383,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Global Footer -->
     <footer class="w-full py-lg px-md text-center">
       <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
-        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+        Your request and edits are stored locally in this browser. The header badge reflects the actual analysis engine used for this project.
       </p>
     </footer>
   </div>
@@ -373,6 +395,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var DM = window.ScopeShielDataManager;
       var state = DM.getProject();
       var suppressSelfRender = false;
+      var showMaskedView = false;
+
+      function updateEngineBadge() {
+        var engine = state.analysisEngine || state.mode || 'Rules only';
+        var badge = document.getElementById('mode-badge');
+        var textEl = document.getElementById('mode-badge-text');
+        var iconEl = document.getElementById('mode-badge-icon');
+        if (!badge || !textEl) return;
+        textEl.textContent = engine;
+        if (engine === 'AI Analysis') {
+          badge.setAttribute('aria-pressed', 'true');
+          badge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-confirmed-container border border-confirmed/40 text-on-confirmed-container shrink-0';
+          if (iconEl) iconEl.textContent = 'auto_awesome';
+          badge.title = 'Analyzed locally using ' + (state.aiModel || 'Qwen2.5-0.5B-Instruct');
+        } else if (engine === 'Rules-only fallback') {
+          badge.setAttribute('aria-pressed', 'false');
+          badge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-unclear-container border border-unclear/40 text-on-unclear-container shrink-0';
+          if (iconEl) iconEl.textContent = 'warning';
+          badge.title = state.fallbackReason || 'AI could not complete; Rules-only fallback used.';
+        } else {
+          badge.setAttribute('aria-pressed', 'false');
+          badge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0';
+          if (iconEl) iconEl.textContent = 'rule';
+          badge.title = 'Analyzed using offline rules.';
+        }
+      }
 
       function refreshFromManager() {
         state = DM.getProject();
@@ -401,7 +449,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function renderHighlightedOriginal() {
         var container = document.getElementById('original-request-highlighted');
-        var text = state.originalText || '';
+        var toggleBtn = document.getElementById('toggle-masked-view-btn');
+        var maskNote = document.getElementById('masked-preservation-note');
+        var hasDistinctMasked = !!(state.masked && state.maskedText && state.maskedText !== state.originalText);
+
+        if (toggleBtn) {
+          if (hasDistinctMasked) {
+            toggleBtn.classList.remove('hidden');
+            toggleBtn.textContent = showMaskedView ? 'View original text' : 'View masked text';
+          } else {
+            toggleBtn.classList.add('hidden');
+            showMaskedView = false;
+          }
+        }
+        if (maskNote) {
+          if (hasDistinctMasked) maskNote.classList.remove('hidden');
+          else maskNote.classList.add('hidden');
+        }
+
+        var text = (showMaskedView && hasDistinctMasked) ? state.maskedText : (state.originalText || '');
         var tokens = [];
         (state.confirmed || []).forEach(function (item) {
           if (item.quote) tokens.push({ id: item.id, quote: item.quote, type: 'confirmed' });
@@ -437,17 +503,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function renderSummary() {
+        updateEngineBadge();
         document.getElementById('summary-confirmed-count').textContent = state.confirmed.length + ' Confirmed';
         document.getElementById('summary-unclear-count').textContent = state.unclear.length + ' Unclear';
         document.getElementById('summary-missing-count').textContent = state.missing.length + ' Missing';
         document.getElementById('detected-project-type').textContent = state.projectType || 'Project';
+        var verificationSource = (state.masked && state.maskedText) ? state.maskedText : (state.originalText || '');
         var totalQuotes = state.confirmed.length + state.unclear.length;
-        var verified = state.confirmed.filter(function (c) { return c.quote; }).length + state.unclear.filter(function (u) { return u.quote; }).length;
+        var verified = state.confirmed.filter(function (c) {
+          return c.quote && verificationSource.toLowerCase().indexOf(c.quote.toLowerCase()) !== -1;
+        }).length + state.unclear.filter(function (u) {
+          return u.quote && verificationSource.toLowerCase().indexOf(u.quote.toLowerCase()) !== -1;
+        }).length;
         document.getElementById('trust-indicator').textContent = verified + ' of ' + totalQuotes + ' quotes verified';
+
+        var fbBanner = document.getElementById('fallback-banner');
+        var fbText = document.getElementById('fallback-reason-text');
+        if (fbBanner) {
+          if ((state.analysisEngine || state.mode) === 'Rules-only fallback') {
+            fbBanner.classList.remove('hidden');
+            if (fbText) {
+              fbText.textContent = (state.fallbackReason ? state.fallbackReason + ' ' : '') +
+                'Rules-only fallback generated these results because AI analysis could not be completed.';
+            }
+          } else {
+            fbBanner.classList.add('hidden');
+          }
+        }
+
         var notice = document.getElementById('ai-removed-notice');
+        var noticeText = document.getElementById('ai-removed-notice-text');
         if (notice) {
-          if (state.removedNotice) notice.classList.remove('hidden');
-          else notice.classList.add('hidden');
+          if (state.removedNotice) {
+            notice.classList.remove('hidden');
+            if (noticeText) {
+              var count = state.removedItemsCount > 0 ? state.removedItemsCount : 1;
+              noticeText.textContent = count + ' unverified AI ' + (count === 1 ? 'item' : 'items') + ' removed: quote not found verbatim in the analyzed text.';
+            }
+          } else {
+            notice.classList.add('hidden');
+          }
+        }
+
+        var confSec = document.getElementById('conflicts-section');
+        var confList = document.getElementById('conflicts-list');
+        if (confSec && confList) {
+          var conflicts = state.conflicting || [];
+          confList.innerHTML = '';
+          if (conflicts.length > 0) {
+            confSec.classList.remove('hidden');
+            conflicts.forEach(function (cf) {
+              var itemEl = document.createElement('div');
+              itemEl.className = 'rounded-sm border border-outline-variant bg-surface p-sm flex flex-col gap-0.5';
+              itemEl.innerHTML =
+                '<strong class="font-label text-label-md text-on-surface">' + escapeHtml(cf.items || 'Conflicting requirement') + '</strong>' +
+                '<p class="font-body text-body-sm text-on-surface-muted">' + escapeHtml(cf.explanation || '') + '</p>' +
+                (cf.quote ? '<p class="font-body text-body-sm text-on-surface-muted italic">"' + escapeHtml(cf.quote) + '"</p>' : '');
+              confList.appendChild(itemEl);
+            });
+          } else {
+            confSec.classList.add('hidden');
+          }
         }
       }
 
@@ -666,6 +782,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           state.removedNotice = false;
           saveFullState();
           renderSummary();
+        });
+      }
+
+      var toggleMaskedBtn = document.getElementById('toggle-masked-view-btn');
+      if (toggleMaskedBtn) {
+        toggleMaskedBtn.addEventListener('click', function () {
+          showMaskedView = !showMaskedView;
+          renderHighlightedOriginal();
         });
       }
 
