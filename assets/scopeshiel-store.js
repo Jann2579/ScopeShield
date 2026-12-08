@@ -92,6 +92,15 @@
         sourceType: 'unclear'
       });
     });
+    (state.conflicting || []).forEach(function (cf) {
+      risks.push({
+        id: 'risk_cf_' + (cf.id || cf.items),
+        level: 'High',
+        title: cf.items || cf.title || 'Conflicting requirement',
+        reason: cf.explanation || 'Conflicting requirements detected in client request.',
+        sourceType: 'conflicting'
+      });
+    });
     return risks;
   }
 

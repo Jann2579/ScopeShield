@@ -42,10 +42,18 @@
   function createDefaultProject() {
     return {
       originalText: "Hi! We need a refresh of our 5-page bakery website before the spring food fair. We want local cafes to order catering trays more easily online. We already have our logo and pastry photos ready. Not sure yet if we should stay on Squarespace or switch, and we'll need help with text on a couple of pages. Let me know!",
+      maskedText: '',
       mode: 'Rules only',
+      analysisEngine: 'Rules only',
+      requestedMode: 'Rules only',
+      fallbackReason: '',
+      aiModel: '',
+      aiSummary: '',
       masked: true,
       projectType: 'Website redesign',
       removedNotice: false,
+      removedItemsCount: 0,
+      quoteVerification: { verified: 0, total: 0, rejected: 0 },
       selectedItemId: 'c1',
       confirmed: [
         { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website', quote: 'refresh of our 5-page bakery website' },
@@ -62,8 +70,10 @@
         { id: 'm3', topic: 'Included revision rounds', why: 'Prevents open-ended design tweaks after layout approval.', priority: 'Important' },
         { id: 'm4', topic: 'Ongoing maintenance plan', why: 'Clarifies post-launch support expectations.', priority: 'Nice-to-have' }
       ],
+      conflicting: [],
       briefSummary: '',
       briefSummaryEdited: false,
+      hasManualReviewEdits: false,
       reviewDirty: false,
       dodItems: [],
       dodInitialized: false,
@@ -85,7 +95,11 @@
     };
   }
 
-  function buildDefaultSummary(project) {
+  function buildDefaultSummary(project, options) {
+    var opts = options || {};
+    if (!opts.ignoreAiSummary && project && project.aiSummary && project.analysisEngine === 'AI Analysis') {
+      return String(project.aiSummary);
+    }
     var count = (project.confirmed || []).length;
     return (project.projectType || 'Project') + ' brief based on the client request, capturing ' + count + ' confirmed requirements and highlighting open questions to resolve before kickoff.';
   }
@@ -133,6 +147,15 @@
         sourceType: 'unclear'
       });
     });
+    (project.conflicting || []).forEach(function (cf) {
+      risks.push({
+        level: 'High',
+        title: cf.items || cf.title || 'Conflicting requirement',
+        reason: cf.explanation || 'Conflicting requirements detected in client request.',
+        sourceId: cf.id,
+        sourceType: 'conflicting'
+      });
+    });
     return risks;
   }
 
@@ -142,7 +165,8 @@
         id: c && c.id ? String(c.id) : generateId('c' + i),
         category: (c && c.category) || 'Deliverable',
         text: (c && c.text) || '',
-        quote: (c && c.quote) || ''
+        quote: (c && c.quote) || '',
+        manuallyEdited: Boolean(c && c.manuallyEdited)
       };
     }) : [];
 
@@ -152,7 +176,8 @@
         quote: (u && u.quote) || '',
         explanation: (u && u.explanation) || '',
         question: (u && u.question) || '',
-        priority: (u && u.priority) || 'Important'
+        priority: (u && u.priority) || 'Important',
+        manuallyEdited: Boolean(u && u.manuallyEdited)
       };
     }) : [];
 
@@ -161,7 +186,17 @@
         id: m && m.id ? String(m.id) : generateId('m' + i),
         topic: (m && m.topic) || '',
         why: (m && m.why) || '',
-        priority: (m && m.priority) || 'Important'
+        priority: (m && m.priority) || 'Important',
+        manuallyEdited: Boolean(m && m.manuallyEdited)
+      };
+    }) : [];
+
+    project.conflicting = Array.isArray(project.conflicting) ? project.conflicting.map(function (cf, i) {
+      return {
+        id: cf && cf.id ? String(cf.id) : generateId('cf' + i),
+        items: (cf && (cf.items || cf.title)) || 'Conflicting requirement',
+        explanation: (cf && cf.explanation) || '',
+        quote: (cf && cf.quote) || ''
       };
     }) : [];
   }
@@ -401,13 +436,15 @@
 
     existing.forEach(function (q) {
       if (!q) return;
-      if (q.custom) {
+      if (q.custom || q.origin === 'ai') {
         nextQuestions.push({
           id: q.id || generateId('q'),
           priority: q.priority || 'Important',
           text: q.text || '',
           reason: q.reason || '',
-          custom: true
+          custom: Boolean(q.custom),
+          origin: q.origin || undefined,
+          manuallyEdited: Boolean(q.manuallyEdited)
         });
         return;
       }
@@ -512,16 +549,30 @@
 
     var merged = {
       originalText: typeof p.originalText === 'string' ? p.originalText : base.originalText,
+      maskedText: typeof p.maskedText === 'string' ? p.maskedText : '',
       mode: typeof p.mode === 'string' ? p.mode : base.mode,
+      analysisEngine: typeof p.analysisEngine === 'string' && p.analysisEngine ? p.analysisEngine : (typeof p.mode === 'string' && p.mode ? p.mode : base.analysisEngine),
+      requestedMode: typeof p.requestedMode === 'string' && p.requestedMode ? p.requestedMode : (typeof p.analysisEngine === 'string' && p.analysisEngine ? p.analysisEngine : base.requestedMode),
+      fallbackReason: typeof p.fallbackReason === 'string' ? p.fallbackReason : '',
+      aiModel: typeof p.aiModel === 'string' ? p.aiModel : '',
+      aiSummary: typeof p.aiSummary === 'string' ? p.aiSummary : '',
       masked: typeof p.masked === 'boolean' ? p.masked : base.masked,
       projectType: typeof p.projectType === 'string' ? p.projectType : base.projectType,
       removedNotice: typeof p.removedNotice === 'boolean' ? p.removedNotice : false,
+      removedItemsCount: typeof p.removedItemsCount === 'number' && p.removedItemsCount >= 0 ? p.removedItemsCount : 0,
+      quoteVerification: p.quoteVerification && typeof p.quoteVerification === 'object' ? {
+        verified: Number(p.quoteVerification.verified) || 0,
+        total: Number(p.quoteVerification.total) || 0,
+        rejected: Number(p.quoteVerification.rejected) || 0
+      } : { verified: 0, total: 0, rejected: 0 },
       selectedItemId: p.selectedItemId !== undefined ? p.selectedItemId : null,
       confirmed: Array.isArray(p.confirmed) ? p.confirmed : base.confirmed,
       unclear: Array.isArray(p.unclear) ? p.unclear : base.unclear,
       missing: Array.isArray(p.missing) ? p.missing : base.missing,
+      conflicting: Array.isArray(p.conflicting) ? p.conflicting : [],
       briefSummary: typeof p.briefSummary === 'string' ? p.briefSummary : '',
       briefSummaryEdited: Boolean(p.briefSummaryEdited),
+      hasManualReviewEdits: Boolean(p.hasManualReviewEdits),
       reviewDirty: Boolean(p.reviewDirty),
       dodItems: Array.isArray(p.dodItems) ? p.dodItems : [],
       dodInitialized: Boolean(p.dodInitialized || (Array.isArray(p.dodItems) && p.dodItems.length > 0)),
@@ -533,7 +584,7 @@
       questionsInitialized: Boolean(p.questionsInitialized || (Array.isArray(p.questions) && p.questions.length > 0)),
       dismissedQuestionSourceIds: Array.isArray(p.dismissedQuestionSourceIds) ? p.dismissedQuestionSourceIds : [],
       riskRadar: [],
-      hasUserDraft: Boolean(p.hasUserDraft || (p.originalText && !p.isDefaultFallback)),
+      hasUserDraft: Boolean(p.hasUserDraft || (p.hasUserDraft === undefined && p.originalText && p.originalText !== base.originalText && !p.isDefaultFallback)),
       projectId: typeof p.projectId === 'string' && p.projectId ? p.projectId : null,
       createdAt: typeof p.createdAt === 'number' ? p.createdAt : null,
       status: p.status === 'completed' ? 'completed' : 'active',
@@ -694,6 +745,8 @@
           target[key] = updates[key];
         }
       });
+      target.manuallyEdited = true;
+      project.hasManualReviewEdits = true;
       project.reviewDirty = true;
       if (!project.briefSummaryEdited) {
         project.briefSummary = buildDefaultSummary(project);
@@ -710,6 +763,7 @@
     }
     return mutateProject(function (project) {
       project[validType].push(entry);
+      project.hasManualReviewEdits = true;
       project.reviewDirty = true;
       if (!project.briefSummaryEdited) {
         project.briefSummary = buildDefaultSummary(project);
@@ -728,6 +782,7 @@
       if (project.selectedItemId === targetId) {
         project.selectedItemId = project.confirmed[0] ? project.confirmed[0].id : null;
       }
+      project.hasManualReviewEdits = true;
       project.reviewDirty = true;
       if (!project.briefSummaryEdited) {
         project.briefSummary = buildDefaultSummary(project);
@@ -919,8 +974,16 @@
   function rebuildBrief(options) {
     var opts = options || {};
     return mutateProject(function (project) {
-      if (opts.resetSummary || !project.briefSummaryEdited) {
-        project.briefSummary = buildDefaultSummary(project);
+      if (opts.replaceAiSummary) {
+        project.aiSummary = '';
+        project.briefSummaryEdited = false;
+        project.briefSummary = buildDefaultSummary(project, { ignoreAiSummary: true });
+      } else if (opts.resetSummary || !project.briefSummaryEdited) {
+        if (project.aiSummary && project.analysisEngine === 'AI Analysis') {
+          project.briefSummary = project.aiSummary;
+        } else {
+          project.briefSummary = buildDefaultSummary(project);
+        }
         project.briefSummaryEdited = false;
       }
       project.reviewDirty = false;
@@ -934,18 +997,31 @@
     var payload = clone(analysisPayload || {});
     var current = readRawFromStorage();
     var reuseExisting = current && current.hasUserDraft && current.projectId && !payload.forceNew;
+    var engine = payload.analysisEngine || payload.mode || 'Rules only';
+    var incomingQuestions = Array.isArray(payload.questions) ? payload.questions : [];
+    var incomingSummary = typeof payload.briefSummary === 'string' ? payload.briefSummary : (typeof payload.aiSummary === 'string' ? payload.aiSummary : '');
     var fresh = normalizeAndSync({
       originalText: payload.originalText || '',
-      mode: payload.mode || 'Rules only',
+      maskedText: typeof payload.maskedText === 'string' ? payload.maskedText : '',
+      mode: engine,
+      analysisEngine: engine,
+      requestedMode: payload.requestedMode || engine,
+      fallbackReason: payload.fallbackReason || '',
+      aiModel: payload.aiModel || '',
+      aiSummary: typeof payload.aiSummary === 'string' ? payload.aiSummary : '',
       masked: Boolean(payload.masked),
       projectType: payload.projectType || 'Freelance project',
-      removedNotice: Boolean(payload.removedNotice),
+      removedNotice: Boolean(payload.removedNotice || (payload.removedItemsCount && payload.removedItemsCount > 0)),
+      removedItemsCount: Number(payload.removedItemsCount) || 0,
+      quoteVerification: payload.quoteVerification || null,
       selectedItemId: payload.selectedItemId || (payload.confirmed && payload.confirmed[0] ? payload.confirmed[0].id : null),
       confirmed: payload.confirmed || [],
       unclear: payload.unclear || [],
       missing: payload.missing || [],
-      briefSummary: '',
+      conflicting: payload.conflicting || [],
+      briefSummary: incomingSummary,
       briefSummaryEdited: false,
+      hasManualReviewEdits: false,
       reviewDirty: false,
       briefBuilt: false,
       dodItems: [],
@@ -954,7 +1030,7 @@
       checklist: [],
       checklistInitialized: false,
       dismissedChecklistSourceIds: [],
-      questions: [],
+      questions: incomingQuestions,
       questionsInitialized: false,
       dismissedQuestionSourceIds: [],
       projectId: payload.projectId || (reuseExisting ? current.projectId : null),
@@ -974,16 +1050,26 @@
     }
     var emptyDraft = normalizeAndSync({
       originalText: '',
+      maskedText: '',
       mode: 'Rules only',
+      analysisEngine: 'Rules only',
+      requestedMode: 'Rules only',
+      fallbackReason: '',
+      aiModel: '',
+      aiSummary: '',
       masked: true,
       projectType: 'Freelance project',
       removedNotice: false,
+      removedItemsCount: 0,
+      quoteVerification: { verified: 0, total: 0, rejected: 0 },
       selectedItemId: null,
       confirmed: [],
       unclear: [],
       missing: [],
+      conflicting: [],
       briefSummary: '',
       briefSummaryEdited: false,
+      hasManualReviewEdits: false,
       reviewDirty: false,
       dodItems: [],
       dodInitialized: true,

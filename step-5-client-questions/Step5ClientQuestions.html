@@ -168,9 +168,9 @@
             <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">dashboard</span>
             <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dashboard</span>
           </a>
-          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
-            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
-            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+          <button id="mode-badge" type="button" aria-pressed="false" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+            <span id="mode-badge-icon" class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rule</span>
+            <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
           </button>
         </div>
       </div>
@@ -362,8 +362,7 @@
     <!-- Global Footer -->
     <footer class="w-full py-lg px-md text-center">
       <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
-        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no
-        AI service is connected.
+        Your request and edits are stored locally in this browser. The header badge reflects the actual analysis engine used for this project.
       </p>
     </footer>
   </div>
@@ -408,6 +407,29 @@
 
       var state = DM.getProject();
       var suppressSelfRender = false;
+
+      function updateEngineBadge() {
+        var engine = state.analysisEngine || state.mode || 'Rules only';
+        var badge = document.getElementById('mode-badge');
+        var textEl = document.getElementById('mode-badge-text');
+        var iconEl = document.getElementById('mode-badge-icon');
+        if (!badge || !textEl) return;
+        textEl.textContent = engine;
+        if (engine === 'AI Analysis') {
+          badge.setAttribute('aria-pressed', 'true');
+          badge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-confirmed-container border border-confirmed/40 text-on-confirmed-container shrink-0';
+          if (iconEl) iconEl.textContent = 'auto_awesome';
+        } else if (engine === 'Rules-only fallback') {
+          badge.setAttribute('aria-pressed', 'false');
+          badge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-unclear-container border border-unclear/40 text-on-unclear-container shrink-0';
+          if (iconEl) iconEl.textContent = 'warning';
+          badge.title = state.fallbackReason || 'AI could not complete; Rules-only fallback used.';
+        } else {
+          badge.setAttribute('aria-pressed', 'false');
+          badge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0';
+          if (iconEl) iconEl.textContent = 'rule';
+        }
+      }
 
       DM.subscribe(function (updated) {
         state = updated;
@@ -610,6 +632,7 @@
       if (state.hasUserDraft && window.ScopeShieldStore) {
         window.ScopeShieldStore.upsertFromState(state, { source: 'questions', skipActiveWrite: true });
       }
+      updateEngineBadge();
       updateTabUI();
       renderQuestions();
       renderPreview();
