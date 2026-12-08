@@ -362,7 +362,7 @@
     (function () {
       try {
         if (window.location.protocol === 'file:' && window.sessionStorage && sessionStorage.getItem('scopeshiel_splash_seen_v1') === '1') {
-          window.location.replace('step-1-new-request/Step1NewRequest.html');
+          window.location.replace('dashboard/Dashboard.html');
         }
       } catch (e) { }
     })();
@@ -381,7 +381,7 @@
     <div class="splash-progress-wrap">
       <div class="splash-progress" role="progressbar" aria-label="Loading ScopeShiel" aria-valuemin="0"
         aria-valuemax="100"><span></span></div>
-      <a href="step-1-new-request/Step1NewRequest.html" id="skip-splash" class="splash-skip">Skip</a>
+      <a href="dashboard/Dashboard.html" id="skip-splash" class="splash-skip">Skip</a>
     </div>
   </div>
 
@@ -399,8 +399,7 @@
       <div class="flex flex-col gap-xs">
         <h2 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">ScopeShiel is
           ready</h2>
-        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Start with Step 1 to
-          paste your client&#39;s request and turn it into a clear brief.</p>
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Open your Dashboard to view projects or start a new client request.</p>
       </div>
       <button type="button" id="replay-splash"
         class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
@@ -413,7 +412,7 @@
 
   <script>
     (function () {
-      var targetUrl = 'step-1-new-request/Step1NewRequest.html';
+      var targetUrl = 'dashboard/Dashboard.html';
       var skipBtn = document.getElementById('skip-splash');
       var root = document.getElementById('splash-root');
       var fallback = document.getElementById('app-ready-fallback');

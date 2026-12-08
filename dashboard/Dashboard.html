@@ -1,0 +1,620 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Header -->
+    <header class="w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm sm:gap-md">
+          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
+          </div>
+        </div>
+
+        <button id="mode-badge" type="button" aria-pressed="false" disabled title="This prototype currently uses offline rule-based analysis." class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
+      <!-- Welcome Hero Card -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Project dashboard</span>
+          <h1 id="welcome-heading" class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Welcome to ScopeShiel</h1>
+          <p id="welcome-subtitle" class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose" data-design-text-token="body-md">
+            Turn vague client requests into clear, agreed project briefs. Track project clarity, pending decisions, and scope alerts in one calm workspace.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <button id="resume-latest-btn" type="button" class="hidden inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+            <span data-design-text-token="label-lg">Resume latest</span>
+          </button>
+
+          <button id="create-new-project-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Create New Project</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Project Summary Metrics -->
+      <section aria-label="Project overview statistics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Total Projects</span>
+            <span class="w-9 h-9 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_open</span>
+            </span>
+          </div>
+          <p id="stat-total-projects" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Analyzed requests stored locally</p>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Active Projects</span>
+            <span class="w-9 h-9 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">pending_actions</span>
+            </span>
+          </div>
+          <p id="stat-active-projects" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">In review, brief, or checklist stage</p>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Completed Projects</span>
+            <span class="w-9 h-9 rounded-md bg-confirmed-container border border-outline-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-confirmed" aria-hidden="true">check_circle</span>
+            </span>
+          </div>
+          <p id="stat-completed-projects" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Marked complete after intake</p>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Pending Client Decisions</span>
+            <span class="w-9 h-9 rounded-md bg-unclear-container border border-outline-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-unclear" aria-hidden="true">help</span>
+            </span>
+          </div>
+          <p id="stat-pending-decisions" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Open questions &amp; items to confirm</p>
+        </article>
+      </section>
+
+      <!-- Requirement Clarity Status -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Requirement Clarity Status</h2>
+            <p id="clarity-summary-text" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+              Analyze a client request to see confirmed, unclear, and missing requirements.
+            </p>
+          </div>
+          <span id="clarity-percent-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface self-start sm:self-auto tabular-nums" data-design-text-token="label-md">
+            0% clarified
+          </span>
+        </header>
+
+        <!-- Segmented Clarity Track -->
+        <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden flex" aria-label="Requirement clarity breakdown">
+          <div id="clarity-bar-confirmed" class="h-full bg-confirmed transition-all duration-surface-enter" style="width: 0%"></div>
+          <div id="clarity-bar-unclear" class="h-full bg-unclear transition-all duration-surface-enter" style="width: 0%"></div>
+          <div id="clarity-bar-missing" class="h-full bg-missing transition-all duration-surface-enter" style="width: 0%"></div>
+        </div>
+
+        <!-- Semantic Count Pills -->
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-confirmed" aria-hidden="true">check_circle</span>
+            <span id="clarity-confirmed-count" class="tabular-nums" data-design-text-token="label-md">0 Confirmed</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-unclear" aria-hidden="true">help</span>
+            <span id="clarity-unclear-count" class="tabular-nums" data-design-text-token="label-md">0 Unclear</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-missing" aria-hidden="true">error</span>
+            <span id="clarity-missing-count" class="tabular-nums" data-design-text-token="label-md">0 Missing</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Risk Alerts & Scope Change Alerts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg items-start">
+        <!-- Risk Alerts -->
+        <section class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="w-9 h-9 rounded-md bg-missing-container border border-outline-variant inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-missing" aria-hidden="true">warning</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Risk Alerts</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Detected from missing &amp; unclear items</p>
+              </div>
+            </div>
+            <span id="risk-alerts-count" class="px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">0</span>
+          </header>
+
+          <div id="risk-alerts-list" class="flex flex-col gap-sm"></div>
+        </section>
+
+        <!-- Scope Change Alerts -->
+        <section class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+          <header class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="w-9 h-9 rounded-md bg-unclear-container border border-outline-variant inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-unclear" aria-hidden="true">sync_problem</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Scope Change Alerts</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Detected when requirements shift after intake</p>
+              </div>
+            </div>
+            <span id="scope-alerts-count" class="px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">0</span>
+          </header>
+
+          <div id="scope-alerts-list" class="flex flex-col gap-sm"></div>
+        </section>
+      </div>
+
+      <!-- Recent Projects -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Recent Projects</h2>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Open any project to review requirements, update the brief, or check client questions.</p>
+          </div>
+          <span id="recent-projects-count" class="inline-flex items-center px-3 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted self-start sm:self-auto tabular-nums" data-design-text-token="label-sm">0 projects</span>
+        </header>
+
+        <div id="recent-projects-list" class="flex flex-col gap-sm"></div>
+      </section>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full py-lg px-md text-center">
+      <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+      </p>
+    </footer>
+  </div>
+
+  <script src="../assets/scopeshiel-store.js"></script>
+  <script>
+    (function () {
+      var store = window.ScopeShieldStore;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatTimestamp(ts) {
+        if (!ts) return 'Just now';
+        try {
+          var d = new Date(ts);
+          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+            ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return 'Recently';
+        }
+      }
+
+      function navigateToNewRequest() {
+        store.startNewProject();
+        window.location.href = '../step-1-new-request/Step1NewRequest.html';
+      }
+
+      function openProjectInStep(projectId, stepPath) {
+        if (store.openProject(projectId)) {
+          window.location.href = stepPath || '../step-2-review/Step2Review.html';
+        }
+      }
+
+      function renderDashboard() {
+        var metrics = store.getDashboardMetrics();
+
+        // Stats
+        document.getElementById('stat-total-projects').textContent = String(metrics.totalProjects);
+        document.getElementById('stat-active-projects').textContent = String(metrics.activeProjects);
+        document.getElementById('stat-completed-projects').textContent = String(metrics.completedProjects);
+        document.getElementById('stat-pending-decisions').textContent = String(metrics.pendingClientDecisions);
+
+        // Welcome & Resume button
+        var resumeBtn = document.getElementById('resume-latest-btn');
+        var latestActive = null;
+        for (var i = 0; i < metrics.recentProjects.length; i++) {
+          if (metrics.recentProjects[i].status !== 'completed') {
+            latestActive = metrics.recentProjects[i];
+            break;
+          }
+        }
+        if (latestActive) {
+          resumeBtn.classList.remove('hidden');
+          resumeBtn.onclick = function () {
+            openProjectInStep(latestActive.id, '../step-2-review/Step2Review.html');
+          };
+        } else {
+          resumeBtn.classList.add('hidden');
+        }
+
+        // Requirement Clarity Status
+        var cl = metrics.clarity;
+        document.getElementById('clarity-confirmed-count').textContent = cl.confirmed + ' Confirmed';
+        document.getElementById('clarity-unclear-count').textContent = cl.unclear + ' Unclear';
+        document.getElementById('clarity-missing-count').textContent = cl.missing + ' Missing';
+        document.getElementById('clarity-percent-pill').textContent = cl.percent + '% clarified';
+
+        if (cl.total > 0) {
+          var pConf = (cl.confirmed / cl.total) * 100;
+          var pUnc = (cl.unclear / cl.total) * 100;
+          var pMis = (cl.missing / cl.total) * 100;
+          document.getElementById('clarity-bar-confirmed').style.width = pConf.toFixed(1) + '%';
+          document.getElementById('clarity-bar-unclear').style.width = pUnc.toFixed(1) + '%';
+          document.getElementById('clarity-bar-missing').style.width = pMis.toFixed(1) + '%';
+          document.getElementById('clarity-summary-text').textContent =
+            cl.confirmed + ' of ' + cl.total + ' analyzed requirement items are confirmed across ' +
+            metrics.totalProjects + (metrics.totalProjects === 1 ? ' project.' : ' projects.');
+        } else {
+          document.getElementById('clarity-bar-confirmed').style.width = '0%';
+          document.getElementById('clarity-bar-unclear').style.width = '0%';
+          document.getElementById('clarity-bar-missing').style.width = '0%';
+          document.getElementById('clarity-summary-text').textContent =
+            'Analyze a client request to see confirmed, unclear, and missing requirements.';
+        }
+
+        // Risk Alerts
+        var riskCountEl = document.getElementById('risk-alerts-count');
+        var riskListEl = document.getElementById('risk-alerts-list');
+        riskCountEl.textContent = String(metrics.riskAlerts.length);
+        riskListEl.innerHTML = '';
+
+        if (!metrics.riskAlerts.length) {
+          riskListEl.innerHTML =
+            '<div class="rounded-md border border-outline-variant bg-surface-subtle/50 p-md flex items-start gap-sm">' +
+              '<span class="material-symbols-outlined text-[20px] text-confirmed shrink-0 mt-0.5" aria-hidden="true">verified</span>' +
+              '<div class="flex flex-col gap-xs">' +
+                '<p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">No risk alerts detected</p>' +
+                '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Risk alerts appear automatically when active projects have missing or unclear requirements.</p>' +
+              '</div>' +
+            '</div>';
+        } else {
+          metrics.riskAlerts.slice(0, 8).forEach(function (alert) {
+            var isHigh = alert.level === 'High';
+            var badgeCls = isHigh
+              ? 'bg-missing-container text-on-missing-container'
+              : 'bg-unclear-container text-on-unclear-container';
+            var iconName = isHigh ? 'error' : 'help';
+            var iconCls = isHigh ? 'text-missing' : 'text-unclear';
+
+            var row = document.createElement('div');
+            row.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-xs';
+            row.innerHTML =
+              '<div class="flex items-start justify-between gap-sm">' +
+                '<div class="flex flex-col gap-xs">' +
+                  '<span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">' + escapeHtml(alert.projectName) + '</span>' +
+                  '<p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">' + escapeHtml(alert.title) + '</p>' +
+                '</div>' +
+                '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm shrink-0 ' + badgeCls + '" data-design-text-token="label-sm">' +
+                  '<span class="material-symbols-outlined text-[14px] ' + iconCls + '" aria-hidden="true">' + iconName + '</span>' +
+                  escapeHtml(alert.level + ' risk') +
+                '</span>' +
+              '</div>' +
+              '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(alert.reason) + '</p>' +
+              '<div class="pt-xs">' +
+                '<button type="button" class="open-risk-btn inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline" data-project-id="' + escapeHtml(alert.projectId) + '">' +
+                  '<span>Inspect in Draft brief</span>' +
+                  '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>' +
+                '</button>' +
+              '</div>';
+            riskListEl.appendChild(row);
+          });
+
+          if (metrics.riskAlerts.length > 8) {
+            var moreNote = document.createElement('p');
+            moreNote.className = 'font-body text-body-sm text-on-surface-muted pt-xs';
+            moreNote.textContent = '+' + (metrics.riskAlerts.length - 8) + ' more risk items across active projects.';
+            riskListEl.appendChild(moreNote);
+          }
+
+          riskListEl.querySelectorAll('.open-risk-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              openProjectInStep(btn.getAttribute('data-project-id'), '../step-3-draft-brief/Step3DraftBrief.html');
+            });
+          });
+        }
+
+        // Scope Change Alerts
+        var scopeCountEl = document.getElementById('scope-alerts-count');
+        var scopeListEl = document.getElementById('scope-alerts-list');
+        scopeCountEl.textContent = String(metrics.scopeChangeAlerts.length);
+        scopeListEl.innerHTML = '';
+
+        if (!metrics.scopeChangeAlerts.length) {
+          scopeListEl.innerHTML =
+            '<div class="rounded-md border border-outline-variant bg-surface-subtle/50 p-md flex items-start gap-sm">' +
+              '<span class="material-symbols-outlined text-[20px] text-confirmed shrink-0 mt-0.5" aria-hidden="true">shield</span>' +
+              '<div class="flex flex-col gap-xs">' +
+                '<p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">No scope change alerts detected</p>' +
+                '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Alerts appear here when confirmed requirements are modified after intake or when Review changes affect a Draft brief.</p>' +
+              '</div>' +
+            '</div>';
+        } else {
+          metrics.scopeChangeAlerts.forEach(function (sc) {
+            var row = document.createElement('div');
+            row.className = 'rounded-md border border-unclear/40 bg-unclear-container/40 p-md flex flex-col gap-xs';
+            row.innerHTML =
+              '<div class="flex items-start justify-between gap-sm">' +
+                '<div class="flex flex-col gap-xs">' +
+                  '<span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">' + escapeHtml(sc.projectName) + '</span>' +
+                  '<p class="font-body text-body-sm text-on-unclear-container" data-design-text-token="body-sm">' + escapeHtml(sc.message) + '</p>' +
+                '</div>' +
+                '<button type="button" aria-label="Dismiss scope alert" class="dismiss-scope-btn p-1 rounded-sm text-on-surface-muted hover:text-on-surface shrink-0" data-project-id="' + escapeHtml(sc.projectId) + '" data-alert-id="' + escapeHtml(sc.id) + '">' +
+                  '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>' +
+                '</button>' +
+              '</div>' +
+              '<div class="pt-xs">' +
+                '<button type="button" class="open-scope-btn inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline" data-project-id="' + escapeHtml(sc.projectId) + '" data-alert-type="' + escapeHtml(sc.type) + '">' +
+                  '<span>' + (sc.type === 'review-dirty' ? 'Rebuild Draft brief' : 'Review scope changes') + '</span>' +
+                  '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>' +
+                '</button>' +
+              '</div>';
+            scopeListEl.appendChild(row);
+          });
+
+          scopeListEl.querySelectorAll('.open-scope-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var target = btn.getAttribute('data-alert-type') === 'review-dirty'
+                ? '../step-3-draft-brief/Step3DraftBrief.html'
+                : '../step-2-review/Step2Review.html';
+              openProjectInStep(btn.getAttribute('data-project-id'), target);
+            });
+          });
+
+          scopeListEl.querySelectorAll('.dismiss-scope-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              store.dismissScopeChange(btn.getAttribute('data-project-id'), btn.getAttribute('data-alert-id'));
+              renderDashboard();
+            });
+          });
+        }
+
+        // Recent Projects
+        var recentCountEl = document.getElementById('recent-projects-count');
+        var recentListEl = document.getElementById('recent-projects-list');
+        recentCountEl.textContent = metrics.totalProjects + (metrics.totalProjects === 1 ? ' project' : ' projects');
+        recentListEl.innerHTML = '';
+
+        if (!metrics.recentProjects.length) {
+          recentListEl.innerHTML =
+            '<div class="rounded-md border border-dashed border-outline bg-surface-subtle/40 p-xl flex flex-col items-center text-center gap-md">' +
+              '<span class="w-12 h-12 rounded-lg bg-surface-subtle border border-outline-variant inline-flex items-center justify-center">' +
+                '<span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">description</span>' +
+              '</span>' +
+              '<div class="flex flex-col gap-xs max-w-md">' +
+                '<h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">No projects analyzed yet</h3>' +
+                '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Start by pasting a client request. ScopeShiel will extract confirmed deliverables, flag unclear items, and generate client questions.</p>' +
+              '</div>' +
+              '<button type="button" id="empty-create-btn" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">' +
+                '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>' +
+                '<span data-design-text-token="label-lg">Create New Project</span>' +
+              '</button>' +
+            '</div>';
+
+          var emptyBtn = document.getElementById('empty-create-btn');
+          if (emptyBtn) {
+            emptyBtn.addEventListener('click', navigateToNewRequest);
+          }
+        } else {
+          metrics.recentProjects.forEach(function (proj) {
+            var st = proj.state || {};
+            var isCompleted = proj.status === 'completed';
+            var stageLabel = store.computeStageLabel(proj);
+            var pendingCount = store.computePendingDecisions(proj);
+            var confCount = Array.isArray(st.confirmed) ? st.confirmed.length : 0;
+            var uncCount = Array.isArray(st.unclear) ? st.unclear.length : 0;
+            var misCount = Array.isArray(st.missing) ? st.missing.length : 0;
+
+            var statusPillCls = isCompleted
+              ? 'bg-confirmed-container text-on-confirmed-container'
+              : 'bg-surface-subtle border border-outline-variant text-on-surface';
+            var statusIcon = isCompleted ? 'check_circle' : 'pending';
+            var statusIconCls = isCompleted ? 'text-confirmed' : 'text-primary';
+
+            var card = document.createElement('div');
+            card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col md:flex-row md:items-center justify-between gap-md hover:bg-surface-subtle/30 transition-colors duration-state-change';
+            card.innerHTML =
+              '<div class="flex flex-col gap-xs min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-sm">' +
+                  '<h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">' + escapeHtml(proj.name) + '</h3>' +
+                  '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm ' + statusPillCls + '" data-design-text-token="label-sm">' +
+                    '<span class="material-symbols-outlined text-[14px] ' + statusIconCls + '" aria-hidden="true">' + statusIcon + '</span>' +
+                    escapeHtml(isCompleted ? 'Completed' : 'Active · ' + stageLabel) +
+                  '</span>' +
+                  '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">' + escapeHtml(proj.projectType) + '</span>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-md font-body text-body-sm text-on-surface-muted">' +
+                  '<span class="tabular-nums">' + confCount + ' confirmed · ' + uncCount + ' unclear · ' + misCount + ' missing</span>' +
+                  '<span class="tabular-nums">' + pendingCount + ' pending ' + (pendingCount === 1 ? 'decision' : 'decisions') + '</span>' +
+                  '<span>Updated ' + escapeHtml(formatTimestamp(proj.updatedAt)) + '</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center gap-sm shrink-0">' +
+                '<button type="button" class="toggle-status-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
+                  '<span class="material-symbols-outlined text-[16px] ' + (isCompleted ? 'text-primary' : 'text-confirmed') + '" aria-hidden="true">' + (isCompleted ? 'replay' : 'task_alt') + '</span>' +
+                  '<span data-design-text-token="label-md">' + (isCompleted ? 'Reopen' : 'Mark complete') + '</span>' +
+                '</button>' +
+                '<button type="button" class="open-proj-btn inline-flex items-center justify-center gap-1.5 px-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
+                  '<span data-design-text-token="label-md">Open</span>' +
+                  '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>' +
+                '</button>' +
+                '<button type="button" aria-label="Delete project" title="Delete project" class="delete-proj-btn p-2 rounded-md text-on-surface-muted hover:text-missing hover:bg-missing-container/50 transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
+                  '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+                '</button>' +
+              '</div>';
+            recentListEl.appendChild(card);
+          });
+
+          recentListEl.querySelectorAll('.open-proj-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              openProjectInStep(btn.getAttribute('data-project-id'), '../step-2-review/Step2Review.html');
+            });
+          });
+
+          recentListEl.querySelectorAll('.toggle-status-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              store.toggleProjectStatus(btn.getAttribute('data-project-id'));
+              renderDashboard();
+            });
+          });
+
+          recentListEl.querySelectorAll('.delete-proj-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              store.deleteProject(btn.getAttribute('data-project-id'));
+              renderDashboard();
+            });
+          });
+        }
+      }
+
+      document.getElementById('create-new-project-btn').addEventListener('click', navigateToNewRequest);
+
+      renderDashboard();
+    })();
+  </script>
+</body></html>
