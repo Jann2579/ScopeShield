@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — 4. Checklist</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Header -->
+    <header class="w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm sm:gap-md">
+          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
+          </div>
+        </div>
+
+        <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
+      <!-- 5-Step Progress Stepper -->
+      <nav aria-label="Intake progress" class="w-full">
+        <ol class="grid grid-cols-5 gap-xs sm:gap-sm">
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
+            <a href="../step-1-new-request/Step1NewRequest.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">New request</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
+            <a href="../step-2-review/Step2Review.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Review</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
+            <a href="../step-3-draft-brief/Step3DraftBrief.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Draft brief</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-primary"></div>
+            <div class="inline-flex items-center gap-1.5 pt-xs">
+              <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">4</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Checklist</span>
+            </div>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <a href="../step-5-client-questions/Step5ClientQuestions.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">5</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Client questions</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Main Step Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-lg">
+        <header class="flex flex-col sm:flex-row sm:items-start justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Step 4 of 5 · Checklist</span>
+            <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Deliverables checklist</h1>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose" data-design-text-token="body-md">
+              Track confirmed deliverables and follow up on anything still marked To be confirmed.
+            </p>
+          </div>
+
+          <button id="copy-checklist-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change shrink-0 self-start">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-lg">Copy checklist</span>
+          </button>
+        </header>
+
+        <!-- Two Tabs: Confirmed & To be confirmed -->
+        <div role="tablist" aria-label="Checklist sections" class="grid grid-cols-2 gap-xs p-1 rounded-md bg-surface-subtle border border-outline-variant">
+          <button role="tab" id="tab-cl-confirmed" aria-selected="true" aria-controls="panel-cl-confirmed" type="button" class="px-3 py-2 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-confirmed" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md">Confirmed</span>
+          </button>
+          <button role="tab" id="tab-cl-tbc" aria-selected="false" aria-controls="panel-cl-tbc" type="button" class="px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-unclear" aria-hidden="true">help</span>
+            <span data-design-text-token="label-md">To be confirmed</span>
+          </button>
+        </div>
+
+        <!-- Confirmed Tab Panel -->
+        <div id="panel-cl-confirmed" role="tabpanel" aria-labelledby="tab-cl-confirmed" class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span id="checklist-progress" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">2 of 4 ticked</span>
+          </div>
+
+          <div id="cl-confirmed-list" class="flex flex-col gap-sm"></div>
+
+          <div id="add-cl-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-md flex flex-col gap-sm">
+            <input id="new-cl-text" type="text" placeholder="Add a deliverable or task..." class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+            <div class="flex items-center justify-end gap-sm">
+              <button id="cancel-cl-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-md text-on-surface-muted">Cancel</button>
+              <button id="save-cl-btn" type="button" class="px-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Save item</button>
+            </div>
+          </div>
+
+          <button id="show-add-cl" type="button" class="inline-flex items-center justify-center gap-1.5 px-md py-2.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change self-start">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Add item</span>
+          </button>
+        </div>
+
+        <!-- To Be Confirmed Tab Panel -->
+        <div id="panel-cl-tbc" role="tabpanel" aria-labelledby="tab-cl-tbc" class="hidden flex flex-col gap-sm"></div>
+
+        <!-- Card Footer Actions -->
+        <footer class="flex items-center justify-between gap-md pt-md border-t border-outline-variant">
+          <a href="../step-3-draft-brief/Step3DraftBrief.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back</span>
+          </a>
+
+          <a href="../step-5-client-questions/Step5ClientQuestions.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Next: Client questions</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full py-lg px-md text-center">
+      <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Copied Confirmation Toast -->
+  <div id="copied-toast" role="status" aria-live="polite" class="pointer-events-none opacity-0 translate-y-2 transition-[opacity,transform] duration-surface-enter fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-sm px-md py-2.5 rounded-full bg-on-surface text-surface shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-confirmed" aria-hidden="true">check_circle</span>
+    <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
+  </div>
+
+  <script>
+    (function () {
+      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var state = {
+        confirmed: [
+          { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website' },
+          { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes' },
+          { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography' }
+        ],
+        unclear: [
+          { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date given.' },
+          { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Copywriting scope unclear.' }
+        ],
+        missing: [
+          { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope.', priority: 'Blocker' },
+          { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time.', priority: 'Important' }
+        ],
+        checklist: [
+          { id: 'cl1', text: 'Refresh of 5-page bakery website', done: true },
+          { id: 'cl2', text: 'Easier online catering tray ordering for local cafes', done: true },
+          { id: 'cl3', text: 'Client will provide existing logo and pastry photography', done: false },
+          { id: 'cl4', text: 'Confirm 2 rounds of included revisions in quote', done: false }
+        ]
+      };
+
+      try {
+        var raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed) {
+            state = parsed;
+            if (!state.checklist || !state.checklist.length) {
+              state.checklist = (state.confirmed || []).map(function (c, i) {
+                return { id: 'cl_' + c.id, text: c.text, done: i < 2 };
+              });
+            }
+          }
+        }
+      } catch (e) {}
+
+      function saveState() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderConfirmed() {
+        var list = document.getElementById('cl-confirmed-list');
+        list.innerHTML = '';
+        var ticked = 0;
+        state.checklist.forEach(function (item) {
+          if (item.done) ticked++;
+          var row = document.createElement('div');
+          row.className = 'rounded-md border border-outline-variant bg-surface p-md flex items-center gap-md';
+          row.innerHTML =
+            '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' aria-label="Mark deliverable complete" class="cl-cb w-5 h-5 rounded-sm border-outline text-primary focus:ring-primary shrink-0" data-id="' + item.id + '" />' +
+            '<input type="text" value="' + escapeHtml(item.text) + '" aria-label="Deliverable text" class="cl-edit flex-1 rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-md text-on-surface" data-id="' + item.id + '" />' +
+            '<button type="button" aria-label="Delete checklist item" class="cl-del p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + item.id + '">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+            '</button>';
+          list.appendChild(row);
+        });
+
+        document.getElementById('checklist-progress').textContent = ticked + ' of ' + state.checklist.length + ' ticked';
+
+        list.querySelectorAll('.cl-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var id = cb.getAttribute('data-id');
+            state.checklist.forEach(function (x) { if (x.id === id) x.done = cb.checked; });
+            saveState();
+            renderConfirmed();
+          });
+        });
+
+        list.querySelectorAll('.cl-edit').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var id = inp.getAttribute('data-id');
+            state.checklist.forEach(function (x) { if (x.id === id) x.text = inp.value; });
+            saveState();
+          });
+        });
+
+        list.querySelectorAll('.cl-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            state.checklist = state.checklist.filter(function (x) { return x.id !== id; });
+            saveState();
+            renderConfirmed();
+          });
+        });
+      }
+
+      function renderTbc() {
+        var panel = document.getElementById('panel-cl-tbc');
+        panel.innerHTML = '';
+        var items = [];
+        (state.unclear || []).forEach(function (u) {
+          items.push({ title: u.quote, desc: u.explanation, priority: 'Important' });
+        });
+        (state.missing || []).forEach(function (m) {
+          items.push({ title: m.topic, desc: m.why, priority: m.priority || 'Important' });
+        });
+
+        items.forEach(function (item) {
+          var card = document.createElement('div');
+          card.className = 'rounded-md border border-dashed border-unclear bg-unclear-container/40 p-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm';
+          card.innerHTML =
+            '<div class="flex flex-col gap-xs">' +
+              '<div class="flex flex-wrap items-center gap-sm">' +
+                '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm" data-design-text-token="label-sm">' +
+                  '<span class="material-symbols-outlined text-[14px] text-unclear" aria-hidden="true">help</span>To be confirmed' +
+                '</span>' +
+                '<span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">' + escapeHtml(item.title) + '</span>' +
+              '</div>' +
+              '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(item.desc) + '</p>' +
+            '</div>' +
+            '<a href="../step-5-client-questions/Step5ClientQuestions.html?priority=' + encodeURIComponent(item.priority) + '" class="inline-flex items-center gap-1 font-label text-label-md text-primary hover:underline shrink-0">' +
+              '<span data-design-text-token="label-md">See question</span>' +
+              '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>' +
+            '</a>';
+          panel.appendChild(card);
+        });
+      }
+
+      // Tabs
+      var tabConf = document.getElementById('tab-cl-confirmed');
+      var tabTbc = document.getElementById('tab-cl-tbc');
+      var panelConf = document.getElementById('panel-cl-confirmed');
+      var panelTbc = document.getElementById('panel-cl-tbc');
+
+      function setTab(which) {
+        var isConf = which === 'confirmed';
+        tabConf.setAttribute('aria-selected', String(isConf));
+        tabTbc.setAttribute('aria-selected', String(!isConf));
+        if (isConf) {
+          tabConf.classList.add('bg-surface', 'text-on-surface', 'shadow-sm');
+          tabConf.classList.remove('text-on-surface-muted');
+          tabTbc.classList.remove('bg-surface', 'text-on-surface', 'shadow-sm');
+          tabTbc.classList.add('text-on-surface-muted');
+          panelConf.classList.remove('hidden');
+          panelTbc.classList.add('hidden');
+        } else {
+          tabTbc.classList.add('bg-surface', 'text-on-surface', 'shadow-sm');
+          tabTbc.classList.remove('text-on-surface-muted');
+          tabConf.classList.remove('bg-surface', 'text-on-surface', 'shadow-sm');
+          tabConf.classList.add('text-on-surface-muted');
+          panelTbc.classList.remove('hidden');
+          panelConf.classList.add('hidden');
+        }
+      }
+
+      tabConf.addEventListener('click', function () { setTab('confirmed'); });
+      tabTbc.addEventListener('click', function () { setTab('tbc'); });
+
+      // Add checklist item
+      var showAdd = document.getElementById('show-add-cl');
+      var addForm = document.getElementById('add-cl-form');
+      var cancelCl = document.getElementById('cancel-cl-btn');
+      var saveCl = document.getElementById('save-cl-btn');
+
+      showAdd.addEventListener('click', function () { addForm.classList.remove('hidden'); });
+      cancelCl.addEventListener('click', function () { addForm.classList.add('hidden'); });
+      saveCl.addEventListener('click', function () {
+        var val = document.getElementById('new-cl-text').value.trim();
+        if (!val) return;
+        state.checklist.push({ id: 'cl' + Date.now(), text: val, done: false });
+        document.getElementById('new-cl-text').value = '';
+        addForm.classList.add('hidden');
+        saveState();
+        renderConfirmed();
+      });
+
+      // Copy checklist
+      document.getElementById('copy-checklist-btn').addEventListener('click', function () {
+        var lines = ['Deliverables checklist:'];
+        state.checklist.forEach(function (c) {
+          lines.push((c.done ? '[x] ' : '[ ] ') + c.text);
+        });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines.join('\n')).catch(function () {});
+        }
+        var toast = document.getElementById('copied-toast');
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2000);
+      });
+
+      renderConfirmed();
+      renderTbc();
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — 1. New Request</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Header -->
+    <header class="w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm sm:gap-md">
+          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
+          </div>
+        </div>
+
+        <button id="mode-badge" type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface hover:bg-surface-accent transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+          <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
+      <!-- 5-Step Progress Stepper -->
+      <nav aria-label="Intake progress" class="w-full">
+        <ol class="grid grid-cols-5 gap-xs sm:gap-sm">
+          <!-- Step 1: Active -->
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-primary"></div>
+            <div class="inline-flex items-center gap-1.5 pt-xs">
+              <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">1</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">New request</span>
+            </div>
+          </li>
+
+          <!-- Steps 2-5: Disabled with tooltip -->
+          <li class="relative group flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <button type="button" disabled aria-disabled="true" title="Analyze a request first" class="inline-flex items-center gap-1.5 pt-xs cursor-not-allowed">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">2</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Review</span>
+            </button>
+            <span role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-sm bg-on-surface text-surface font-label text-label-sm shadow-sm z-10 whitespace-nowrap" data-design-text-token="label-sm">Analyze a request first</span>
+          </li>
+
+          <li class="relative group flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <button type="button" disabled aria-disabled="true" title="Analyze a request first" class="inline-flex items-center gap-1.5 pt-xs cursor-not-allowed">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">3</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Draft brief</span>
+            </button>
+            <span role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-sm bg-on-surface text-surface font-label text-label-sm shadow-sm z-10 whitespace-nowrap" data-design-text-token="label-sm">Analyze a request first</span>
+          </li>
+
+          <li class="relative group flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <button type="button" disabled aria-disabled="true" title="Analyze a request first" class="inline-flex items-center gap-1.5 pt-xs cursor-not-allowed">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">4</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Checklist</span>
+            </button>
+            <span role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-sm bg-on-surface text-surface font-label text-label-sm shadow-sm z-10 whitespace-nowrap" data-design-text-token="label-sm">Analyze a request first</span>
+          </li>
+
+          <li class="relative group flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <button type="button" disabled aria-disabled="true" title="Analyze a request first" class="inline-flex items-center gap-1.5 pt-xs cursor-not-allowed">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">5</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Client questions</span>
+            </button>
+            <span role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-sm bg-on-surface text-surface font-label text-label-sm shadow-sm z-10 whitespace-nowrap" data-design-text-token="label-sm">Analyze a request first</span>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Error Banner (Empty, Excessive Length, or AI Unavailability with Rules fallback) -->
+      <div id="error-banner" role="alert" class="hidden bg-missing-container border border-missing/30 rounded-md p-md flex flex-col sm:flex-row sm:items-start justify-between gap-md">
+        <div class="flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[22px] text-missing shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-xs">
+            <p id="error-title" class="font-label text-label-md text-on-missing-container" data-design-text-token="label-md">We couldn&#39;t reach the AI service right now.</p>
+            <p id="error-desc" class="font-body text-body-sm text-on-missing-container" data-design-text-token="body-sm">Your text is still safe here. You can try again or run a rule-based check instead.</p>
+            <div id="error-fallback-actions" class="hidden pt-xs flex flex-wrap items-center gap-sm">
+              <button id="fallback-rules-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface border border-missing/40 font-label text-label-md text-on-missing-container hover:bg-surface-subtle transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">rule</span>
+                <span data-design-text-token="label-md">Use Rules only fallback</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button id="dismiss-error" type="button" aria-label="Dismiss error" class="p-1.5 rounded-sm text-on-missing-container hover:bg-missing/10 transition-colors duration-state-change shrink-0 self-end sm:self-start">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Focused Intake Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-lg">
+        <header class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Step 1 of 5 · New request</span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Paste your client&#39;s request</h1>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose" data-design-text-token="body-md">
+            We&#39;ll show what is confirmed, unclear and missing.
+          </p>
+        </header>
+
+        <!-- Four Example Buttons -->
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Try an example request:</span>
+          <div class="flex flex-wrap items-center gap-sm">
+            <button type="button" data-example="website" class="example-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">language</span>
+              <span data-design-text-token="label-md">Vague website</span>
+            </button>
+            <button type="button" data-example="bakery" class="example-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">bakery_dining</span>
+              <span data-design-text-token="label-md">Logo for a bakery</span>
+            </button>
+            <button type="button" data-example="app" class="example-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">smartphone</span>
+              <span data-design-text-token="label-md">App idea</span>
+            </button>
+            <button type="button" data-example="chat" class="example-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">Messy chat message</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea + 0/6000 Counter -->
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <label for="request-textarea" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Client request</label>
+            <span id="char-count" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/6000</span>
+          </div>
+          <textarea id="request-textarea" rows="7" placeholder="Paste the client&#39;s request here..." class="w-full rounded-md border border-outline-variant bg-surface p-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change resize-y"></textarea>
+        </div>
+
+        <!-- Privacy Masking Checkbox + Explainer -->
+        <div class="flex flex-col gap-xs">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <label class="inline-flex items-center gap-sm cursor-pointer">
+              <input id="mask-pii-cb" type="checkbox" checked class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Mask emails, phone numbers and links before AI analysis</span>
+            </label>
+            <button id="mask-info-toggle" type="button" aria-expanded="false" class="font-label text-label-md text-primary hover:underline underline-offset-4">
+              <span data-design-text-token="label-md">What does this mask?</span>
+            </button>
+          </div>
+          <div id="mask-info-panel" class="hidden rounded-md bg-surface-subtle border border-outline-variant p-md font-body text-body-sm text-on-surface-subtle" data-design-text-token="body-sm">
+            Before sending text for analysis, ScopeShiel replaces email addresses with <code class="font-mono text-mono-sm">[EMAIL]</code>, phone numbers with <code class="font-mono text-mono-sm">[PHONE]</code>, and website URLs with <code class="font-mono text-mono-sm">[LINK]</code> so private client contact details stay on your device.
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden bg-surface-subtle border border-outline-variant rounded-md p-md flex items-center gap-md">
+          <span class="material-symbols-outlined text-[24px] text-primary animate-spin shrink-0" aria-hidden="true">progress_activity</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Analyzing your request...</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Checking every quote against your original text</span>
+          </div>
+        </div>
+
+        <!-- Card Footer Actions -->
+        <footer class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-md pt-md border-t border-outline-variant">
+          <div class="flex flex-wrap items-center gap-md">
+            <button id="clear-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Clear</span>
+            </button>
+            <button id="simulate-ai-error-btn" type="button" class="font-label text-label-sm text-on-surface-muted hover:text-missing transition-colors duration-state-change" data-design-text-token="label-sm">Simulate AI unavailable</button>
+          </div>
+
+          <button id="analyze-btn" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change disabled:bg-surface-accent disabled:text-on-surface-accent disabled:border disabled:border-outline-variant disabled:cursor-not-allowed">
+            <span data-design-text-token="label-lg">Analyze</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full py-lg px-md text-center">
+      <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var MAX_CHARS = 6000;
+
+      var EXAMPLES = {
+        website: {
+          projectType: 'Website redesign',
+          text: "Hi! We need a refresh of our 5-page bakery website before the spring food fair. We want local cafes to order catering trays more easily online. We already have our logo and pastry photos ready. Not sure yet if we should stay on Squarespace or switch, and we'll need help with text on a couple of pages. Let me know!",
+          confirmed: [
+            { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website', quote: 'refresh of our 5-page bakery website' },
+            { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes', quote: 'local cafes to order catering trays more easily online' },
+            { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography', quote: 'already have our logo and pastry photos ready' }
+          ],
+          unclear: [
+            { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date or launch deadline is given.', question: 'What is the exact date of the spring food fair, and when do you need the site live?' },
+            { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Unclear whether you are editing client drafts or writing copy from scratch.', question: 'Which specific pages need copywriting, and will you provide rough bullet points?' }
+          ],
+          missing: [
+            { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope to what the client can invest.', priority: 'Blocker' },
+            { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time and cost.', priority: 'Important' },
+            { id: 'm3', topic: 'Included revision rounds', why: 'Prevents open-ended design tweaks after layout approval.', priority: 'Important' },
+            { id: 'm4', topic: 'Ongoing maintenance plan', why: 'Clarifies post-launch support expectations.', priority: 'Nice-to-have' }
+          ]
+        },
+        bakery: {
+          projectType: 'Brand & Logo',
+          text: "Hey, opening a neighborhood sourdough bakery in October called Crumb & Co. We need a warm logo, color palette, and packaging sticker design for our bread bags. Something timeless, not too trendy. Can you send a quick quote? Email me at hello@crumbandco.example or call 555-0148.",
+          confirmed: [
+            { id: 'c1', category: 'Deliverable', text: 'Logo, color palette, and bread bag packaging sticker design', quote: 'warm logo, color palette, and packaging sticker design' },
+            { id: 'c2', category: 'Date', text: 'Bakery opening targeted for October', quote: 'opening a neighborhood sourdough bakery in October' },
+            { id: 'c3', category: 'Feature', text: 'Timeless, non-trendy visual direction', quote: 'Something timeless, not too trendy' }
+          ],
+          unclear: [
+            { id: 'u1', quote: 'bread bags', explanation: 'Sticker dimensions, print finishes, and bag materials are not specified.', question: 'What sizes and quantities of packaging stickers do you need print-ready files for?' }
+          ],
+          missing: [
+            { id: 'm1', topic: 'Budget range', why: 'Determines how many logo concepts and packaging variations to include.', priority: 'Blocker' },
+            { id: 'm2', topic: 'Print vendor & file specs', why: 'Die-lines and color profiles depend on the printer.', priority: 'Important' },
+            { id: 'm3', topic: 'Revision rounds', why: 'Sets clear milestones for concept sign-off.', priority: 'Important' }
+          ]
+        },
+        app: {
+          projectType: 'Mobile / Web App MVP',
+          text: "We want to build an app for dog walkers to share live walk maps and photo updates with pet owners. Needs iOS and Android, plus a simple admin view for our team of 6 walkers. Hoping to launch in 8 weeks with a $4,000 budget.",
+          confirmed: [
+            { id: 'c1', category: 'Feature', text: 'Live walk maps and photo updates for pet owners', quote: 'share live walk maps and photo updates with pet owners' },
+            { id: 'c2', category: 'Deliverable', text: 'iOS, Android, and team admin view for 6 walkers', quote: 'iOS and Android, plus a simple admin view for our team of 6 walkers' },
+            { id: 'c3', category: 'Date', text: '8-week target launch window', quote: 'launch in 8 weeks' },
+            { id: 'c4', category: 'Budget', text: '$4,000 stated budget', quote: '$4,000 budget' }
+          ],
+          unclear: [
+            { id: 'u1', quote: 'simple admin view', explanation: 'Permissions, scheduling, and billing features are not defined.', question: 'What exact tasks does the team admin view need on day one (scheduling, payouts, or just viewing walks)?' }
+          ],
+          missing: [
+            { id: 'm1', topic: 'Payments & booking flow', why: 'Stripe integration and recurring billing add significant scope.', priority: 'Blocker' },
+            { id: 'm2', topic: 'App Store accounts & hosting', why: 'Client must own developer accounts and backend hosting.', priority: 'Important' }
+          ]
+        },
+        chat: {
+          projectType: 'Landing page & funnel',
+          text: "hey!! saw ur portfolio, love it. can u redo our landing page + maybe connect mailchimp? nothing crazy just clean and fast. we have a webinar next month so kinda urgent lol. also need mobile to look good. thx!",
+          confirmed: [
+            { id: 'c1', category: 'Deliverable', text: 'Landing page redesign optimized for mobile', quote: 'redo our landing page' },
+            { id: 'c2', category: 'Feature', text: 'Responsive mobile layout', quote: 'need mobile to look good' }
+          ],
+          unclear: [
+            { id: 'u1', quote: 'maybe connect mailchimp', explanation: 'Unclear if Mailchimp integration is required or optional.', question: 'Do you want the landing page form connected directly to a specific Mailchimp list and tag?' },
+            { id: 'u2', quote: 'webinar next month so kinda urgent', explanation: 'No exact webinar date or promo start date provided.', question: 'What date is the webinar, and when do you start driving traffic to the page?' }
+          ],
+          missing: [
+            { id: 'm1', topic: 'Budget range', why: 'Needed to confirm scope and rush-timeline feasibility.', priority: 'Blocker' },
+            { id: 'm2', topic: 'Copy & webinar assets', why: 'Page cannot be finalized without headline, speaker bio, and offer copy.', priority: 'Important' },
+            { id: 'm3', topic: 'Platform / domain access', why: 'Needed to publish before the webinar.', priority: 'Important' }
+          ]
+        }
+      };
+
+      var modeBadge = document.getElementById('mode-badge');
+      var modeText = document.getElementById('mode-badge-text');
+      var textarea = document.getElementById('request-textarea');
+      var charCount = document.getElementById('char-count');
+      var analyzeBtn = document.getElementById('analyze-btn');
+      var clearBtn = document.getElementById('clear-btn');
+      var maskCb = document.getElementById('mask-pii-cb');
+      var maskToggle = document.getElementById('mask-info-toggle');
+      var maskPanel = document.getElementById('mask-info-panel');
+      var loadingState = document.getElementById('loading-state');
+      var errorBanner = document.getElementById('error-banner');
+      var errorTitle = document.getElementById('error-title');
+      var errorDesc = document.getElementById('error-desc');
+      var errorFallback = document.getElementById('error-fallback-actions');
+      var fallbackRulesBtn = document.getElementById('fallback-rules-btn');
+      var dismissError = document.getElementById('dismiss-error');
+      var simulateAiErrBtn = document.getElementById('simulate-ai-error-btn');
+      var exampleBtns = document.querySelectorAll('.example-btn');
+
+      var activeExampleKey = null;
+
+      function maskText(raw) {
+        return raw
+          .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[EMAIL]')
+          .replace(/(\+?\d[\d\s\-()]{6,}\d)/g, '[PHONE]')
+          .replace(/https?:\/\/[^\s]+/gi, '[LINK]');
+      }
+
+      function showError(title, desc, showFallback) {
+        errorTitle.textContent = title;
+        errorDesc.textContent = desc;
+        if (showFallback) {
+          errorFallback.classList.remove('hidden');
+        } else {
+          errorFallback.classList.add('hidden');
+        }
+        errorBanner.classList.remove('hidden');
+      }
+
+      function hideError() {
+        errorBanner.classList.add('hidden');
+      }
+
+      function updateCounterAndButton() {
+        var val = textarea.value || '';
+        var len = val.length;
+        charCount.textContent = len + '/' + MAX_CHARS;
+        if (len > MAX_CHARS) {
+          charCount.classList.add('text-missing');
+          charCount.classList.remove('text-on-surface-muted');
+          showError(
+            'Your request is over the 6,000-character limit.',
+            'Please trim ' + (len - MAX_CHARS) + ' characters so we can analyze it cleanly.',
+            false
+          );
+          analyzeBtn.disabled = true;
+        } else {
+          charCount.classList.remove('text-missing');
+          charCount.classList.add('text-on-surface-muted');
+          if (len === 0) {
+            analyzeBtn.disabled = true;
+          } else {
+            analyzeBtn.disabled = false;
+            hideError();
+          }
+        }
+      }
+
+      function buildStateFromText(rawText, mode) {
+        var processedText = (maskCb && maskCb.checked) ? maskText(rawText) : rawText;
+        if (activeExampleKey && EXAMPLES[activeExampleKey] && rawText.trim() === EXAMPLES[activeExampleKey].text.trim()) {
+          var ex = EXAMPLES[activeExampleKey];
+          return {
+            mode: mode,
+            masked: !!(maskCb && maskCb.checked),
+            originalText: processedText,
+            projectType: ex.projectType,
+            removedNotice: mode === 'AI on',
+            confirmed: JSON.parse(JSON.stringify(ex.confirmed)),
+            unclear: JSON.parse(JSON.stringify(ex.unclear)),
+            missing: JSON.parse(JSON.stringify(ex.missing)),
+            selectedItemId: ex.confirmed[0] ? ex.confirmed[0].id : null
+          };
+        }
+        // Offline rule-based extraction for any pasted request. Quotes are always
+        // copied from the user's text; no requirement is invented as confirmed.
+        var confirmed = [], unclear = [], missing = [];
+        var lower = processedText.toLowerCase();
+        var used = [];
+        function addConfirmed(category, label, phrase) {
+          var idx = lower.indexOf(phrase.toLowerCase());
+          if (idx < 0) return;
+          var quote = processedText.slice(idx, idx + phrase.length);
+          if (used.some(function (r) { return idx < r.end && idx + phrase.length > r.start; })) return;
+          used.push({start:idx,end:idx+phrase.length});
+          confirmed.push({id:'c'+(confirmed.length+1),category:category,text:label,quote:quote});
+        }
+        function addUnclear(phrase, explanation, question) {
+          var idx = lower.indexOf(phrase.toLowerCase());
+          if (idx < 0) return;
+          var quote = processedText.slice(idx, idx + phrase.length);
+          unclear.push({id:'u'+(unclear.length+1),quote:quote,explanation:explanation,question:question});
+        }
+        function has(re) { return re.test(lower); }
+        function sentenceFor(re) {
+          var parts = processedText.match(/[^.!?\n]+[.!?]?/g) || [];
+          for (var i=0;i<parts.length;i++) if (re.test(parts[i].toLowerCase())) return parts[i].trim();
+          return '';
+        }
+        var projectSentence = sentenceFor(/\b(i need|we need|want to build|looking for|need a|create a|build a)\b/);
+        if (projectSentence) addConfirmed('Deliverable', projectSentence.replace(/[.!?]+$/,''), projectSentence.replace(/[.!?]+$/,''));
+        else if (has(/\b(website|web site|app|application|logo|branding|design|project)\b/)) {
+          var projectWord = (processedText.match(/\b(website|web site|app|application|logo|branding|design|project)\b/i)||[])[0];
+          if(projectWord) addConfirmed('Deliverable', 'Requested '+projectWord, projectWord);
+        }
+        var patterns = [
+          {re:/\bhomepage\b/i,cat:'Deliverable',text:'Homepage'},
+          {re:/\b(product catalogue|product catalog|catalogue|catalog)\b/i,cat:'Deliverable',text:'Product catalogue'},
+          {re:/\b(whatsapp)\b/i,cat:'Feature',text:'WhatsApp contact functionality'},
+          {re:/\b(ios and android|ios|android)\b/i,cat:'Platform',text:'Mobile platform support'},
+          {re:/\b(responsive|mobile-friendly|mobile friendly)\b/i,cat:'Feature',text:'Responsive mobile layout'},
+          {re:/\b(checkout|online payment|payment gateway)\b/i,cat:'Feature',text:'Online checkout/payment'},
+          {re:/\b(login|user accounts|sign in)\b/i,cat:'Feature',text:'User accounts'},
+          {re:/\b(contact form)\b/i,cat:'Feature',text:'Contact form'},
+          {re:/\b(blog)\b/i,cat:'Deliverable',text:'Blog section'}
+        ];
+        patterns.forEach(function (patt) { var m=processedText.match(patt.re); if(m) addConfirmed(patt.cat,patt.text,m[0]); });
+        // Explicit dates are confirmed as a requested target, but incomplete dates are unclear.
+        var deadline = sentenceFor(/\b(ready|launch|deadline|deliver|by the end|before|in \d+ weeks?|next month|in october|in january)\b/);
+        if (deadline) {
+          var cleanDeadline=deadline.replace(/[.!?]+$/,'');
+          addUnclear(cleanDeadline,'A target is mentioned, but the exact calendar date or year may need confirmation.','What exact date and year should the project be delivered?');
+        }
+        var styleSentence = sentenceFor(/\b(modern|minimal|clean|timeless|trendy|professional|elegant)\b/);
+        if(styleSentence && !unclear.some(function(x){return x.quote===styleSentence.trim();})) {
+          var stylePhrase=(styleSentence.match(/\b(modern|minimal|clean|timeless|trendy|professional|elegant)(?:\s+\w+){0,2}/i)||[])[0] || styleSentence.trim();
+          addUnclear(stylePhrase,'The visual direction is subjective and needs concrete examples or boundaries.','Could you share reference designs, preferred colours, and styles to avoid?');
+        }
+        var undecidedBudget = /\b(no budget|not decided|haven't decided|have not decided|budget is tbd|budget to be decided|unsure.*budget)\b/i.test(processedText);
+        if (!/\b(\$|₹|€|£|\d[\d,.]*\s?(usd|inr|dollars|rupees))\b/i.test(processedText) || undecidedBudget) {
+          missing.push({id:'m'+(missing.length+1),topic:'Budget range',why:'Needed to match the deliverables, schedule and level of effort to the client\'s expectations.',priority:'Blocker'});
+        }
+        if (!deadline && !/\b(by|before|deadline|launch|launching|deliver)\b/i.test(processedText)) {
+          missing.push({id:'m'+(missing.length+1),topic:'Target launch date',why:'A target date is needed to plan milestones and delivery.',priority:'Important'});
+        }
+        if (/\b(product catalogue|product catalog|products)\b/i.test(processedText) && !/\b\d+\s+(products|items|skus)\b/i.test(processedText)) {
+          missing.push({id:'m'+(missing.length+1),topic:'Product quantity and content',why:'The number of products and who supplies descriptions and images affect catalogue setup.',priority:'Important'});
+        }
+        if (!confirmed.length) {
+          var first = (processedText.match(/[^.!?\n]+/)||[''])[0].trim();
+          if(first) addConfirmed('Deliverable',first,first);
+        }
+        var type = has(/\b(website|web site|homepage|catalogue|catalog)\b/) ? 'Website' : has(/\b(logo|brand|branding)\b/) ? 'Brand & Logo' : has(/\b(app|application)\b/) ? 'App' : 'Freelance project';
+        return {
+          mode: 'Rules only', masked: !!(maskCb && maskCb.checked), originalText: processedText,
+          projectType: type, removedNotice: false, confirmed: confirmed, unclear: unclear,
+          missing: missing, selectedItemId: confirmed[0] ? confirmed[0].id : null
+        };
+      }
+
+      function runAnalysis(modeOverride) {
+        var raw = (textarea.value || '').trim();
+        if (!raw) {
+          showError('Please paste a client request first.', 'Use one of the four examples above or paste any email or chat note.', false);
+          return;
+        }
+        if (raw.length > MAX_CHARS) {
+          updateCounterAndButton();
+          return;
+        }
+        hideError();
+        loadingState.classList.remove('hidden');
+        analyzeBtn.disabled = true;
+
+        var mode = 'Rules only';
+        var nextState = buildStateFromText(textarea.value, mode);
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(nextState));
+        } catch (e) {}
+
+        setTimeout(function () {
+          window.location.href = '../step-2-review/Step2Review.html';
+        }, 900);
+      }
+
+      if (modeBadge && modeText) {
+        modeBadge.setAttribute('aria-pressed', 'false');
+        modeBadge.disabled = true;
+        modeText.textContent = 'Rules only';
+        modeBadge.title = 'This prototype currently uses offline rule-based analysis.';
+      }
+
+      exampleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-example');
+          if (EXAMPLES[key]) {
+            activeExampleKey = key;
+            textarea.value = EXAMPLES[key].text;
+            updateCounterAndButton();
+          }
+        });
+      });
+
+      if (textarea) {
+        textarea.addEventListener('input', function () {
+          updateCounterAndButton();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          activeExampleKey = null;
+          textarea.value = '';
+          hideError();
+          updateCounterAndButton();
+        });
+      }
+
+      if (maskToggle && maskPanel) {
+        maskToggle.addEventListener('click', function () {
+          var expanded = maskToggle.getAttribute('aria-expanded') === 'true';
+          maskToggle.setAttribute('aria-expanded', String(!expanded));
+          maskPanel.classList.toggle('hidden');
+        });
+      }
+
+      if (dismissError) {
+        dismissError.addEventListener('click', hideError);
+      }
+
+      if (simulateAiErrBtn) {
+        simulateAiErrBtn.addEventListener('click', function () {
+          showError(
+            "AI analysis is temporarily unavailable.",
+            "Your text is still safe here. You can switch to rule-based analysis right now.",
+            true
+          );
+        });
+      }
+
+      if (fallbackRulesBtn) {
+        fallbackRulesBtn.addEventListener('click', function () {
+          if (modeBadge && modeText) {
+            modeBadge.setAttribute('aria-pressed', 'false');
+            modeText.textContent = 'Rules only';
+          }
+          if (!textarea.value.trim()) {
+            activeExampleKey = 'website';
+            textarea.value = EXAMPLES.website.text;
+            updateCounterAndButton();
+          }
+          runAnalysis('Rules only');
+        });
+      }
+
+      if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', function () {
+          runAnalysis();
+        });
+      }
+
+      // Restore draft text if returning from Review
+      try {
+        var saved = localStorage.getItem(STATE_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (parsed && parsed.originalText) {
+            textarea.value = parsed.originalText;
+            updateCounterAndButton();
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+</body></html>

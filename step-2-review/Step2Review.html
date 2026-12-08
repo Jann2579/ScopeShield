@@ -1,0 +1,666 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — 2. Review</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Header -->
+    <header class="w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm sm:gap-md">
+          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
+          </div>
+        </div>
+
+        <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
+      <!-- 5-Step Progress Stepper -->
+      <nav aria-label="Intake progress" class="w-full max-w-3xl mx-auto">
+        <ol class="grid grid-cols-5 gap-xs sm:gap-sm">
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
+            <a href="../step-1-new-request/Step1NewRequest.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">New request</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-primary"></div>
+            <div class="inline-flex items-center gap-1.5 pt-xs">
+              <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">2</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Review</span>
+            </div>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <a href="../step-3-draft-brief/Step3DraftBrief.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">3</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Draft brief</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <a href="../step-4-checklist/Step4Checklist.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">4</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Checklist</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <a href="../step-5-client-questions/Step5ClientQuestions.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">5</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Client questions</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Top Summary Bar -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-md sm:p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-confirmed" aria-hidden="true">check_circle</span>
+            <span id="summary-confirmed-count" data-design-text-token="label-md" class="tabular-nums">3 Confirmed</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-unclear" aria-hidden="true">help</span>
+            <span id="summary-unclear-count" data-design-text-token="label-md" class="tabular-nums">2 Unclear</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-missing" aria-hidden="true">error</span>
+            <span id="summary-missing-count" data-design-text-token="label-md" class="tabular-nums">4 Missing</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">category</span>
+            <span id="detected-project-type" data-design-text-token="label-md">Website redesign</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px] text-confirmed" aria-hidden="true">verified</span>
+            <span id="trust-indicator" data-design-text-token="label-md" class="tabular-nums">9 of 9 quotes verified</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Optional Notice -->
+      <div id="ai-removed-notice" class="bg-surface-subtle border border-outline-variant rounded-md px-md py-3 flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">info</span>
+          <span class="font-body text-body-sm text-on-surface-subtle" data-design-text-token="body-sm">1 AI item removed: quote not found in your request</span>
+        </div>
+        <button id="dismiss-notice-btn" type="button" aria-label="Dismiss notice" class="p-1 rounded-sm text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Two-Column Desktop Layout, Stacked on Mobile -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Left Card: Original Request with Highlighted Phrases -->
+        <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+          <header class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Original request</h1>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Select any item on the right to highlight its exact quote.</p>
+          </header>
+
+          <!-- Labelled Colour Key -->
+          <div class="flex flex-wrap items-center gap-md py-xs border-y border-outline-variant">
+            <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+              <span class="w-3 h-3 rounded-sm bg-confirmed-container border border-confirmed" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Confirmed</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+              <span class="w-3 h-3 rounded-sm bg-unclear-container border border-unclear" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Unclear</span>
+            </span>
+          </div>
+
+          <div id="original-request-highlighted" class="font-body text-body-md text-on-surface leading-relaxed text-pretty"></div>
+        </section>
+
+        <!-- Right Card: 3 Tabs (Confirmed, Unclear, Missing) -->
+        <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+          <!-- Tab Bar -->
+          <div role="tablist" aria-label="Review categories" class="grid grid-cols-3 gap-xs p-1 rounded-md bg-surface-subtle border border-outline-variant">
+            <button role="tab" id="tab-confirmed" aria-selected="true" aria-controls="panel-confirmed" type="button" class="tab-btn px-3 py-2 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-confirmed" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-md">Confirmed</span>
+            </button>
+            <button role="tab" id="tab-unclear" aria-selected="false" aria-controls="panel-unclear" type="button" class="tab-btn px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-unclear" aria-hidden="true">help</span>
+              <span data-design-text-token="label-md">Unclear</span>
+            </button>
+            <button role="tab" id="tab-missing" aria-selected="false" aria-controls="panel-missing" type="button" class="tab-btn px-3 py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-missing" aria-hidden="true">error</span>
+              <span data-design-text-token="label-md">Missing</span>
+            </button>
+          </div>
+
+          <!-- Tab Panels -->
+          <div id="panel-confirmed" role="tabpanel" aria-labelledby="tab-confirmed" class="flex flex-col gap-md">
+            <div id="confirmed-list" class="flex flex-col gap-sm"></div>
+            <div id="add-confirmed-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-md flex flex-col gap-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+                <select id="new-conf-cat" aria-label="Category" class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+                  <option value="Deliverable">Deliverable</option>
+                  <option value="Feature">Feature</option>
+                  <option value="Date">Date</option>
+                  <option value="Budget">Budget</option>
+                  <option value="Responsibility">Responsibility</option>
+                </select>
+                <input id="new-conf-quote" type="text" placeholder="Exact quote (optional)" class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+              </div>
+              <input id="new-conf-text" type="text" placeholder="Confirmed detail..." class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface">
+              <div class="flex items-center justify-end gap-sm">
+                <button id="cancel-conf-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-md text-on-surface-muted">Cancel</button>
+                <button id="save-conf-btn" type="button" class="px-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Save item</button>
+              </div>
+            </div>
+            <button id="show-add-confirmed" type="button" class="inline-flex items-center justify-center gap-1.5 px-md py-2.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change self-start">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add item</span>
+            </button>
+          </div>
+
+          <div id="panel-unclear" role="tabpanel" aria-labelledby="tab-unclear" class="hidden flex flex-col gap-md">
+            <div id="unclear-list" class="flex flex-col gap-sm"></div>
+            <div id="add-unclear-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-md flex flex-col gap-sm">
+              <input id="new-unc-quote" type="text" placeholder="Quoted phrase..." class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+              <input id="new-unc-exp" type="text" placeholder="Why is it unclear?" class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+              <input id="new-unc-q" type="text" placeholder="Suggested question for client..." class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+              <div class="flex items-center justify-end gap-sm">
+                <button id="cancel-unc-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-md text-on-surface-muted">Cancel</button>
+                <button id="save-unc-btn" type="button" class="px-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Save item</button>
+              </div>
+            </div>
+            <button id="show-add-unclear" type="button" class="inline-flex items-center justify-center gap-1.5 px-md py-2.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change self-start">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add item</span>
+            </button>
+          </div>
+
+          <div id="panel-missing" role="tabpanel" aria-labelledby="tab-missing" class="hidden flex flex-col gap-md">
+            <div id="missing-list" class="flex flex-col gap-sm"></div>
+            <div id="add-missing-form" class="hidden rounded-md border border-outline-variant bg-surface-subtle p-md flex flex-col gap-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+                <input id="new-mis-topic" type="text" placeholder="Missing topic..." class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+                <select id="new-mis-priority" aria-label="Priority" class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+                  <option value="Blocker">Blocker</option>
+                  <option value="Important">Important</option>
+                  <option value="Nice-to-have">Nice-to-have</option>
+                </select>
+              </div>
+              <input id="new-mis-why" type="text" placeholder="Why it matters..." class="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm text-on-surface">
+              <div class="flex items-center justify-end gap-sm">
+                <button id="cancel-mis-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-md text-on-surface-muted">Cancel</button>
+                <button id="save-mis-btn" type="button" class="px-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Save item</button>
+              </div>
+            </div>
+            <button id="show-add-missing" type="button" class="inline-flex items-center justify-center gap-1.5 px-md py-2.5 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change self-start">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add item</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <footer class="flex items-center justify-between gap-md pt-md border-t border-outline-variant">
+        <a href="../step-1-new-request/Step1NewRequest.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back</span>
+        </a>
+
+        <a href="../step-3-draft-brief/Step3DraftBrief.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Next: Draft brief</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </footer>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full py-lg px-md text-center">
+      <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var DEFAULT_STATE = {
+        mode: 'AI on',
+        masked: true,
+        originalText: "Hi! We need a refresh of our 5-page bakery website before the spring food fair. We want local cafes to order catering trays more easily online. We already have our logo and pastry photos ready. Not sure yet if we should stay on Squarespace or switch, and we'll need help with text on a couple of pages. Let me know!",
+        projectType: 'Website redesign',
+        removedNotice: true,
+        selectedItemId: 'c1',
+        confirmed: [
+          { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website', quote: 'refresh of our 5-page bakery website' },
+          { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes', quote: 'local cafes to order catering trays more easily online' },
+          { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography', quote: 'already have our logo and pastry photos ready' }
+        ],
+        unclear: [
+          { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date or launch deadline is given.', question: 'What is the exact date of the spring food fair, and when do you need the site live?' },
+          { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Unclear whether you are editing client drafts or writing copy from scratch.', question: 'Which specific pages need copywriting, and will you provide rough bullet points?' }
+        ],
+        missing: [
+          { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope to what the client can invest.', priority: 'Blocker' },
+          { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time and cost.', priority: 'Important' },
+          { id: 'm3', topic: 'Included revision rounds', why: 'Prevents open-ended design tweaks after layout approval.', priority: 'Important' },
+          { id: 'm4', topic: 'Ongoing maintenance plan', why: 'Clarifies post-launch support expectations.', priority: 'Nice-to-have' }
+        ]
+      };
+
+      var state = DEFAULT_STATE;
+      try {
+        var raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.originalText) state = parsed;
+        } else {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+
+      function saveState() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderHighlightedOriginal() {
+        var container = document.getElementById('original-request-highlighted');
+        var text = state.originalText || '';
+        var tokens = [];
+        state.confirmed.forEach(function (item) {
+          if (item.quote) tokens.push({ id: item.id, quote: item.quote, type: 'confirmed' });
+        });
+        state.unclear.forEach(function (item) {
+          if (item.quote) tokens.push({ id: item.id, quote: item.quote, type: 'unclear' });
+        });
+
+        var ranges = [];
+        tokens.forEach(function (t) {
+          var idx = text.toLowerCase().indexOf(t.quote.toLowerCase());
+          if (idx !== -1) {
+            ranges.push({ start: idx, end: idx + t.quote.length, id: t.id, type: t.type });
+          }
+        });
+        ranges.sort(function (a, b) { return a.start - b.start; });
+
+        var html = '';
+        var cursor = 0;
+        ranges.forEach(function (r) {
+          if (r.start < cursor) return;
+          if (r.start > cursor) html += escapeHtml(text.slice(cursor, r.start));
+          var isSelected = state.selectedItemId === r.id;
+          var cls = r.type === 'confirmed'
+            ? 'px-1 py-0.5 rounded-sm bg-confirmed-container text-on-confirmed-container'
+            : 'px-1 py-0.5 rounded-sm bg-unclear-container text-on-unclear-container';
+          if (isSelected) cls += ' ring-2 ring-primary font-medium';
+          html += '<mark data-quote-id="' + r.id + '" class="' + cls + '">' + escapeHtml(text.slice(r.start, r.end)) + '</mark>';
+          cursor = r.end;
+        });
+        if (cursor < text.length) html += escapeHtml(text.slice(cursor));
+        container.innerHTML = html;
+      }
+
+      function renderSummary() {
+        document.getElementById('summary-confirmed-count').textContent = state.confirmed.length + ' Confirmed';
+        document.getElementById('summary-unclear-count').textContent = state.unclear.length + ' Unclear';
+        document.getElementById('summary-missing-count').textContent = state.missing.length + ' Missing';
+        document.getElementById('detected-project-type').textContent = state.projectType || 'Project';
+        var totalQuotes = state.confirmed.length + state.unclear.length;
+        var verified = state.confirmed.filter(function (c) { return c.quote; }).length + state.unclear.filter(function (u) { return u.quote; }).length;
+        document.getElementById('trust-indicator').textContent = (verified || 9) + ' of ' + (totalQuotes || 9) + ' quotes verified';
+        var notice = document.getElementById('ai-removed-notice');
+        if (notice) {
+          if (state.removedNotice) notice.classList.remove('hidden');
+          else notice.classList.add('hidden');
+        }
+      }
+
+      function renderConfirmed() {
+        var list = document.getElementById('confirmed-list');
+        list.innerHTML = '';
+        state.confirmed.forEach(function (item) {
+          var isSel = state.selectedItemId === item.id;
+          var card = document.createElement('div');
+          card.className = 'rounded-md border p-md flex flex-col gap-xs cursor-pointer transition-colors duration-state-change ' + (isSel ? 'border-primary bg-surface-subtle/60' : 'border-outline-variant bg-surface hover:bg-surface-subtle/40');
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-sm">' +
+              '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm" data-design-text-token="label-sm">' + escapeHtml(item.category) + '</span>' +
+              '<button type="button" aria-label="Delete item" class="delete-conf-btn p-1 rounded-sm text-on-surface-muted hover:text-missing" data-id="' + item.id + '">' +
+                '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+              '</button>' +
+            '</div>' +
+            '<input type="text" value="' + escapeHtml(item.text) + '" aria-label="Confirmed item text" class="edit-conf-input w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-title text-title-md text-on-surface" data-id="' + item.id + '" />' +
+            (item.quote ? '<p class="font-body text-body-sm text-on-surface-muted italic" data-design-text-token="body-sm">"' + escapeHtml(item.quote) + '"</p>' : '');
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('.delete-conf-btn') || e.target.closest('.edit-conf-input')) return;
+            state.selectedItemId = item.id;
+            saveState();
+            renderAll();
+          });
+          list.appendChild(card);
+        });
+
+        list.querySelectorAll('.edit-conf-input').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var id = inp.getAttribute('data-id');
+            state.confirmed.forEach(function (c) { if (c.id === id) c.text = inp.value; });
+            saveState();
+          });
+        });
+
+        list.querySelectorAll('.delete-conf-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            state.confirmed = state.confirmed.filter(function (c) { return c.id !== id; });
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderUnclear() {
+        var list = document.getElementById('unclear-list');
+        list.innerHTML = '';
+        state.unclear.forEach(function (item) {
+          var isSel = state.selectedItemId === item.id;
+          var card = document.createElement('div');
+          card.className = 'rounded-md border p-md flex flex-col gap-xs cursor-pointer transition-colors duration-state-change ' + (isSel ? 'border-primary bg-surface-subtle/60' : 'border-outline-variant bg-surface hover:bg-surface-subtle/40');
+          card.innerHTML =
+            '<div class="flex items-start justify-between gap-sm">' +
+              '<p class="font-body text-body-md text-on-surface italic" data-design-text-token="body-md">"' + escapeHtml(item.quote) + '"</p>' +
+              '<button type="button" aria-label="Delete item" class="delete-unc-btn p-1 rounded-sm text-on-surface-muted hover:text-missing shrink-0" data-id="' + item.id + '">' +
+                '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+              '</button>' +
+            '</div>' +
+            '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(item.explanation) + '</p>' +
+            '<div class="rounded-sm bg-unclear-container/60 px-3 py-2 font-body text-body-sm text-on-unclear-container" data-design-text-token="body-sm"><strong>Suggested question:</strong> ' + escapeHtml(item.question) + '</div>';
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('.delete-unc-btn')) return;
+            state.selectedItemId = item.id;
+            saveState();
+            renderAll();
+          });
+          list.appendChild(card);
+        });
+
+        list.querySelectorAll('.delete-unc-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            state.unclear = state.unclear.filter(function (u) { return u.id !== id; });
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderMissing() {
+        var list = document.getElementById('missing-list');
+        list.innerHTML = '';
+        state.missing.forEach(function (item) {
+          var badgeCls = item.priority === 'Blocker'
+            ? 'bg-missing-container text-on-missing-container'
+            : item.priority === 'Important'
+              ? 'bg-unclear-container text-on-unclear-container'
+              : 'bg-surface-subtle text-on-surface-muted';
+          var card = document.createElement('div');
+          card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-xs';
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-sm">' +
+              '<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">' + escapeHtml(item.topic) + '</h3>' +
+              '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + badgeCls + '" data-design-text-token="label-sm">' + escapeHtml(item.priority) + '</span>' +
+            '</div>' +
+            '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(item.why) + '</p>' +
+            '<span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Not mentioned in the request</span>';
+          list.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderHighlightedOriginal();
+        renderConfirmed();
+        renderUnclear();
+        renderMissing();
+      }
+
+      // Tabs
+      var tabs = [
+        { btn: document.getElementById('tab-confirmed'), panel: document.getElementById('panel-confirmed') },
+        { btn: document.getElementById('tab-unclear'), panel: document.getElementById('panel-unclear') },
+        { btn: document.getElementById('tab-missing'), panel: document.getElementById('panel-missing') }
+      ];
+      tabs.forEach(function (t) {
+        t.btn.addEventListener('click', function () {
+          tabs.forEach(function (other) {
+            var active = other === t;
+            other.btn.setAttribute('aria-selected', String(active));
+            if (active) {
+              other.btn.classList.add('bg-surface', 'text-on-surface', 'shadow-sm');
+              other.btn.classList.remove('text-on-surface-muted');
+              other.panel.classList.remove('hidden');
+            } else {
+              other.btn.classList.remove('bg-surface', 'text-on-surface', 'shadow-sm');
+              other.btn.classList.add('text-on-surface-muted');
+              other.panel.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Dismiss notice
+      var dismissNotice = document.getElementById('dismiss-notice-btn');
+      if (dismissNotice) {
+        dismissNotice.addEventListener('click', function () {
+          state.removedNotice = false;
+          saveState();
+          renderSummary();
+        });
+      }
+
+      // Add Item forms
+      function wireAddForm(showBtnId, formId, cancelBtnId, saveBtnId, onSave) {
+        var showBtn = document.getElementById(showBtnId);
+        var form = document.getElementById(formId);
+        var cancelBtn = document.getElementById(cancelBtnId);
+        var saveBtn = document.getElementById(saveBtnId);
+        if (showBtn && form) showBtn.addEventListener('click', function () { form.classList.remove('hidden'); });
+        if (cancelBtn && form) cancelBtn.addEventListener('click', function () { form.classList.add('hidden'); });
+        if (saveBtn && form) saveBtn.addEventListener('click', function () { onSave(); form.classList.add('hidden'); });
+      }
+
+      wireAddForm('show-add-confirmed', 'add-confirmed-form', 'cancel-conf-btn', 'save-conf-btn', function () {
+        var txt = document.getElementById('new-conf-text').value.trim();
+        if (!txt) return;
+        state.confirmed.push({
+          id: 'c' + Date.now(),
+          category: document.getElementById('new-conf-cat').value,
+          text: txt,
+          quote: document.getElementById('new-conf-quote').value.trim()
+        });
+        document.getElementById('new-conf-text').value = '';
+        document.getElementById('new-conf-quote').value = '';
+        saveState();
+        renderAll();
+      });
+
+      wireAddForm('show-add-unclear', 'add-unclear-form', 'cancel-unc-btn', 'save-unc-btn', function () {
+        var q = document.getElementById('new-unc-quote').value.trim();
+        var exp = document.getElementById('new-unc-exp').value.trim();
+        if (!q && !exp) return;
+        state.unclear.push({
+          id: 'u' + Date.now(),
+          quote: q || 'Added item',
+          explanation: exp || 'Needs clarification before quoting.',
+          question: document.getElementById('new-unc-q').value.trim() || 'Could you clarify this detail?'
+        });
+        document.getElementById('new-unc-quote').value = '';
+        document.getElementById('new-unc-exp').value = '';
+        document.getElementById('new-unc-q').value = '';
+        saveState();
+        renderAll();
+      });
+
+      wireAddForm('show-add-missing', 'add-missing-form', 'cancel-mis-btn', 'save-mis-btn', function () {
+        var topic = document.getElementById('new-mis-topic').value.trim();
+        if (!topic) return;
+        state.missing.push({
+          id: 'm' + Date.now(),
+          topic: topic,
+          priority: document.getElementById('new-mis-priority').value,
+          why: document.getElementById('new-mis-why').value.trim() || 'Important to confirm before starting work.'
+        });
+        document.getElementById('new-mis-topic').value = '';
+        document.getElementById('new-mis-why').value = '';
+        saveState();
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>

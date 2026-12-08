@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — 3. Draft Brief</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between pb-24" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Header -->
+    <header class="w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm sm:gap-md">
+          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
+          </div>
+        </div>
+
+        <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
+      <!-- 5-Step Progress Stepper -->
+      <nav aria-label="Intake progress" class="w-full max-w-3xl mx-auto">
+        <ol class="grid grid-cols-5 gap-xs sm:gap-sm">
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
+            <a href="../step-1-new-request/Step1NewRequest.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">New request</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-confirmed"></div>
+            <a href="../step-2-review/Step2Review.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-confirmed-container text-confirmed inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Review</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-primary"></div>
+            <div class="inline-flex items-center gap-1.5 pt-xs">
+              <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">3</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface" data-design-text-token="label-md">Draft brief</span>
+            </div>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <a href="../step-4-checklist/Step4Checklist.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">4</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Checklist</span>
+            </a>
+          </li>
+
+          <li class="flex flex-col items-center text-center gap-xs">
+            <div class="w-full h-1.5 rounded-full bg-surface-accent"></div>
+            <a href="../step-5-client-questions/Step5ClientQuestions.html" class="inline-flex items-center gap-1.5 pt-xs hover:opacity-80">
+              <span class="w-6 h-6 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm inline-flex items-center justify-center shrink-0" data-design-text-token="label-sm">5</span>
+              <span class="hidden sm:inline font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Client questions</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Review Changed Banner (shown when Review was edited after brief was built) -->
+      <div id="rebuild-banner" class="hidden bg-unclear-container border border-unclear/30 rounded-md p-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-unclear shrink-0" aria-hidden="true">sync_problem</span>
+          <span class="font-body text-body-sm text-on-unclear-container" data-design-text-token="body-sm">Review has changed. Rebuild the brief?</span>
+        </div>
+        <button id="banner-rebuild-btn" type="button" class="px-3 py-1.5 rounded-sm bg-surface border border-unclear/40 font-label text-label-md text-on-unclear-container hover:bg-surface-subtle transition-colors duration-state-change self-start sm:self-auto">
+          <span data-design-text-token="label-md">Rebuild</span>
+        </button>
+      </div>
+
+      <!-- Main Editable Document Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-lg">
+        <header class="flex flex-col gap-sm">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Step 3 of 5 · Draft brief</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px] text-unclear" aria-hidden="true">edit_note</span>
+              <span data-design-text-token="label-sm">Draft, not agreed with the client</span>
+            </span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Your draft brief</h1>
+
+          <!-- Document Toolbar -->
+          <div class="flex flex-wrap items-center gap-sm pt-xs">
+            <button id="rebuild-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-md">Rebuild from review</span>
+            </button>
+            <button id="copy-brief-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-md">Copy</span>
+            </button>
+            <button id="download-txt-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Download (.txt)</span>
+            </button>
+            <button id="download-md-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Download (.md)</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Editable Document Body -->
+        <div class="flex flex-col gap-lg">
+          <!-- 1. Project Summary -->
+          <section class="rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Project summary</h2>
+              <span id="brief-project-type" class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-subtle" data-design-text-token="label-sm">Website redesign</span>
+            </div>
+            <textarea id="brief-summary-input" rows="3" aria-label="Project summary" class="w-full rounded-sm border border-outline-variant bg-surface p-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
+          </section>
+
+          <!-- 2. Confirmed Requirements Grouped by Category -->
+          <section class="rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-md">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Confirmed requirements</h2>
+            <div id="grouped-requirements" class="flex flex-col gap-md"></div>
+          </section>
+
+          <!-- 3. Highlighted "To be confirmed" Section -->
+          <section class="rounded-md border border-unclear/40 bg-unclear-container/50 p-md flex flex-col gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-unclear" aria-hidden="true">help</span>
+              <h2 class="font-title text-title-md text-on-unclear-container" data-design-text-token="title-md">To be confirmed</h2>
+            </div>
+            <div id="tbc-list" class="flex flex-col gap-xs"></div>
+          </section>
+
+          <!-- Round 2 preview: Definition of Done -->
+          <section class="rounded-md border border-primary/25 bg-surface p-md flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div><h2 class="font-title text-title-md text-on-surface">Definition of Done</h2><p class="font-body text-body-sm text-on-surface-muted">Basic version · Proposed conditions awaiting client approval</p></div>
+              <button id="copy-dod-btn" type="button" class="px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md">Copy conditions</button>
+            </div>
+            <div id="dod-list" class="flex flex-col gap-xs"></div>
+            <p class="font-body text-body-sm text-on-surface-muted">These are suggested completion conditions, not client-approved commitments.</p>
+          </section>
+
+          <!-- Round 2 preview: Risk Radar -->
+          <section class="rounded-md border border-unclear/30 bg-surface p-md flex flex-col gap-sm">
+            <div><h2 class="font-title text-title-md text-on-surface">Risk Radar</h2><p class="font-body text-body-sm text-on-surface-muted">Basic version · Explainable flags based on unresolved items</p></div>
+            <div id="risk-radar-list" class="flex flex-col gap-sm"></div>
+          </section>
+
+          <!-- 4. Original Client Request Quote Block -->
+          <section class="rounded-md bg-surface-subtle border border-outline-variant p-md flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Original client request</h2>
+            <blockquote id="brief-original-quote" class="font-body text-body-md text-on-surface-subtle italic pl-md border-l-2 border-primary" data-design-text-token="body-md"></blockquote>
+          </section>
+        </div>
+
+        <!-- Card Footer Actions -->
+        <footer class="flex items-center justify-between gap-md pt-md border-t border-outline-variant">
+          <a href="../step-2-review/Step2Review.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back</span>
+          </a>
+
+          <a href="../step-4-checklist/Step4Checklist.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Next: Checklist</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full py-lg px-md text-center">
+      <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Copied Confirmation Toast -->
+  <div id="copied-toast" role="status" aria-live="polite" class="pointer-events-none opacity-0 translate-y-2 transition-[opacity,transform] duration-surface-enter fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-sm px-md py-2.5 rounded-full bg-on-surface text-surface shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-confirmed" aria-hidden="true">check_circle</span>
+    <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
+  </div>
+
+  <script>
+    (function () {
+      var STATE_KEY = 'scopeshiel_project_state_v1';
+      var state = {
+        originalText: "Hi! We need a refresh of our 5-page bakery website before the spring food fair. We want local cafes to order catering trays more easily online. We already have our logo and pastry photos ready. Not sure yet if we should stay on Squarespace or switch, and we'll need help with text on a couple of pages. Let me know!",
+        projectType: 'Website redesign',
+        briefSummary: '',
+        reviewDirty: false,
+        confirmed: [
+          { id: 'c1', category: 'Deliverable', text: 'Refresh of 5-page bakery website', quote: 'refresh of our 5-page bakery website' },
+          { id: 'c2', category: 'Feature', text: 'Easier online catering tray ordering for local cafes', quote: 'local cafes to order catering trays more easily online' },
+          { id: 'c3', category: 'Responsibility', text: 'Client will provide existing logo and pastry photography', quote: 'already have our logo and pastry photos ready' }
+        ],
+        unclear: [
+          { id: 'u1', quote: 'before the spring food fair', explanation: 'No exact calendar date or launch deadline is given.', question: 'What is the exact date of the spring food fair?' },
+          { id: 'u2', quote: 'help with text on a couple of pages', explanation: 'Unclear whether you are editing client drafts or writing copy from scratch.', question: 'Which specific pages need copywriting?' }
+        ],
+        missing: [
+          { id: 'm1', topic: 'Budget range', why: 'Helps match platform and design scope.', priority: 'Blocker' },
+          { id: 'm2', topic: 'Hosting & platform decision', why: 'Staying on Squarespace vs. migrating changes build time.', priority: 'Important' }
+        ]
+      };
+
+      try {
+        var raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.originalText) state = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function buildDefaultSummary() {
+        var count = (state.confirmed || []).length;
+        return (state.projectType || 'Project') + ' brief based on the client request, capturing ' + count + ' confirmed requirements and highlighting open questions to resolve before kickoff.';
+      }
+
+      function renderBrief() {
+        document.getElementById('brief-project-type').textContent = state.projectType || 'Project';
+        var summaryEl = document.getElementById('brief-summary-input');
+        summaryEl.value = state.briefSummary || buildDefaultSummary();
+        document.getElementById('brief-original-quote').textContent = '"' + (state.originalText || '') + '"';
+
+        var banner = document.getElementById('rebuild-banner');
+        if (state.reviewDirty) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+
+        // Group confirmed by category
+        var groups = {};
+        (state.confirmed || []).forEach(function (item) {
+          var cat = item.category || 'Deliverable';
+          if (!groups[cat]) groups[cat] = [];
+          groups[cat].push(item);
+        });
+        var groupContainer = document.getElementById('grouped-requirements');
+        groupContainer.innerHTML = '';
+        Object.keys(groups).forEach(function (cat) {
+          var sec = document.createElement('div');
+          sec.className = 'flex flex-col gap-xs';
+          var heading = '<h3 class="font-label text-label-md text-primary" data-design-text-token="label-md">' + escapeHtml(cat) + '</h3>';
+          var rows = '';
+          groups[cat].forEach(function (item) {
+            rows += '<input type="text" value="' + escapeHtml(item.text) + '" data-id="' + item.id + '" aria-label="' + escapeHtml(cat) + ' requirement" class="brief-req-input w-full rounded-sm border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary" />';
+          });
+          sec.innerHTML = heading + rows;
+          groupContainer.appendChild(sec);
+        });
+
+        groupContainer.querySelectorAll('.brief-req-input').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var id = inp.getAttribute('data-id');
+            state.confirmed.forEach(function (c) { if (c.id === id) c.text = inp.value; });
+            saveState();
+          });
+        });
+
+        // To be confirmed
+        var tbcContainer = document.getElementById('tbc-list');
+        tbcContainer.innerHTML = '';
+        (state.unclear || []).forEach(function (u) {
+          var row = document.createElement('p');
+          row.className = 'font-body text-body-md text-on-unclear-container';
+          row.setAttribute('data-design-text-token', 'body-md');
+          row.innerHTML = '<strong>Clarification:</strong> ' + escapeHtml(u.quote) + ' — <span class="italic">To be confirmed</span>';
+          tbcContainer.appendChild(row);
+        });
+        (state.missing || []).forEach(function (m) {
+          var row = document.createElement('p');
+          row.className = 'font-body text-body-md text-on-unclear-container';
+          row.setAttribute('data-design-text-token', 'body-md');
+          row.innerHTML = '<strong>' + escapeHtml(m.topic) + ':</strong> <span class="italic">To be confirmed</span>';
+          tbcContainer.appendChild(row);
+        });
+      }
+
+      function buildDefinitionAndRisks() {
+        var dod = document.getElementById('dod-list');
+        var conditions = (state.dodItems && state.dodItems.length) ? state.dodItems : (state.confirmed || []).map(function (item, i) {
+          return {id:'dod'+i,text:'完成: '+item.text,done:false,source:item.quote || item.text};
+        });
+        // Project-type checklist adds practical acceptance checks, clearly marked as proposals.
+        var extras = [];
+        if (/website/i.test(state.projectType || '')) extras = ['Website works on mobile and desktop screens','Navigation and all agreed links work','Client-supplied text and images are placed in the agreed sections'];
+        else if (/logo|brand/i.test(state.projectType || '')) extras = ['Final logo supplied in agreed file formats','Approved colour palette and typography documented','Artwork tested at intended print or digital sizes'];
+        else extras = ['All agreed deliverables are provided','Core agreed functionality is tested','Final files and handover notes are delivered'];
+        conditions = conditions.filter(function(x){return !String(x.text).startsWith('完成: ');});
+        (state.confirmed || []).forEach(function(item,i){
+          if (!conditions.some(function(c){return c.source===item.quote;})) conditions.push({id:'dod'+i,text:'Complete: '+item.text,done:false,source:item.quote || item.text});
+        });
+        extras.forEach(function(text,i){ if(!conditions.some(function(c){return c.text===text;})) conditions.push({id:'dod-extra-'+i,text:text,done:false,proposed:true}); });
+        state.dodItems = conditions;
+        dod.innerHTML = '';
+        conditions.forEach(function(item,index){
+          var row=document.createElement('label'); row.className='flex items-start gap-2 rounded-sm border border-outline-variant p-2';
+          var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!item.done; cb.className='mt-1';
+          cb.addEventListener('change',function(){item.done=cb.checked;saveState();});
+          var wrap=document.createElement('span'); wrap.className='flex flex-col gap-1';
+          var title=document.createElement('span'); title.className='font-body text-body-md text-on-surface'; title.textContent=item.text;
+          var tag=document.createElement('span'); tag.className='font-label text-label-sm text-unclear'; tag.textContent='Proposed · awaiting client approval';
+          wrap.appendChild(title);wrap.appendChild(tag);row.appendChild(cb);row.appendChild(wrap);dod.appendChild(row);
+        });
+        var risks=[];
+        (state.missing||[]).forEach(function(m){risks.push({level:m.priority==='Blocker'?'High':'Medium',title:m.topic,reason:m.why || 'This information has not been provided.'});});
+        (state.unclear||[]).forEach(function(u){risks.push({level:'Medium',title:u.quote,reason:u.explanation || 'This requirement needs clarification.'});});
+        var riskEl=document.getElementById('risk-radar-list');riskEl.innerHTML='';
+        if(!risks.length){riskEl.textContent='No unresolved items were identified by the current rules. Review manually before agreeing scope.';}
+        risks.forEach(function(r){var card=document.createElement('div');card.className='rounded-sm border border-outline-variant p-3 flex flex-col gap-1';var head=document.createElement('div');head.className='flex items-center justify-between gap-2';var name=document.createElement('strong');name.textContent=r.title;var level=document.createElement('span');level.className='text-xs font-semibold '+(r.level==='High'?'text-missing':'text-unclear');level.textContent=r.level+' risk';head.appendChild(name);head.appendChild(level);var why=document.createElement('p');why.className='font-body text-body-sm text-on-surface-muted';why.textContent=r.reason;card.appendChild(head);card.appendChild(why);riskEl.appendChild(card);});
+        saveState();
+      }
+
+      function buildPlainText(isMarkdown) {
+        var lines = [];
+        lines.push((isMarkdown ? '# ' : '') + 'Project Brief: ' + (state.projectType || 'Freelance Project'));
+        lines.push('Status: Draft, not agreed with the client');
+        lines.push('');
+        lines.push((isMarkdown ? '## ' : '') + 'Summary');
+        lines.push(document.getElementById('brief-summary-input').value);
+        lines.push('');
+        lines.push((isMarkdown ? '## ' : '') + 'Confirmed Requirements');
+        (state.confirmed || []).forEach(function (c) {
+          lines.push((isMarkdown ? '- **' + c.category + ':** ' : '- [' + c.category + '] ') + c.text);
+        });
+        lines.push('');
+        lines.push((isMarkdown ? '## ' : '') + 'To Be Confirmed');
+        (state.unclear || []).forEach(function (u) {
+          lines.push('- ' + u.quote + ': To be confirmed');
+        });
+        (state.missing || []).forEach(function (m) {
+          lines.push('- ' + m.topic + ': To be confirmed');
+        });
+        lines.push('');
+        lines.push((isMarkdown ? '## ' : '') + 'Definition of Done (proposed, awaiting client approval)');
+        (state.dodItems || []).forEach(function(d){ lines.push('- ['+(d.done?'x':' ')+'] '+d.text+' — proposed, awaiting approval'); });
+        lines.push('');
+        lines.push((isMarkdown ? '## ' : '') + 'Risk Radar');
+        (state.missing || []).forEach(function(m){ lines.push('- '+(m.priority==='Blocker'?'High':'Medium')+' risk: '+m.topic+' — '+m.why); });
+        (state.unclear || []).forEach(function(u){ lines.push('- Medium risk: '+u.quote+' — '+u.explanation); });
+        lines.push('');
+        lines.push((isMarkdown ? '## ' : '') + 'Original Client Request');
+        lines.push('"' + (state.originalText || '') + '"');
+        return lines.join('\n');
+      }
+
+      function showToast() {
+        var toast = document.getElementById('copied-toast');
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2000);
+      }
+
+      function triggerFileDownload(filename, content) {
+        var link = document.createElement('a');
+        link.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      document.getElementById('brief-summary-input').addEventListener('change', function (e) {
+        state.briefSummary = e.target.value;
+        saveState();
+      });
+
+      function doRebuild() {
+        state.briefSummary = buildDefaultSummary();
+        state.reviewDirty = false;
+        saveState();
+        document.getElementById('copy-dod-btn').addEventListener('click', function(){
+        var text=(state.dodItems||[]).map(function(d){return '- '+d.text+' (proposed, awaiting client approval)';}).join('\n');
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function(){});
+        showToast();
+      });
+
+      renderBrief();
+      buildDefinitionAndRisks();
+      }
+
+      document.getElementById('rebuild-btn').addEventListener('click', doRebuild);
+      document.getElementById('banner-rebuild-btn').addEventListener('click', doRebuild);
+
+      document.getElementById('copy-brief-btn').addEventListener('click', function () {
+        var txt = buildPlainText(false);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+        showToast();
+      });
+
+      document.getElementById('download-txt-btn').addEventListener('click', function () {
+        triggerFileDownload('scopeshiel-draft-brief.txt', buildPlainText(false));
+      });
+
+      document.getElementById('download-md-btn').addEventListener('click', function () {
+        triggerFileDownload('scopeshiel-draft-brief.md', buildPlainText(true));
+      });
+
+      renderBrief();
+    })();
+  </script>
+
+
+</body></html>

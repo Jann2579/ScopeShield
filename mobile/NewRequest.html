@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — 1. New Request (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Global Mobile Header -->
+    <header class="w-full bg-surface border-b border-outline-variant">
+      <div class="px-md py-3 flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <div class="w-9 h-9 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 120 120" class="w-7 h-7" role="img" aria-label="ScopeShiel logo">
+              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">ScopeShiel</span>
+            <span class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">From vague request to clear brief</span>
+          </div>
+        </div>
+
+        <button type="button" aria-pressed="true" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Rules only</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 w-full px-md py-lg flex flex-col gap-md">
+      <!-- Compact Mobile Stepper -->
+      <nav aria-label="Intake progress" class="flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">1. New request</span>
+          <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Step 1 of 5</span>
+        </div>
+        <ol class="grid grid-cols-5 gap-xs" title="Analyze a request first">
+          <li><div class="h-1.5 rounded-full bg-primary"></div></li>
+          <li><div class="h-1.5 rounded-full bg-surface-accent opacity-60"></div></li>
+          <li><div class="h-1.5 rounded-full bg-surface-accent opacity-60"></div></li>
+          <li><div class="h-1.5 rounded-full bg-surface-accent opacity-60"></div></li>
+          <li><div class="h-1.5 rounded-full bg-surface-accent opacity-60"></div></li>
+        </ol>
+        <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Steps 2–5 unlock after you analyze a request.</p>
+      </nav>
+
+      <!-- Mobile Intake Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+        <header class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">Paste the client&#39;s project request</h1>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Drop in an email, Slack message, or rough call notes.
+          </p>
+        </header>
+
+        <div class="bg-surface-subtle border border-outline-variant rounded-md p-3 flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface-subtle" data-design-text-token="body-sm">Try a sample email?</span>
+          <button type="button" class="px-3 py-1.5 rounded-sm bg-surface border border-outline-variant font-label text-label-md text-primary shrink-0">
+            <span data-design-text-token="label-md">Load sample</span>
+          </button>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Client message or notes</span>
+          <textarea rows="6" placeholder="Hi! We need a refresh of our bakery website before the spring food fair..." class="w-full rounded-md border border-outline-variant bg-surface p-3 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
+        </label>
+
+        <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+          <a href="../mobile-review/MobileReview.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-sm px-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Analyze request</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full py-md px-md text-center">
+      <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">
+        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+      </p>
+    </footer>
+  </div>
+
+
+</body></html>

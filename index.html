@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — Preparing...</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E73BE',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#165C99',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#E4F2FC',
+        'on-primary-container': '#12324A',
+        'secondary-container': '#CBE6F8',
+        'on-secondary-container': '#12324A',
+        'background': '#F3F9FE',
+        'on-background': '#12324A',
+        'surface': '#FFFFFF',
+        'on-surface': '#12324A',
+        'surface-subtle': '#E4F2FC',
+        'on-surface-subtle': '#12324A',
+        'surface-accent': '#CBE6F8',
+        'on-surface-accent': '#12324A',
+        'on-surface-muted': '#4A6B82',
+        'outline': '#A8CCE8',
+        'outline-variant': '#D6E8F7',
+        'confirmed': '#1E8A5A',
+        'on-confirmed': '#0C0C0C',
+        'confirmed-container': '#E8F6EF',
+        'on-confirmed-container': '#145E3D',
+        'unclear': '#B7791F',
+        'on-unclear': '#1F1F1F',
+        'unclear-container': '#FEF5E7',
+        'on-unclear-container': '#7A4F10',
+        'missing': '#C0392B',
+        'on-missing': '#FFFFFF',
+        'missing-container': '#FDEDEB',
+        'on-missing-container': '#8B241A',
+        'butterfly-accent': '#F5C451',
+        'on-butterfly-accent': '#12324A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'splash-reveal': '2500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'splash-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width:100%; min-height:100%; margin:0; }
+    body { overflow:hidden; background:#F3F9FE; }
+    @keyframes leftHandOpen {
+      0% { transform:translateX(-82%) rotate(13deg) scale(.88); }
+      58% { transform:translateX(-103%) rotate(-3deg) scale(1.02); }
+      100% { transform:translateX(-100%) rotate(0) scale(1); }
+    }
+    @keyframes rightHandOpen {
+      0% { transform:translateX(-18%) rotate(-13deg) scale(.88); }
+      58% { transform:translateX(3%) rotate(3deg) scale(1.02); }
+      100% { transform:translateX(0) rotate(0) scale(1); }
+    }
+    @keyframes butterflyFlight {
+      0% { transform: translate(-50%, 0) scale(.72) rotate(-5deg); opacity:0; }
+      14% { opacity:1; }
+      34% { transform: translate(calc(-50% - 4vw), -22vh) scale(.9) rotate(9deg); }
+      54% { transform: translate(calc(-50% + 5vw), -46vh) scale(1.02) rotate(-8deg); }
+      76% { transform: translate(calc(-50% - 3vw), -73vh) scale(1.08) rotate(7deg); }
+      100% { transform: translate(calc(-50% + 2vw), -108vh) scale(1.12) rotate(-4deg); opacity:1; }
+    }
+    @keyframes wingFlutter { 0%,100% { scale:1 1; } 50% { scale:1 .9; } }
+    @keyframes progressFill { from { transform:scaleX(.03); } to { transform:scaleX(1); } }
+    .splash-screen { position:relative; width:100%; height:100svh; min-height:560px; overflow:hidden; isolation:isolate; background:linear-gradient(180deg,#F7FBFF 0%,#EEF7FE 100%); }
+    .splash-brand { position:absolute; z-index:4; top:7.5vh; left:0; width:100%; text-align:center; padding:0 20px; }
+    .splash-brand h1 { margin:0; color:#12324A; font:600 clamp(30px,4vw,48px)/1.15 Poppins,sans-serif; letter-spacing:-1.2px; }
+    .splash-brand p { margin:12px 0 0; color:#4A6B82; font:400 clamp(14px,1.5vw,17px)/1.5 Commissioner,sans-serif; }
+    .splash-hand { position:absolute; z-index:1; width:min(22vw,340px); height:auto; bottom:-8vh; }
+    .splash-hand-left { left:50%; transform:translateX(-100%); transform-origin:100% 82%; animation:leftHandOpen 1.05s cubic-bezier(.2,.8,.2,1) both; }
+    .splash-hand-right { left:50%; transform:translateX(0); transform-origin:0 82%; animation:rightHandOpen 1.05s cubic-bezier(.2,.8,.2,1) both; }
+    .splash-butterfly { position:absolute; z-index:3; width:clamp(145px,18vw,250px); height:auto; left:50%; bottom:34vh; transform:translateX(-50%); animation:butterflyFlight 2.05s cubic-bezier(.35,.05,.2,1) .45s both; filter:drop-shadow(0 8px 16px rgba(30,115,190,.12)); }
+    .splash-progress-wrap { position:absolute; z-index:5; left:50%; bottom:5.5vh; transform:translateX(-50%); width:min(300px,62vw); text-align:center; }
+    .splash-progress { height:5px; width:100%; border-radius:99px; background:#DCECF8; overflow:hidden; }
+    .splash-progress span { display:block; width:100%; height:100%; background:#1E73BE; transform-origin:left; animation:progressFill 2.5s linear forwards; }
+    .splash-skip { display:inline-block; margin-top:15px; color:#4A6B82; font:500 13px Poppins,sans-serif; text-decoration:underline; text-underline-offset:4px; }
+    @media(max-width:600px) {
+      .splash-brand { top:8vh; }
+      .splash-hand { width:38vw; max-width:none; bottom:-2vh; }
+      .splash-butterfly { width:clamp(125px,30vw,185px); bottom:32vh; }
+      .splash-progress-wrap { bottom:4vh; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .splash-hand,.splash-butterfly,.splash-progress span { animation:none!important; }
+      .splash-hand-left { transform:translateX(-100%); }
+      .splash-hand-right { transform:translateX(0); }
+      .splash-butterfly { bottom:55vh; transform:translateX(-50%); opacity:1; }
+      .splash-progress span { transform:scaleX(1); }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        if (window.location.protocol === 'file:' && window.sessionStorage && sessionStorage.getItem('scopeshiel_splash_seen_v1') === '1') {
+          window.location.replace('step-1-new-request/Step1NewRequest.html');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div id="splash-root" class="splash-screen">
+    <div class="splash-brand">
+      <h1>ScopeShiel</h1>
+      <p>From vague request to clear brief</p>
+    </div>
+    <img class="splash-hand splash-hand-left" src="assets/splash-hand-left.png" alt="Left origami hand">
+    <img class="splash-hand splash-hand-right" src="assets/splash-hand-right.png" alt="Right origami hand opening">
+    <img class="splash-butterfly" src="assets/splash-butterfly.png" alt="Origami butterfly flying upward">
+    <div class="splash-progress-wrap">
+      <div class="splash-progress" role="progressbar" aria-label="Loading ScopeShiel" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+      <a href="step-1-new-request/Step1NewRequest.html" id="skip-splash" class="splash-skip">Skip</a>
+    </div>
+  </div>
+
+  <!-- Fallback transition view when rendered in an isolated single-screen preview -->
+  <div id="app-ready-fallback" class="hidden min-h-screen flex flex-col items-center justify-center px-md py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-md bg-surface border border-outline-variant rounded-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] p-xl flex flex-col items-center text-center gap-md">
+      <div class="w-16 h-16 rounded-lg bg-surface-subtle border border-outline-variant p-xs flex items-center justify-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyNYH4htkRGnzKlOqbUat_C3oU6pEnvQDgK8ing7cR8uhwnR3I9c0f0ZPQn8TwrBYdO8HVemtSu45Du15pK3w0xB4pO0sNb-uz4_0K-DM33agGhWps2wce_qUs3Rf7uJ_4sVvUR988tWMIeBFDiek_xxIS1y_1TfAQnW0snJrlbSJEbjgLDMGxBktmxoRg_2ZgOvP6-Ra9UbN_t6GQzKP77or8-bH2k3aJLC3WZzjt4VxypgIyLtZM-4SB" alt="ScopeShiel logo" class="w-full h-full object-contain">
+      </div>
+      <div class="flex flex-col gap-xs">
+        <h2 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">ScopeShiel is ready</h2>
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Start with Step 1 to paste your client&#39;s request and turn it into a clear brief.</p>
+      </div>
+      <button type="button" id="replay-splash" class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change" data-design-text-token="label-lg">
+        <span class="material-symbols-outlined text-[18px]">replay</span>
+        <span>Replay splash</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var targetUrl = 'step-1-new-request/Step1NewRequest.html';
+      var skipBtn = document.getElementById('skip-splash');
+      var root = document.getElementById('splash-root');
+      var fallback = document.getElementById('app-ready-fallback');
+      var replayBtn = document.getElementById('replay-splash');
+      var finished = false;
+
+      function markSeen() {
+        try {
+          if (window.sessionStorage) {
+            sessionStorage.setItem('scopeshiel_splash_seen_v1', '1');
+          }
+        } catch (e) {}
+      }
+
+      function showFallback() {
+        if (root) root.classList.add('hidden');
+        if (fallback) fallback.classList.remove('hidden');
+      }
+
+      function navigateIfReachable() {
+        if (window.location.protocol === 'file:') {
+          window.location.href = targetUrl;
+          return;
+        }
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          if (typeof fetch === 'function') {
+            fetch(targetUrl, { method: 'HEAD' })
+              .then(function (res) {
+                if (res && res.ok) {
+                  window.location.href = targetUrl;
+                } else {
+                  showFallback();
+                }
+              })
+              .catch(function () {
+                showFallback();
+              });
+            return;
+          }
+        }
+        showFallback();
+      }
+
+      function goToApp(immediate) {
+        if (finished) return;
+        finished = true;
+        markSeen();
+        if (immediate || !root) {
+          navigateIfReachable();
+          return;
+        }
+        root.classList.add('opacity-0');
+        setTimeout(function () {
+          navigateIfReachable();
+        }, 200);
+      }
+
+      var autoTimer = setTimeout(function () {
+        goToApp(false);
+      }, 2500);
+
+      if (skipBtn) {
+        skipBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          clearTimeout(autoTimer);
+          goToApp(true);
+        });
+      }
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', function () {
+          finished = false;
+          if (fallback) fallback.classList.add('hidden');
+          if (root) {
+            root.classList.remove('hidden', 'opacity-0');
+          }
+          autoTimer = setTimeout(function () {
+            goToApp(false);
+          }, 2500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
