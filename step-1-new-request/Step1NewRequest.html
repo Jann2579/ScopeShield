@@ -779,13 +779,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           forceFailureMessage: simErr,
           onProgress: function (prog) {
             if (!prog) return;
-            var phaseTitle = prog.phase === 'analyzing'
-              ? 'Analyzing request with local AI...'
-              : (prog.phase === 'ready' ? 'Model ready — running analysis...' : 'Downloading local AI model...');
+            var phaseTitle = 'Preparing local AI model...';
+            if (prog.phase === 'initializing') {
+              phaseTitle = 'Initializing local AI runtime...';
+            } else if (prog.phase === 'downloading') {
+              phaseTitle = 'Downloading Qwen2.5-0.5B model...';
+            } else if (prog.phase === 'ready') {
+              phaseTitle = 'Model ready — starting local inference...';
+            } else if (prog.phase === 'analyzing') {
+              phaseTitle = 'Running local AI inference...';
+            } else if (prog.phase === 'parsing') {
+              phaseTitle = 'Validating JSON and verifying quotes...';
+            }
             setLoadingProgress(prog.percent || 10, phaseTitle, prog.message || 'Running locally in your browser...', true);
           }
         }).then(function (aiResult) {
-          setLoadingProgress(100, 'AI analysis complete', 'Verified quotes and saved project locally.', true);
+          var timingMsg = 'Verified quotes and saved project locally.';
+          if (aiResult && aiResult.aiTimings && aiResult.aiTimings.totalDurationMs > 0) {
+            timingMsg = 'Completed in ' + (aiResult.aiTimings.totalDurationMs / 1000).toFixed(1) + 's' +
+              (aiResult.aiTimings.pipelineReused ? ' (reused loaded model)' : '') + '.';
+          }
+          setLoadingProgress(100, 'AI analysis complete', timingMsg, true);
           persistStateAndProceed(aiResult, rawInput, { forceNew: forceNew, delayMs: 300 });
           isRunning = false;
         }).catch(function (err) {

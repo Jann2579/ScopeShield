@@ -5,8 +5,10 @@ const MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
 
 let generator = null;
 let loadPromise = null;
+let transformersModule = null;
 let activeBackend = null;
 let activeDtype = null;
+let lastInitDurationMs = 0;
 
 function postProgress(payload) {
   self.postMessage(Object.assign({ type: 'progress', model: MODEL_ID }, payload));
@@ -64,8 +66,8 @@ function createProgressTracker(backendLabel, dtypeLabel) {
     lastEmitAt = now;
 
     const percent = totalBytes > 0
-      ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
-      : (typeof info.progress === 'number' ? Math.min(99, Math.round(info.progress)) : 0);
+      ? 10 + Math.min(58, Math.round((loadedBytes / totalBytes) * 58))
+      : (typeof info.progress === 'number' ? 10 + Math.min(58, Math.round(info.progress * 0.58)) : 10);
 
     postProgress({
       phase: 'downloading',
@@ -77,26 +79,28 @@ function createProgressTracker(backendLabel, dtypeLabel) {
       backend: backendLabel,
       dtype: dtypeLabel,
       message: totalBytes > 0
-        ? 'Downloading ' + MODEL_ID + ' (' + backendLabel + ' · ' + dtypeLabel + ') — ' + percent + '%'
-        : 'Initializing ' + MODEL_ID + ' (' + backendLabel + ' · ' + dtypeLabel + ')...'
+        ? 'Downloading ' + MODEL_ID + ' (' + backendLabel + ' · ' + dtypeLabel + ') — ' + Math.round((loadedBytes / totalBytes) * 100) + '%'
+        : 'Loading ' + MODEL_ID + ' (' + backendLabel + ' · ' + dtypeLabel + ')...'
     });
   };
 }
 
 async function ensureGenerator() {
-  if (generator) return generator;
+  if (generator) return { pipe: generator, reused: true, initDurationMs: 0 };
   if (loadPromise) return loadPromise;
 
+  const initStartedAt = Date.now();
   loadPromise = (async () => {
     postProgress({
       phase: 'initializing',
-      percent: 2,
+      percent: 4,
       message: 'Loading Transformers.js runtime (v3.8.1)...'
     });
 
     let transformers;
     try {
       transformers = await import(TRANSFORMERS_URL);
+      transformersModule = transformers;
     } catch (importErr) {
       const offlineHint = (typeof navigator !== 'undefined' && navigator.onLine === false)
         ? ' Browser appears offline.'
@@ -114,6 +118,7 @@ async function ensureGenerator() {
     env.useBrowserCache = true;
     if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
       env.backends.onnx.wasm.wasmPaths = TRANSFORMERS_DIST_BASE;
+      env.backends.onnx.wasm.proxy = false;
       if (typeof crossOriginIsolated !== 'undefined' && !crossOriginIsolated) {
         env.backends.onnx.wasm.numThreads = 1;
       }
@@ -122,10 +127,10 @@ async function ensureGenerator() {
     try {
       postProgress({
         phase: 'initializing',
-        percent: 5,
+        percent: 8,
         backend: 'wasm',
         dtype: 'q8',
-        message: 'Initializing Qwen2.5-0.5B-Instruct on WASM (q8 · ~488 MB)...'
+        message: 'Initializing Qwen2.5-0.5B-Instruct WASM session (q8)...'
       });
       generator = await pipeline('text-generation', MODEL_ID, {
         device: 'wasm',
@@ -134,14 +139,16 @@ async function ensureGenerator() {
       });
       activeBackend = 'wasm';
       activeDtype = 'q8';
+      lastInitDurationMs = Date.now() - initStartedAt;
       postProgress({
         phase: 'ready',
-        percent: 100,
+        percent: 70,
         backend: activeBackend,
         dtype: activeDtype,
-        message: 'Model ready on WASM (q8).'
+        initDurationMs: lastInitDurationMs,
+        message: 'Model initialized on WASM (q8) in ' + (lastInitDurationMs / 1000).toFixed(1) + 's.'
       });
-      return generator;
+      return { pipe: generator, reused: false, initDurationMs: lastInitDurationMs };
     } catch (wasmErr) {
       const offlineNote = (typeof navigator !== 'undefined' && navigator.onLine === false)
         ? ' Device is offline and model is not cached locally.'
@@ -198,13 +205,22 @@ self.onmessage = async function (event) {
 
   if (msg.type === 'analyze') {
     try {
-      const pipe = await ensureGenerator();
+      const initRes = await ensureGenerator();
+      const pipe = initRes.pipe;
+      const maxNewTokens = typeof msg.maxNewTokens === 'number' ? msg.maxNewTokens : 180;
+      const inferStartedAt = Date.now();
+      let tokensGenerated = 0;
+      let lastTokenEmitAt = 0;
+
       postProgress({
         phase: 'analyzing',
-        percent: 96,
+        percent: 72,
         backend: activeBackend,
         dtype: activeDtype,
-        message: 'Running local AI extraction (' + activeBackend + ')...'
+        reused: initRes.reused,
+        tokensGenerated: 0,
+        maxNewTokens: maxNewTokens,
+        message: 'Running local inference (' + activeBackend + ' · ' + (initRes.reused ? 'cached session' : 'fresh session') + ')...'
       });
 
       const messages = [
@@ -212,46 +228,94 @@ self.onmessage = async function (event) {
         { role: 'user', content: String(msg.text || '') }
       ];
 
+      let streamer = null;
+      if (transformersModule && typeof transformersModule.TextStreamer === 'function' && pipe.tokenizer) {
+        streamer = new transformersModule.TextStreamer(pipe.tokenizer, {
+          skip_prompt: true,
+          skip_special_tokens: true,
+          callback_function: function () {},
+          token_callback_function: function (toks) {
+            tokensGenerated += Array.isArray(toks) ? toks.length : 1;
+            const now = Date.now();
+            if (now - lastTokenEmitAt >= 450) {
+              lastTokenEmitAt = now;
+              const elapsedSec = ((now - inferStartedAt) / 1000).toFixed(0);
+              const pct = Math.min(94, 72 + Math.round((tokensGenerated / maxNewTokens) * 22));
+              postProgress({
+                phase: 'analyzing',
+                percent: pct,
+                backend: activeBackend,
+                dtype: activeDtype,
+                tokensGenerated: tokensGenerated,
+                maxNewTokens: maxNewTokens,
+                elapsedMs: now - inferStartedAt,
+                message: 'Generating local JSON (' + tokensGenerated + '/' + maxNewTokens + ' tokens · ' + elapsedSec + 's)...'
+              });
+            }
+          }
+        });
+      }
+
       const JSON_PREFILL = '{"projectType":"';
       let output;
       let usedJsonPrefill = false;
-      if (pipe.tokenizer && typeof pipe.tokenizer.apply_chat_template === 'function') {
+      const usePrefill = msg.useJsonPrefill !== false && pipe.tokenizer && typeof pipe.tokenizer.apply_chat_template === 'function';
+      if (usePrefill) {
         const promptText = pipe.tokenizer.apply_chat_template(messages, {
           tokenize: false,
           add_generation_prompt: true
         }) + JSON_PREFILL;
         usedJsonPrefill = true;
-        output = await pipe(promptText, {
-          max_new_tokens: typeof msg.maxNewTokens === 'number' ? msg.maxNewTokens : 550,
+        const genOpts = {
+          max_new_tokens: maxNewTokens,
           do_sample: false,
-          repetition_penalty: 1.05,
+          repetition_penalty: typeof msg.repetitionPenalty === 'number' ? msg.repetitionPenalty : 1.1,
           return_full_text: false,
           add_special_tokens: false
-        });
+        };
+        if (streamer) genOpts.streamer = streamer;
+        output = await pipe(promptText, genOpts);
       } else {
-        output = await pipe(messages, {
-          max_new_tokens: typeof msg.maxNewTokens === 'number' ? msg.maxNewTokens : 550,
+        const genOpts = {
+          max_new_tokens: maxNewTokens,
           do_sample: false,
-          repetition_penalty: 1.05,
+          repetition_penalty: typeof msg.repetitionPenalty === 'number' ? msg.repetitionPenalty : 1.1,
           return_full_text: false
-        });
+        };
+        if (streamer) genOpts.streamer = streamer;
+        output = await pipe(messages, genOpts);
       }
 
+      const inferenceDurationMs = Date.now() - inferStartedAt;
       let rawText = extractGeneratedText(output);
       if (usedJsonPrefill && rawText) {
         const trimmedRaw = rawText.trim();
-        if (trimmedRaw.charAt(0) !== '{') {
+        if (trimmedRaw.indexOf('{') !== 0 && trimmedRaw.indexOf('```') !== 0) {
           rawText = JSON_PREFILL + rawText;
         }
       }
-      console.info('[ScopeShield AI Worker]', activeBackend, activeDtype, 'raw output preview:', String(rawText || '').slice(0, 800));
+      console.info(
+        '[ScopeShield AI Worker]',
+        activeBackend,
+        activeDtype,
+        'initMs=' + initRes.initDurationMs,
+        'inferMs=' + inferenceDurationMs,
+        'tokens=' + tokensGenerated,
+        'reused=' + initRes.reused,
+        'raw output preview:',
+        String(rawText || '').slice(0, 800)
+      );
       self.postMessage({
         type: 'result',
         id: requestId,
         rawText: rawText,
         model: MODEL_ID,
         backend: activeBackend,
-        dtype: activeDtype
+        dtype: activeDtype,
+        initDurationMs: initRes.initDurationMs,
+        inferenceDurationMs: inferenceDurationMs,
+        tokensGenerated: tokensGenerated,
+        pipelineReused: initRes.reused
       });
     } catch (err) {
       self.postMessage({
