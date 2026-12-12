@@ -132,9 +132,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <button id="mode-badge" type="button" aria-pressed="false" disabled title="This prototype currently uses offline rule-based analysis." class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
-          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">auto_awesome</span>
-          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+        <button id="mode-badge" type="button" aria-pressed="false" disabled title="Rules only is default; optional local AI runs per project." class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+          <span id="mode-badge-icon" class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rule</span>
+          <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
         </button>
       </div>
     </header>
@@ -352,7 +352,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Global Footer -->
     <footer class="w-full py-lg px-md text-center">
       <p class="font-body text-body-sm text-on-surface-muted max-w-xl mx-auto" data-design-text-token="body-sm">
-        Your request and edits are stored locally in this browser. This prototype uses offline rule-based analysis; no AI service is connected.
+        Your request and edits are stored locally in this browser. Rules-only runs by default; optional local AI runs in your browser when selected.
       </p>
     </footer>
   </div>
@@ -420,6 +420,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function renderDashboard() {
         var metrics = store.getDashboardMetrics();
+
+        // Update header badge to reflect latest active project engine (or Rules only default)
+        var hdrBadge = document.getElementById('mode-badge');
+        var hdrText = document.getElementById('mode-badge-text');
+        var hdrIcon = document.getElementById('mode-badge-icon');
+        var firstProj = metrics.recentProjects && metrics.recentProjects[0];
+        var hdrEngine = (firstProj && firstProj.state && (firstProj.state.analysisEngine || firstProj.state.mode)) || 'Rules only';
+        if (hdrBadge && hdrText) {
+          hdrText.textContent = hdrEngine;
+          if (hdrEngine === 'AI Analysis') {
+            hdrBadge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-confirmed-container border border-confirmed/40 text-on-confirmed-container shrink-0';
+            if (hdrIcon) hdrIcon.textContent = 'auto_awesome';
+          } else if (hdrEngine === 'Rules-only fallback') {
+            hdrBadge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-unclear-container border border-unclear/40 text-on-unclear-container shrink-0';
+            if (hdrIcon) hdrIcon.textContent = 'warning';
+          } else {
+            hdrBadge.className = 'inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0';
+            if (hdrIcon) hdrIcon.textContent = 'rule';
+          }
+        }
 
         // Stats
         document.getElementById('stat-total-projects').textContent = String(metrics.totalProjects);
@@ -754,6 +774,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               : 'bg-surface-subtle border border-outline-variant text-on-surface';
             var statusIcon = isCompleted ? 'check_circle' : 'pending';
             var statusIconCls = isCompleted ? 'text-confirmed' : 'text-primary';
+            var projEngine = st.analysisEngine || st.mode || 'Rules only';
+            var enginePillCls = projEngine === 'AI Analysis'
+              ? 'bg-confirmed-container/70 text-on-confirmed-container'
+              : (projEngine === 'Rules-only fallback'
+                ? 'bg-unclear-container text-on-unclear-container'
+                : 'bg-surface-subtle border border-outline-variant text-on-surface-muted');
 
             var card = document.createElement('div');
             card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col md:flex-row md:items-center justify-between gap-md hover:bg-surface-subtle/30 transition-colors duration-state-change';
@@ -765,6 +791,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     '<span class="material-symbols-outlined text-[14px] ' + statusIconCls + '" aria-hidden="true">' + statusIcon + '</span>' +
                     escapeHtml(isCompleted ? 'Completed' : 'Active · ' + stageLabel) +
                   '</span>' +
+                  '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + enginePillCls + '" data-design-text-token="label-sm">' + escapeHtml(projEngine) + '</span>' +
                   '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">' + escapeHtml(proj.projectType) + '</span>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-md font-body text-body-sm text-on-surface-muted">' +
