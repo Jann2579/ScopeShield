@@ -216,22 +216,36 @@ export default async function handler(req, res) {
     });
 
     async function callUnoRouter() {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 50000);
-      try {
-        return await fetch(UNOROUTER_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          body: requestPayload,
-          signal: controller.signal
-        });
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
+  const controller = new AbortController();
+  const startedAt = Date.now();
+
+  const timeoutId = setTimeout(() => {
+    console.error("UnoRouter request timed out after 120 seconds");
+    controller.abort();
+  }, 120000);
+
+  try {
+    const response = await fetch(UNOROUTER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: requestPayload,
+      signal: controller.signal
+    });
+
+    console.log(
+      "UnoRouter response received in:",
+      Date.now() - startedAt,
+      "ms"
+    );
+
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
     let response = await callUnoRouter();
     if (response.status === 502 || response.status === 503) {
