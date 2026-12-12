@@ -410,6 +410,104 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var exampleBtns = document.querySelectorAll('.example-btn');
 
       var activeExampleKey = null;
+      var supportsServerApi = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      var currentMode = supportsServerApi ? 'AI on' : 'Rules only';
+
+      function syncModeBadge() {
+        if (!modeBadge || !modeText) return;
+        var isAi = currentMode === 'AI on';
+        modeBadge.setAttribute('aria-pressed', String(isAi));
+        modeBadge.disabled = !supportsServerApi;
+        modeText.textContent = currentMode;
+        modeBadge.title = supportsServerApi
+          ? (isAi ? 'UnoRouter AI analysis is enabled. Click to switch to Rules only.' : 'Offline rule-based analysis is active. Click to switch to AI on.')
+          : 'Opened via file:// — using offline rule-based analysis.';
+      }
+
+      function findVerifiedQuote(sourceText, candidateQuote) {
+        if (typeof candidateQuote !== 'string') return '';
+        var q = candidateQuote.trim();
+        if (!q) return '';
+        var idx = sourceText.toLowerCase().indexOf(q.toLowerCase());
+        if (idx === -1) return '';
+        return sourceText.slice(idx, idx + q.length);
+      }
+
+      function verifyAndBuildAiState(aiPayload, processedText) {
+        var allowedCats = { Deliverable: 1, Feature: 1, Date: 1, Budget: 1, Responsibility: 1, Platform: 1 };
+        var allowedPrio = { Blocker: 1, Important: 1, 'Nice-to-have': 1 };
+        var removedCount = 0;
+
+        var confirmed = [];
+        (Array.isArray(aiPayload.confirmed) ? aiPayload.confirmed : []).forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var txt = typeof item.text === 'string' ? item.text.trim() : '';
+          var exactQuote = findVerifiedQuote(processedText, item.quote);
+          if (!txt || !exactQuote) {
+            removedCount += 1;
+            return;
+          }
+          confirmed.push({
+            id: 'c' + (confirmed.length + 1),
+            category: allowedCats[item.category] ? item.category : 'Deliverable',
+            text: txt,
+            quote: exactQuote
+          });
+        });
+
+        var unclear = [];
+        (Array.isArray(aiPayload.unclear) ? aiPayload.unclear : []).forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var exactQuote = findVerifiedQuote(processedText, item.quote);
+          if (!exactQuote) {
+            removedCount += 1;
+            return;
+          }
+          unclear.push({
+            id: 'u' + (unclear.length + 1),
+            quote: exactQuote,
+            explanation: (typeof item.explanation === 'string' && item.explanation.trim()) ? item.explanation.trim() : 'Needs clarification before quoting.',
+            question: (typeof item.question === 'string' && item.question.trim()) ? item.question.trim() : ('Could you clarify "' + exactQuote + '"?'),
+            priority: allowedPrio[item.priority] ? item.priority : 'Important'
+          });
+        });
+
+        var missing = [];
+        (Array.isArray(aiPayload.missing) ? aiPayload.missing : []).forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var topic = typeof item.topic === 'string' ? item.topic.trim() : '';
+          if (!topic) return;
+          missing.push({
+            id: 'm' + (missing.length + 1),
+            topic: topic,
+            why: (typeof item.why === 'string' && item.why.trim()) ? item.why.trim() : 'Important to confirm before starting.',
+            priority: allowedPrio[item.priority] ? item.priority : 'Important'
+          });
+        });
+
+        return {
+          mode: 'AI on',
+          masked: !!(maskCb && maskCb.checked),
+          originalText: processedText,
+          projectType: (typeof aiPayload.projectType === 'string' && aiPayload.projectType.trim()) ? aiPayload.projectType.trim() : 'Freelance project',
+          removedNotice: Boolean(aiPayload.removedNotice || removedCount > 0),
+          confirmed: confirmed,
+          unclear: unclear,
+          missing: missing,
+          selectedItemId: confirmed[0] ? confirmed[0].id : null
+        };
+      }
+
+      function saveAndNavigate(nextState, delayMs) {
+        if (DM && typeof DM.startAnalysisProject === 'function') {
+          DM.startAnalysisProject(nextState);
+        } else if (window.ScopeShieldStore) {
+          window.ScopeShieldStore.upsertFromState(nextState, { source: 'analyze' });
+        }
+        setTimeout(function () {
+          window.location.href = '../step-2-review/Step2Review.html';
+        }, delayMs);
+      }
 
       function maskText(raw) {
         return raw
@@ -564,24 +662,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         loadingState.classList.remove('hidden');
         analyzeBtn.disabled = true;
 
-        var mode = 'Rules only';
-        var nextState = buildStateFromText(textarea.value, mode);
-        if (DM && typeof DM.startAnalysisProject === 'function') {
-          DM.startAnalysisProject(nextState);
-        } else if (window.ScopeShieldStore) {
-          window.ScopeShieldStore.upsertFromState(nextState, { source: 'analyze' });
+        var mode = modeOverride || currentMode;
+        if (mode !== 'AI on' || !supportsServerApi) {
+          var rulesState = buildStateFromText(textarea.value, 'Rules only');
+          saveAndNavigate(rulesState, 900);
+          return;
         }
 
-        setTimeout(function () {
-          window.location.href = '../step-2-review/Step2Review.html';
-        }, 900);
+        var rawInput = textarea.value;
+        var processedText = (maskCb && maskCb.checked) ? maskText(rawInput) : rawInput;
+
+        fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task: 'analyze', text: processedText })
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.data || !result.data.success) {
+              throw new Error((result.data && result.data.error) || 'AI service unavailable');
+            }
+            var aiState = verifyAndBuildAiState(result.data, processedText);
+            if (!aiState.confirmed.length && !aiState.unclear.length && !aiState.missing.length) {
+              throw new Error('AI returned no usable requirement items');
+            }
+            saveAndNavigate(aiState, 250);
+          })
+          .catch(function () {
+            loadingState.classList.add('hidden');
+            analyzeBtn.disabled = false;
+            showError(
+              "We couldn't reach the AI service right now.",
+              "Your text is still safe here. You can try again or run a rule-based check instead.",
+              true
+            );
+          });
       }
 
-      if (modeBadge && modeText) {
-        modeBadge.setAttribute('aria-pressed', 'false');
-        modeBadge.disabled = true;
-        modeText.textContent = 'Rules only';
-        modeBadge.title = 'This prototype currently uses offline rule-based analysis.';
+      syncModeBadge();
+      if (modeBadge) {
+        modeBadge.addEventListener('click', function () {
+          if (!supportsServerApi) return;
+          currentMode = currentMode === 'AI on' ? 'Rules only' : 'AI on';
+          syncModeBadge();
+        });
       }
 
       exampleBtns.forEach(function (btn) {
@@ -637,10 +765,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       if (fallbackRulesBtn) {
         fallbackRulesBtn.addEventListener('click', function () {
-          if (modeBadge && modeText) {
-            modeBadge.setAttribute('aria-pressed', 'false');
-            modeText.textContent = 'Rules only';
-          }
+          currentMode = 'Rules only';
+          syncModeBadge();
           if (!textarea.value.trim()) {
             activeExampleKey = 'website';
             textarea.value = EXAMPLES.website.text;
@@ -663,6 +789,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           textarea.value = existing.originalText;
           if (maskCb && typeof existing.masked === 'boolean') {
             maskCb.checked = existing.masked;
+          }
+          if (supportsServerApi && (existing.mode === 'AI on' || existing.mode === 'Rules only')) {
+            currentMode = existing.mode;
+            syncModeBadge();
           }
           updateCounterAndButton();
         }
