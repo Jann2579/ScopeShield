@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScopeShiel — Client Reply Loop</title>
+  <link rel="stylesheet" href="../assets/tailwind.css">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle}</style>
+</head>
+<body class="min-h-screen bg-background text-on-background font-body antialiased">
+  <header class="w-full bg-surface border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-md sm:px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <a href="../dashboard/Dashboard.html" class="flex items-center gap-sm text-on-surface hover:text-primary">
+        <span class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[26px]">forum</span></span>
+        <span><span class="block font-headline text-title-lg">ScopeShiel</span><span class="block text-body-sm text-on-surface-muted">Client Reply Loop</span></span>
+      </a>
+      <div class="flex items-center gap-sm">
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-xs px-3 py-2 rounded-md border border-outline-variant bg-surface-subtle text-on-surface-subtle font-label text-label-md hover:bg-surface-accent"><span class="material-symbols-outlined text-[18px]">dashboard</span>Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
+    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-md">
+        <div class="max-w-2xl flex flex-col gap-xs">
+          <span class="font-label text-label-md text-primary">ROUND 3 FEATURE</span>
+          <h1 class="font-headline text-headline-lg text-on-surface">Resolve client questions. Keep the brief in sync.</h1>
+          <p class="text-body-md text-on-surface-muted">Generate clarification messages for unresolved requirements, record the client's replies, and update the project only when the response provides enough evidence.</p>
+        </div>
+        <div class="w-full md:w-80 flex flex-col gap-xs">
+          <label for="project-select" class="font-label text-label-md text-on-surface">Select project</label>
+          <select id="project-select" class="w-full rounded-md border-outline bg-surface text-on-surface focus:border-primary focus:ring-primary">
+            <option value="">Loading projects…</option>
+          </select>
+        </div>
+      </div>
+      <div id="page-status" role="status" aria-live="polite" class="hidden rounded-md px-md py-sm text-body-sm"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
+        <div class="rounded-md bg-confirmed-container p-md"><p class="text-label-md text-on-confirmed-container">Confirmed</p><p id="count-confirmed" class="font-headline text-headline-md text-on-confirmed-container">0</p></div>
+        <div class="rounded-md bg-unclear-container p-md"><p class="text-label-md text-on-unclear-container">Unclear</p><p id="count-unclear" class="font-headline text-headline-md text-on-unclear-container">0</p></div>
+        <div class="rounded-md bg-missing-container p-md"><p class="text-label-md text-on-missing-container">Missing</p><p id="count-missing" class="font-headline text-headline-md text-on-missing-container">0</p></div>
+      </div>
+    </section>
+
+    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sm">
+        <div><h2 class="font-headline text-headline-md text-on-surface">Clarification workspace</h2><p class="text-body-sm text-on-surface-muted">Each question stays linked to the requirement it is meant to resolve.</p></div>
+        <span id="open-count" class="rounded-full bg-surface-subtle border border-outline-variant px-3 py-1 text-label-md text-on-surface">0 open items</span>
+      </div>
+      <div id="requirements-list" class="flex flex-col gap-md">
+        <p class="text-body-sm text-on-surface-muted">Choose a project to load unresolved requirements.</p>
+      </div>
+    </section>
+
+    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+      <div><h2 class="font-headline text-headline-md text-on-surface">Combined client message</h2><p class="text-body-sm text-on-surface-muted">Choose a format, review the message, then copy it to send to your client.</p></div>
+      <div class="flex flex-wrap gap-sm items-center">
+        <label for="message-format" class="font-label text-label-md text-on-surface">Format</label>
+        <select id="message-format" class="rounded-md border-outline bg-surface text-on-surface text-body-sm"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="markdown">Markdown</option></select>
+        <button id="refresh-message" type="button" class="px-md py-2 rounded-md border border-outline-variant bg-surface-subtle text-on-surface-subtle font-label text-label-md hover:bg-surface-accent">Refresh message</button>
+        <button id="copy-message" type="button" class="px-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">Copy message</button>
+      </div>
+      <textarea id="combined-message" rows="8" class="w-full rounded-md border-outline bg-surface text-on-surface font-body text-body-sm focus:border-primary focus:ring-primary" placeholder="Generated clarification message will appear here…"></textarea>
+    </section>
+
+    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+      <div><h2 class="font-headline text-headline-md text-on-surface">Reply history</h2><p class="text-body-sm text-on-surface-muted">Saved client responses, verification results and requirement updates.</p></div>
+      <div id="reply-history" class="flex flex-col gap-sm"><p class="text-body-sm text-on-surface-muted">No client replies recorded yet.</p></div>
+    </section>
+  </main>
+
+  <script src="../assets/scope-change-detector.js"></script>
+  <script src="../dataManager.js"></script>
+  <script src="../assets/scopeshiel-store.js"></script>
+  <script src="../assets/client-reply-loop.js"></script>
+  <script src="../assets/client-reply-loop-app.js"></script>
+</body>
+</html>

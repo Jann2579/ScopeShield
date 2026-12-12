@@ -1,0 +1,25 @@
+CLIENT REPLY LOOP - FIX PACK (5 files)
+=======================================
+
+WHAT THIS FIXES
+- Brings back the Client Reply Loop page (it was missing from your folder).
+- Adds a "Client Reply Loop" button to the Dashboard.
+- Restores the lines in dataManager.js that save reply history
+  (without them the Reply history stays empty).
+
+HOW TO USE (3 steps)
+1. Unzip this pack. You will see these files:
+     client-reply-loop/ClientReplyLoop.html      (NEW)
+     assets/client-reply-loop-app.js             (NEW)
+     assets/client-reply-loop.js                 (replaces yours)
+     dataManager.js                              (replaces yours)
+     dashboard/Dashboard.html                    (replaces yours)
+2. Copy ALL of them into your project folder (the one with index.html and
+   the step-1... folders), keeping the same folder names.
+   When Windows asks "Replace files?", choose Replace.
+   (A new folder called client-reply-loop will appear.)
+3. Open the site over http (Live Server), go to the Dashboard,
+   click the blue "Client Reply Loop" button.
+
+Nothing else in your project is changed. Your api/ folder, step pages
+and styles are untouched.
