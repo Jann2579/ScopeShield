@@ -246,6 +246,113 @@
             <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Original client request</h2>
             <blockquote id="brief-original-quote" class="font-body text-body-md text-on-surface-subtle italic pl-md border-l-2 border-primary" data-design-text-token="body-md"></blockquote>
           </section>
+
+          <!-- Round 3: Intelligent Scope Change Detection -->
+          <section id="scope-changes" class="rounded-md border border-primary/30 bg-surface p-md sm:p-lg flex flex-col gap-md">
+            <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Intelligent Scope Change Detection</h2>
+                  <span id="baseline-status-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px] text-unclear" aria-hidden="true">lock_open</span>
+                    <span>Baseline not saved</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">
+                  Lock confirmed requirements and agreed deliverables as your approved baseline, then compare new client messages against it.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-xs shrink-0">
+                <button id="establish-baseline-btn" type="button" class="inline-flex items-center gap-1.5 px-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+                  <span>Establish &amp; Save Baseline</span>
+                </button>
+                <button id="rebaseline-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface-subtle hover:bg-surface-accent transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">restart_alt</span>
+                  <span>Update Baseline</span>
+                </button>
+              </div>
+            </header>
+
+            <div id="rebaseline-confirm-box" class="hidden rounded-md border border-unclear/40 bg-unclear-container/50 p-sm flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+              <p class="font-body text-body-sm text-on-unclear-container">
+                Re-baselining replaces your original approved baseline snapshot with the current confirmed requirements. Continue?
+              </p>
+              <div class="flex items-center gap-xs shrink-0">
+                <button id="cancel-rebaseline-btn" type="button" class="px-3 py-1.5 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface">Cancel</button>
+                <button id="confirm-rebaseline-btn" type="button" class="px-3 py-1.5 rounded-sm bg-unclear text-on-unclear font-label text-label-sm">Confirm Update</button>
+              </div>
+            </div>
+
+            <!-- Side-by-side: Original Approved Baseline vs New Client Message -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-md items-start">
+              <!-- Left: Original Approved Baseline -->
+              <div class="rounded-md border border-outline-variant bg-surface-subtle/50 p-md flex flex-col gap-sm">
+                <div class="flex flex-wrap items-center justify-between gap-xs">
+                  <h3 class="font-label text-label-md text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-confirmed" aria-hidden="true">shield</span>
+                    <span>Original Approved Scope Baseline</span>
+                  </h3>
+                  <span id="baseline-meta-label" class="font-label text-label-sm text-on-surface-muted">Not established</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">
+                  Only confirmed requirements and agreed deliverables are included. Unclear items, missing gaps, and proposed suggestions stay excluded.
+                </p>
+                <div id="baseline-items-list" class="flex flex-col gap-xs"></div>
+              </div>
+
+              <!-- Right: New Client Message Input & Highlighted Evidence -->
+              <div class="rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-sm">
+                <div class="flex flex-wrap items-center justify-between gap-xs">
+                  <h3 class="font-label text-label-md text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">chat</span>
+                    <span>New Client Message</span>
+                  </h3>
+                  <button id="load-sample-followup-btn" type="button" class="px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-accent transition-colors duration-state-change">
+                    Load sample follow-up
+                  </button>
+                </div>
+                <textarea id="new-client-message-input" rows="5" placeholder="Paste a new client email, chat message, or change request to compare against the approved baseline..." class="w-full rounded-sm border border-outline-variant bg-surface p-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-sm">
+                  <span id="sc-analyze-hint" class="font-body text-body-sm text-on-surface-muted">Establish a baseline first, then paste and compare a new message.</span>
+                  <button id="analyze-scope-change-btn" type="button" class="inline-flex items-center gap-1.5 px-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">compare_arrows</span>
+                    <span>Compare Against Baseline</span>
+                  </button>
+                </div>
+
+                <!-- Highlighted New Message Evidence View -->
+                <div id="new-message-evidence-wrap" class="hidden rounded-sm border border-outline-variant bg-surface-subtle/40 p-sm flex flex-col gap-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-xs">
+                    <span class="font-label text-label-sm text-on-surface">Analyzed Message Evidence</span>
+                    <span id="sc-quote-verification-pill" class="px-2 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm tabular-nums">0 of 0 quotes verified</span>
+                  </div>
+                  <div id="new-message-highlighted" class="font-body text-body-sm text-on-surface leading-relaxed"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detected Changes List -->
+            <div id="scope-change-results-wrap" class="hidden flex flex-col gap-sm pt-xs border-t border-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <h3 class="font-title text-title-md text-on-surface">Detected Scope Comparisons</h3>
+                <div id="scope-change-summary-pills" class="flex flex-wrap items-center gap-xs"></div>
+              </div>
+              <div id="scope-change-results-list" class="flex flex-col gap-sm"></div>
+            </div>
+
+            <!-- Chronological Change History -->
+            <div class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <div class="flex flex-col">
+                  <h3 class="font-title text-title-md text-on-surface">Scope Change History</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted">Chronological log of reviewed requests, classifications, and decisions. Accepted changes update active scope without altering the original baseline.</p>
+                </div>
+                <span id="scope-history-count" class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface tabular-nums">0 logged</span>
+              </div>
+              <div id="scope-change-history-list" class="flex flex-col gap-xs"></div>
+            </div>
+          </section>
         </div>
 
         <!-- Card Footer Actions -->
@@ -277,6 +384,7 @@
     <span class="font-label text-label-md" data-design-text-token="label-md">Copied</span>
   </div>
 
+  <script src="../assets/scope-change-detector.js"></script>
   <script src="../dataManager.js"></script>
   <script src="../assets/scopeshiel-store.js"></script>
   <script>
@@ -523,7 +631,14 @@
           var heading = '<h3 class="font-label text-label-md text-primary" data-design-text-token="label-md">' + escapeHtml(cat) + '</h3>';
           var rows = '';
           groups[cat].forEach(function (item) {
-            rows += '<input type="text" value="' + escapeHtml(item.text) + '" data-id="' + item.id + '" aria-label="' + escapeHtml(cat) + ' requirement" class="brief-req-input w-full rounded-sm border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary" />';
+            var changeTag = item.fromScopeChange
+              ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm shrink-0">Accepted scope change</span>'
+              : '';
+            rows +=
+              '<div class="flex flex-col sm:flex-row sm:items-center gap-xs">' +
+                '<input type="text" value="' + escapeHtml(item.text) + '" data-id="' + item.id + '" aria-label="' + escapeHtml(cat) + ' requirement" class="brief-req-input flex-1 rounded-sm border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary" />' +
+                changeTag +
+              '</div>';
           });
           sec.innerHTML = heading + rows;
           groupContainer.appendChild(sec);
@@ -634,6 +749,7 @@
       function renderAll() {
         renderBrief();
         renderDodList();
+        renderScopeChangeWorkspace();
       }
 
       function buildPlainText(isMarkdown) {
@@ -674,6 +790,20 @@
         lines.push('');
         lines.push((isMarkdown ? '## ' : '') + 'Original Client Request');
         lines.push('"' + (state.originalText || '') + '"');
+        if (state.approvedBaseline && state.approvedBaseline.established) {
+          lines.push('');
+          lines.push((isMarkdown ? '## ' : '') + 'Approved Scope Baseline (' + (state.approvedBaseline.establishedAt || '').slice(0, 10) + ')');
+          (state.approvedBaseline.confirmed || []).forEach(function (b) {
+            lines.push((isMarkdown ? '- **' + b.category + ':** ' : '- [' + b.category + '] ') + b.text);
+          });
+        }
+        if (Array.isArray(state.scopeChangeHistory) && state.scopeChangeHistory.length) {
+          lines.push('');
+          lines.push((isMarkdown ? '## ' : '') + 'Scope Change History');
+          state.scopeChangeHistory.forEach(function (h) {
+            lines.push('- [' + h.decision + ' | ' + h.classification + ' | ' + (h.date || '').slice(0, 10) + '] Original: "' + h.originalRequirement + '" | New: "' + h.newRequestQuote + '"' + (h.impact ? ' | Impact: ' + h.impact : ''));
+          });
+        }
         return lines.join('\n');
       }
 
@@ -819,6 +949,410 @@
       document.getElementById('download-md-btn').addEventListener('click', function () {
         triggerFileDownload('scopeshiel-draft-brief.md', buildPlainText(true));
       });
+
+      function formatShortDate(iso) {
+        if (!iso) return 'Just now';
+        try {
+          var d = new Date(iso);
+          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
+            ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return String(iso).slice(0, 16);
+        }
+      }
+
+      function renderHighlightedMessage(text, items) {
+        var container = document.getElementById('new-message-highlighted');
+        if (!container) return;
+        if (!text) {
+          container.textContent = '';
+          return;
+        }
+        var ranges = [];
+        (items || []).forEach(function (item) {
+          if (!item || !item.quote || !item.quoteVerified) return;
+          var idx = (typeof item.startOffset === 'number' && text.slice(item.startOffset, item.startOffset + item.quote.length) === item.quote)
+            ? item.startOffset
+            : text.indexOf(item.quote);
+          if (idx === -1) return;
+          ranges.push({
+            start: idx,
+            end: idx + item.quote.length,
+            classification: item.classification
+          });
+        });
+        ranges.sort(function (a, b) { return a.start - b.start; });
+        var html = '';
+        var cursor = 0;
+        ranges.forEach(function (r) {
+          if (r.start < cursor) return;
+          html += escapeHtml(text.slice(cursor, r.start));
+          var markCls = r.classification === 'Inside Scope'
+            ? 'bg-confirmed-container text-on-confirmed-container border-b-2 border-confirmed px-1 rounded-sm'
+            : (r.classification === 'Outside Scope'
+              ? 'bg-missing-container text-on-missing-container border-b-2 border-missing px-1 rounded-sm'
+              : (r.classification === 'Modified Scope'
+                ? 'bg-unclear-container text-on-unclear-container border-b-2 border-unclear px-1 rounded-sm'
+                : 'bg-surface-subtle text-on-surface border-b-2 border-outline px-1 rounded-sm'));
+          html += '<mark class="' + markCls + '">' + escapeHtml(text.slice(r.start, r.end)) + '</mark>';
+          cursor = r.end;
+        });
+        html += escapeHtml(text.slice(cursor));
+        container.innerHTML = html;
+      }
+
+      function renderScopeChangeWorkspace() {
+        var baseline = state.approvedBaseline || {};
+        var isEstablished = Boolean(baseline.established);
+        var statusPill = document.getElementById('baseline-status-pill');
+        var estBtn = document.getElementById('establish-baseline-btn');
+        var reBtn = document.getElementById('rebaseline-btn');
+        var metaLabel = document.getElementById('baseline-meta-label');
+        var baseList = document.getElementById('baseline-items-list');
+        var analyzeBtn = document.getElementById('analyze-scope-change-btn');
+        var analyzeHint = document.getElementById('sc-analyze-hint');
+        var msgInput = document.getElementById('new-client-message-input');
+
+        if (statusPill) {
+          if (isEstablished) {
+            statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm';
+            statusPill.innerHTML = '<span class="material-symbols-outlined text-[14px] text-confirmed" aria-hidden="true">lock</span><span>Baseline locked</span>';
+          } else {
+            statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm';
+            statusPill.innerHTML = '<span class="material-symbols-outlined text-[14px] text-unclear" aria-hidden="true">lock_open</span><span>Baseline not saved</span>';
+          }
+        }
+        if (estBtn) {
+          if (isEstablished) estBtn.classList.add('hidden');
+          else estBtn.classList.remove('hidden');
+        }
+        if (reBtn) {
+          if (isEstablished) reBtn.classList.remove('hidden');
+          else reBtn.classList.add('hidden');
+        }
+        if (metaLabel) {
+          metaLabel.textContent = isEstablished
+            ? ('Locked ' + formatShortDate(baseline.establishedAt))
+            : 'Not established yet';
+        }
+        if (analyzeBtn) {
+          analyzeBtn.disabled = !isEstablished;
+        }
+        if (analyzeHint) {
+          analyzeHint.textContent = isEstablished
+            ? 'Baseline is locked. Paste any new client message to detect additions, modifications, or unclear scope.'
+            : 'Establish and save your approved baseline first to enable change detection.';
+        }
+
+        // Render Baseline items (Left Column)
+        if (baseList) {
+          baseList.innerHTML = '';
+          if (!isEstablished) {
+            var previewConfirmed = (state.confirmed || []).length;
+            baseList.innerHTML =
+              '<div class="rounded-sm border border-dashed border-outline bg-surface p-sm flex flex-col gap-1">' +
+                '<p class="font-body text-body-sm text-on-surface">Ready to lock <strong>' + previewConfirmed + '</strong> confirmed ' + (previewConfirmed === 1 ? 'requirement' : 'requirements') + ' as your original baseline.</p>' +
+                '<p class="font-body text-body-sm text-on-surface-muted">Click <strong>Establish &amp; Save Baseline</strong> above before comparing follow-up client messages.</p>' +
+              '</div>';
+          } else {
+            var baseConf = Array.isArray(baseline.confirmed) ? baseline.confirmed : [];
+            var baseDeliv = Array.isArray(baseline.deliverables) ? baseline.deliverables : [];
+            if (!baseConf.length && !baseDeliv.length) {
+              baseList.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted">No baseline items saved.</p>';
+            } else {
+              baseConf.forEach(function (b) {
+                var row = document.createElement('div');
+                row.className = 'rounded-sm border border-outline-variant bg-surface px-3 py-2 flex flex-col gap-0.5';
+                row.innerHTML =
+                  '<div class="flex items-center justify-between gap-xs">' +
+                    '<span class="font-label text-label-sm text-primary">' + escapeHtml(b.category || 'Deliverable') + '</span>' +
+                    '<span class="font-label text-label-sm text-confirmed">Approved</span>' +
+                  '</div>' +
+                  '<p class="font-body text-body-sm text-on-surface">' + escapeHtml(b.text) + '</p>' +
+                  (b.quote ? '<p class="font-body text-body-sm text-on-surface-muted italic">"' + escapeHtml(b.quote) + '"</p>' : '');
+                baseList.appendChild(row);
+              });
+              if (baseDeliv.length) {
+                var delivWrap = document.createElement('div');
+                delivWrap.className = 'rounded-sm border border-outline-variant bg-surface px-3 py-2 flex flex-col gap-1 mt-1';
+                delivWrap.innerHTML =
+                  '<span class="font-label text-label-sm text-on-surface-muted">Agreed Deliverables Snapshot (' + baseDeliv.length + ')</span>' +
+                  '<ul class="list-disc pl-4 font-body text-body-sm text-on-surface-subtle">' +
+                    baseDeliv.map(function (d) { return '<li>' + escapeHtml(d) + '</li>'; }).join('') +
+                  '</ul>';
+                baseList.appendChild(delivWrap);
+              }
+            }
+          }
+        }
+
+        // Latest Follow-Up Message Results
+        var followUps = Array.isArray(state.followUpMessages) ? state.followUpMessages : [];
+        var latestMsg = followUps[0] || null;
+        var evidenceWrap = document.getElementById('new-message-evidence-wrap');
+        var qvPill = document.getElementById('sc-quote-verification-pill');
+        var resultsWrap = document.getElementById('scope-change-results-wrap');
+        var summaryPills = document.getElementById('scope-change-summary-pills');
+        var resultsList = document.getElementById('scope-change-results-list');
+
+        if (latestMsg && msgInput && !msgInput.value.trim()) {
+          msgInput.value = latestMsg.text || '';
+        }
+
+        if (latestMsg && evidenceWrap && qvPill) {
+          evidenceWrap.classList.remove('hidden');
+          var qv = latestMsg.quoteVerification || { verified: (latestMsg.items || []).length, total: (latestMsg.items || []).length, rejected: 0 };
+          qvPill.textContent = qv.verified + ' of ' + qv.total + ' quotes verified';
+          renderHighlightedMessage(latestMsg.text, latestMsg.items || []);
+        } else if (evidenceWrap) {
+          evidenceWrap.classList.add('hidden');
+        }
+
+        var activeEl = document.activeElement;
+        var editingScField = Boolean(
+          activeEl &&
+          resultsList &&
+          resultsList.contains(activeEl) &&
+          (activeEl.classList.contains('sc-edit-reason') ||
+            activeEl.classList.contains('sc-edit-proposed') ||
+            activeEl.classList.contains('sc-edit-impact'))
+        );
+
+        if (resultsWrap && resultsList && !editingScField) {
+          if (!latestMsg) {
+            resultsWrap.classList.add('hidden');
+          } else {
+            resultsWrap.classList.remove('hidden');
+            var items = Array.isArray(latestMsg.items) ? latestMsg.items : [];
+            var insideCnt = items.filter(function (x) { return x.classification === 'Inside Scope'; }).length;
+            var outsideCnt = items.filter(function (x) { return x.classification === 'Outside Scope'; }).length;
+            var modCnt = items.filter(function (x) { return x.classification === 'Modified Scope'; }).length;
+            var uncCnt = items.filter(function (x) { return x.classification === 'Unclear'; }).length;
+
+            if (summaryPills) {
+              summaryPills.innerHTML =
+                '<span class="px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm tabular-nums">' + insideCnt + ' Inside Scope</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-sm tabular-nums">' + outsideCnt + ' Outside Scope</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-unclear-container text-on-unclear-container font-label text-label-sm tabular-nums">' + modCnt + ' Modified Scope</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface-muted font-label text-label-sm tabular-nums">' + uncCnt + ' Unclear</span>';
+            }
+
+            resultsList.innerHTML = '';
+            if (!items.length) {
+              resultsList.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted">No verifiable requirement statements found in this message. Paste a concrete client message and re-run comparison.</p>';
+            } else {
+              items.forEach(function (item) {
+                var cls = item.classification || 'Unclear';
+                var clsBadge = cls === 'Inside Scope'
+                  ? 'bg-confirmed-container text-on-confirmed-container'
+                  : (cls === 'Outside Scope'
+                    ? 'bg-missing-container text-on-missing-container'
+                    : (cls === 'Modified Scope'
+                      ? 'bg-unclear-container text-on-unclear-container'
+                      : 'bg-surface-subtle border border-outline-variant text-on-surface-muted'));
+                var dec = item.decision || 'pending';
+                var decBadge = dec === 'Accepted'
+                  ? 'bg-confirmed-container text-on-confirmed-container'
+                  : (dec === 'Rejected'
+                    ? 'bg-missing-container text-on-missing-container'
+                    : (dec === 'Clarification'
+                      ? 'bg-unclear-container text-on-unclear-container'
+                      : 'bg-surface-subtle border border-outline-variant text-on-surface-muted'));
+                var decLabel = dec === 'pending' ? 'Pending decision' : (dec === 'Clarification' ? 'Marked for clarification' : dec);
+
+                var imp = item.impact || {};
+                var card = document.createElement('article');
+                card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col gap-sm';
+                card.innerHTML =
+                  '<div class="flex flex-wrap items-center justify-between gap-sm">' +
+                    '<div class="flex flex-wrap items-center gap-xs">' +
+                      '<select aria-label="Change classification" class="sc-edit-class px-2.5 py-1 rounded-full font-label text-label-sm border border-transparent hover:border-outline cursor-pointer ' + clsBadge + '" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '">' +
+                        '<option value="Inside Scope"' + (cls === 'Inside Scope' ? ' selected' : '') + '>Inside Scope</option>' +
+                        '<option value="Outside Scope"' + (cls === 'Outside Scope' ? ' selected' : '') + '>Outside Scope</option>' +
+                        '<option value="Modified Scope"' + (cls === 'Modified Scope' ? ' selected' : '') + '>Modified Scope</option>' +
+                        '<option value="Unclear"' + (cls === 'Unclear' ? ' selected' : '') + '>Unclear</option>' +
+                      '</select>' +
+                      '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + decBadge + '">' + escapeHtml(decLabel) + '</span>' +
+                      (item.quoteVerified
+                        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-confirmed-container/60 text-on-confirmed-container font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>Verified quote</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-missing-container text-on-missing-container font-label text-label-sm">Unverified</span>') +
+                    '</div>' +
+                    '<div class="flex flex-wrap items-center gap-xs">' +
+                      '<button type="button" class="sc-decide-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-confirmed-container text-on-confirmed-container hover:opacity-90 font-label text-label-sm transition-opacity duration-state-change" data-decision="Accepted" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '">' +
+                        '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span><span>Accept Change</span>' +
+                      '</button>' +
+                      '<button type="button" class="sc-decide-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-missing-container text-on-missing-container hover:opacity-90 font-label text-label-sm transition-opacity duration-state-change" data-decision="Rejected" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '">' +
+                        '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span><span>Reject</span>' +
+                      '</button>' +
+                      '<button type="button" class="sc-decide-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-unclear-container text-on-unclear-container hover:opacity-90 font-label text-label-sm transition-opacity duration-state-change" data-decision="Clarification" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '">' +
+                        '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span><span>Mark for Clarification</span>' +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div class="rounded-sm bg-surface-subtle/60 border border-outline-variant p-sm flex flex-col gap-1">' +
+                    '<span class="font-label text-label-sm text-on-surface-muted">Supporting Quote from New Message</span>' +
+                    '<blockquote class="font-body text-body-md text-on-surface italic border-l-2 border-primary pl-sm">"' + escapeHtml(item.quote) + '"</blockquote>' +
+                    (item.baselineMatch && item.baselineMatch.text
+                      ? '<p class="font-body text-body-sm text-on-surface-muted pt-1"><strong class="font-label text-label-sm text-on-surface">Original Approved Requirement:</strong> [' + escapeHtml(item.baselineMatch.category || 'Deliverable') + '] ' + escapeHtml(item.baselineMatch.text) + '</p>'
+                      : '<p class="font-body text-body-sm text-on-surface-muted pt-1"><strong class="font-label text-label-sm text-on-surface">Original Approved Requirement:</strong> None (no direct approved match)</p>') +
+                  '</div>' +
+
+                  '<div class="flex flex-col gap-1">' +
+                    '<label class="font-label text-label-sm text-on-surface-muted">Classification Reason</label>' +
+                    '<input type="text" value="' + escapeHtml(item.reason || '') + '" class="sc-edit-reason w-full rounded-sm border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '" />' +
+                  '</div>' +
+
+                  '<div class="grid grid-cols-1 sm:grid-cols-2 gap-xs rounded-sm border border-outline-variant bg-surface-subtle/30 p-sm">' +
+                    '<div class="flex flex-col gap-0.5">' +
+                      '<span class="font-label text-label-sm text-primary">Deliverables Impact</span>' +
+                      '<input type="text" value="' + escapeHtml(imp.deliverables || '') + '" class="sc-edit-impact w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface" data-field="deliverables" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '" />' +
+                    '</div>' +
+                    '<div class="flex flex-col gap-0.5">' +
+                      '<span class="font-label text-label-sm text-primary">Timeline Impact</span>' +
+                      '<input type="text" value="' + escapeHtml(imp.timeline || '') + '" class="sc-edit-impact w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface" data-field="timeline" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '" />' +
+                    '</div>' +
+                    '<div class="flex flex-col gap-0.5">' +
+                      '<span class="font-label text-label-sm text-primary">Budget Impact</span>' +
+                      '<input type="text" value="' + escapeHtml(imp.budget || '') + '" class="sc-edit-impact w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface" data-field="budget" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '" />' +
+                    '</div>' +
+                    '<div class="flex flex-col gap-0.5">' +
+                      '<span class="font-label text-label-sm text-primary">Workload Impact</span>' +
+                      '<input type="text" value="' + escapeHtml(imp.workload || '') + '" class="sc-edit-impact w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface" data-field="workload" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '" />' +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div class="flex flex-col sm:flex-row sm:items-center gap-xs">' +
+                    '<span class="font-label text-label-sm text-on-surface-muted shrink-0">Scope wording if accepted:</span>' +
+                    '<input type="text" value="' + escapeHtml(item.proposedText || '') + '" class="sc-edit-proposed flex-1 rounded-sm border border-outline-variant bg-surface px-2.5 py-1 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary" data-msg-id="' + escapeHtml(latestMsg.id) + '" data-id="' + escapeHtml(item.id) + '" />' +
+                  '</div>';
+                resultsList.appendChild(card);
+              });
+
+              resultsList.querySelectorAll('.sc-edit-class').forEach(function (sel) {
+                sel.addEventListener('change', function () {
+                  state = DM.updateDetectedScopeChange(sel.getAttribute('data-msg-id'), sel.getAttribute('data-id'), { classification: sel.value });
+                });
+              });
+              resultsList.querySelectorAll('.sc-edit-reason').forEach(function (inp) {
+                inp.addEventListener('input', function () {
+                  suppressSelfRender = true;
+                  suppressRiskRender = true;
+                  state = DM.updateDetectedScopeChange(inp.getAttribute('data-msg-id'), inp.getAttribute('data-id'), { reason: inp.value });
+                });
+              });
+              resultsList.querySelectorAll('.sc-edit-proposed').forEach(function (inp) {
+                inp.addEventListener('input', function () {
+                  suppressSelfRender = true;
+                  suppressRiskRender = true;
+                  state = DM.updateDetectedScopeChange(inp.getAttribute('data-msg-id'), inp.getAttribute('data-id'), { proposedText: inp.value });
+                });
+              });
+              resultsList.querySelectorAll('.sc-edit-impact').forEach(function (inp) {
+                inp.addEventListener('input', function () {
+                  suppressSelfRender = true;
+                  suppressRiskRender = true;
+                  var field = inp.getAttribute('data-field');
+                  var impPatch = {};
+                  impPatch[field] = inp.value;
+                  if (field === 'deliverables') impPatch.summary = inp.value;
+                  state = DM.updateDetectedScopeChange(inp.getAttribute('data-msg-id'), inp.getAttribute('data-id'), { impact: impPatch });
+                });
+              });
+              resultsList.querySelectorAll('.sc-decide-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  state = DM.resolveScopeChange(
+                    btn.getAttribute('data-msg-id'),
+                    btn.getAttribute('data-id'),
+                    btn.getAttribute('data-decision')
+                  );
+                });
+              });
+            }
+          }
+        }
+
+        // Chronological Change History
+        var history = Array.isArray(state.scopeChangeHistory) ? state.scopeChangeHistory : [];
+        var histCount = document.getElementById('scope-history-count');
+        var histList = document.getElementById('scope-change-history-list');
+        if (histCount) {
+          histCount.textContent = history.length + ' logged';
+        }
+        if (histList) {
+          histList.innerHTML = '';
+          if (!history.length) {
+            histList.innerHTML = '<p class="font-body text-body-sm text-on-surface-muted py-xs">No scope change decisions logged yet.</p>';
+          } else {
+            history.forEach(function (h) {
+              var dCls = h.decision === 'Accepted'
+                ? 'bg-confirmed-container text-on-confirmed-container'
+                : (h.decision === 'Rejected'
+                  ? 'bg-missing-container text-on-missing-container'
+                  : 'bg-unclear-container text-on-unclear-container');
+              var row = document.createElement('div');
+              row.className = 'rounded-sm border border-outline-variant bg-surface-subtle/30 p-sm flex flex-col gap-1';
+              row.innerHTML =
+                '<div class="flex flex-wrap items-center justify-between gap-xs">' +
+                  '<div class="flex flex-wrap items-center gap-xs">' +
+                    '<span class="px-2 py-0.5 rounded-full font-label text-label-sm ' + dCls + '">' + escapeHtml(h.decision) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded-full bg-surface border border-outline-variant font-label text-label-sm text-on-surface">' + escapeHtml(h.classification) + '</span>' +
+                  '</div>' +
+                  '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(formatShortDate(h.date)) + '</span>' +
+                '</div>' +
+                '<p class="font-body text-body-sm text-on-surface"><strong>New Request:</strong> "' + escapeHtml(h.newRequestQuote) + '"</p>' +
+                '<p class="font-body text-body-sm text-on-surface-muted"><strong>Original Requirement:</strong> ' + escapeHtml(h.originalRequirement || 'None (new request)') + '</p>' +
+                (h.impact ? '<p class="font-body text-body-sm text-on-surface-muted"><strong>Impact:</strong> ' + escapeHtml(h.impact) + '</p>' : '');
+              histList.appendChild(row);
+            });
+          }
+        }
+      }
+
+      var establishBtn = document.getElementById('establish-baseline-btn');
+      var rebaselineBtn = document.getElementById('rebaseline-btn');
+      var rebaselineConfirmBox = document.getElementById('rebaseline-confirm-box');
+      var cancelRebaselineBtn = document.getElementById('cancel-rebaseline-btn');
+      var confirmRebaselineBtn = document.getElementById('confirm-rebaseline-btn');
+      var analyzeScBtn = document.getElementById('analyze-scope-change-btn');
+      var loadSampleScBtn = document.getElementById('load-sample-followup-btn');
+
+      if (establishBtn) {
+        establishBtn.addEventListener('click', function () {
+          state = DM.establishApprovedBaseline();
+        });
+      }
+      if (rebaselineBtn && rebaselineConfirmBox) {
+        rebaselineBtn.addEventListener('click', function () {
+          rebaselineConfirmBox.classList.remove('hidden');
+        });
+      }
+      if (cancelRebaselineBtn && rebaselineConfirmBox) {
+        cancelRebaselineBtn.addEventListener('click', function () {
+          rebaselineConfirmBox.classList.add('hidden');
+        });
+      }
+      if (confirmRebaselineBtn && rebaselineConfirmBox) {
+        confirmRebaselineBtn.addEventListener('click', function () {
+          rebaselineConfirmBox.classList.add('hidden');
+          state = DM.establishApprovedBaseline({ forceRebaseline: true });
+        });
+      }
+      if (loadSampleScBtn) {
+        loadSampleScBtn.addEventListener('click', function () {
+          var inp = document.getElementById('new-client-message-input');
+          if (!inp) return;
+          inp.value = 'Quick update on the 5-page bakery website refresh: we still have our pastry photos ready. Actually, we want to expand to an 8-page website and switch to Shopify with online Stripe checkout for catering orders. Also please add a blog section and SEO optimization. We might want something interactive on the homepage later if possible.';
+        });
+      }
+      if (analyzeScBtn) {
+        analyzeScBtn.addEventListener('click', function () {
+          var inp = document.getElementById('new-client-message-input');
+          var msg = inp ? inp.value : '';
+          if (!msg.trim()) return;
+          state = DM.analyzeNewClientMessage(msg);
+        });
+      }
 
       if (state.hasUserDraft && !state.briefBuilt) {
         state.briefBuilt = true;

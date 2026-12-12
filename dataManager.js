@@ -87,6 +87,17 @@
       riskRadar: [],
       riskRadarInitialized: false,
       dismissedRiskKeys: [],
+      approvedBaseline: {
+        established: false,
+        establishedAt: null,
+        projectType: '',
+        originalText: '',
+        confirmed: [],
+        deliverables: [],
+        notes: ''
+      },
+      followUpMessages: [],
+      scopeChangeHistory: [],
       hasUserDraft: false,
       projectId: null,
       createdAt: null,
@@ -544,17 +555,21 @@
 
   function ensureIds(project) {
     project.confirmed = Array.isArray(project.confirmed) ? project.confirmed.map(function (c, i) {
-      return {
+      var item = {
         id: c && c.id ? String(c.id) : generateId('c' + i),
         category: (c && c.category) || 'Deliverable',
         text: (c && c.text) || '',
         quote: (c && c.quote) || '',
         manuallyEdited: Boolean(c && c.manuallyEdited)
       };
+      if (c && c.fromScopeChange) item.fromScopeChange = true;
+      if (c && c.scopeChangeId) item.scopeChangeId = String(c.scopeChangeId);
+      if (c && c.scopeChangeDecision) item.scopeChangeDecision = String(c.scopeChangeDecision);
+      return item;
     }) : [];
 
     project.unclear = Array.isArray(project.unclear) ? project.unclear.map(function (u, i) {
-      return {
+      var item = {
         id: u && u.id ? String(u.id) : generateId('u' + i),
         quote: (u && u.quote) || '',
         explanation: (u && u.explanation) || '',
@@ -562,6 +577,9 @@
         priority: (u && u.priority) || 'Important',
         manuallyEdited: Boolean(u && u.manuallyEdited)
       };
+      if (u && u.fromScopeChange) item.fromScopeChange = true;
+      if (u && u.sourceChangeId) item.sourceChangeId = String(u.sourceChangeId);
+      return item;
     }) : [];
 
     project.missing = Array.isArray(project.missing) ? project.missing.map(function (m, i) {
@@ -931,6 +949,30 @@
     project.questions = nextQuestions;
   }
 
+  function normalizeBaseline(rawBaseline) {
+    var b = rawBaseline && typeof rawBaseline === 'object' ? rawBaseline : {};
+    var confirmed = Array.isArray(b.confirmed) ? b.confirmed.map(function (c, i) {
+      return {
+        id: c && c.id ? String(c.id) : ('base_c' + i),
+        category: (c && c.category) || 'Deliverable',
+        text: (c && c.text) || '',
+        quote: (c && c.quote) || ''
+      };
+    }).filter(function (c) { return !!c.text; }) : [];
+    var deliverables = Array.isArray(b.deliverables) ? b.deliverables.map(function (d) {
+      return typeof d === 'string' ? d.trim() : (d && d.text ? String(d.text).trim() : '');
+    }).filter(Boolean) : [];
+    return {
+      established: Boolean(b.established),
+      establishedAt: typeof b.establishedAt === 'string' ? b.establishedAt : null,
+      projectType: typeof b.projectType === 'string' ? b.projectType : '',
+      originalText: typeof b.originalText === 'string' ? b.originalText : '',
+      confirmed: confirmed,
+      deliverables: deliverables,
+      notes: typeof b.notes === 'string' ? b.notes : ''
+    };
+  }
+
   function normalizeAndSync(rawProject) {
     var base = createDefaultProject();
     var p = rawProject && typeof rawProject === 'object' ? clone(rawProject) : {};
@@ -974,6 +1016,9 @@
       riskRadar: Array.isArray(p.riskRadar) ? p.riskRadar : [],
       riskRadarInitialized: Boolean(p.riskRadarInitialized || (Array.isArray(p.riskRadar) && p.riskRadar.length > 0)),
       dismissedRiskKeys: Array.isArray(p.dismissedRiskKeys) ? p.dismissedRiskKeys : [],
+      approvedBaseline: normalizeBaseline(p.approvedBaseline),
+      followUpMessages: Array.isArray(p.followUpMessages) ? clone(p.followUpMessages) : [],
+      scopeChangeHistory: Array.isArray(p.scopeChangeHistory) ? clone(p.scopeChangeHistory) : [],
       hasUserDraft: Boolean(p.hasUserDraft || (p.hasUserDraft === undefined && p.originalText && p.originalText !== base.originalText && !p.isDefaultFallback)),
       projectId: typeof p.projectId === 'string' && p.projectId ? p.projectId : null,
       createdAt: typeof p.createdAt === 'number' ? p.createdAt : null,
@@ -1503,6 +1548,15 @@
       riskRadar: [],
       riskRadarInitialized: false,
       dismissedRiskKeys: [],
+      approvedBaseline: (reuseExisting && current && current.approvedBaseline && current.approvedBaseline.established)
+        ? clone(current.approvedBaseline)
+        : normalizeBaseline(null),
+      followUpMessages: (reuseExisting && current && Array.isArray(current.followUpMessages))
+        ? clone(current.followUpMessages)
+        : [],
+      scopeChangeHistory: (reuseExisting && current && Array.isArray(current.scopeChangeHistory))
+        ? clone(current.scopeChangeHistory)
+        : [],
       projectId: payload.projectId || (reuseExisting ? current.projectId : null),
       createdAt: payload.createdAt || (reuseExisting ? current.createdAt : null),
       status: payload.status || (reuseExisting ? current.status : 'active'),
@@ -1550,12 +1604,253 @@
       riskRadar: [],
       riskRadarInitialized: true,
       dismissedRiskKeys: [],
+      approvedBaseline: normalizeBaseline(null),
+      followUpMessages: [],
+      scopeChangeHistory: [],
       hasUserDraft: false
     });
     memoryProject = clone(emptyDraft);
     lastKnownRevision = emptyDraft.revision;
     notifyListeners(emptyDraft);
     return clone(emptyDraft);
+  }
+
+  function establishApprovedBaseline(options) {
+    var opts = options || {};
+    return mutateProject(function (project) {
+      if (project.approvedBaseline && project.approvedBaseline.established && !opts.forceRebaseline) {
+        return;
+      }
+      var confirmedSource = Array.isArray(opts.confirmed) ? opts.confirmed : project.confirmed;
+      var confirmedSnapshot = (confirmedSource || [])
+        .filter(function (c) { return c && c.text && String(c.text).trim(); })
+        .map(function (c) {
+          return {
+            id: String(c.id || generateId('bc')),
+            category: c.category || 'Deliverable',
+            text: String(c.text).trim(),
+            quote: String(c.quote || '').trim()
+          };
+        });
+
+      // Only include deliverables linked to confirmed requirements (never unconfirmed proposed suggestions)
+      var agreedDeliverables = [];
+      (project.dodItems || []).forEach(function (d) {
+        if (d && !d.proposed && d.text && String(d.text).trim()) {
+          agreedDeliverables.push(String(d.text).trim());
+        }
+      });
+      confirmedSnapshot.forEach(function (c) {
+        if ((c.category === 'Deliverable' || c.category === 'Feature' || c.category === 'Platform') && agreedDeliverables.indexOf(c.text) === -1) {
+          agreedDeliverables.push(c.text);
+        }
+      });
+
+      project.approvedBaseline = {
+        established: true,
+        establishedAt: new Date().toISOString(),
+        projectType: project.projectType || 'Freelance project',
+        originalText: project.originalText || '',
+        confirmed: confirmedSnapshot,
+        deliverables: agreedDeliverables,
+        notes: typeof opts.notes === 'string' ? opts.notes : ((project.approvedBaseline && project.approvedBaseline.notes) || '')
+      };
+    }, 'baseline');
+  }
+
+  function analyzeNewClientMessage(messageText, options) {
+    var opts = options || {};
+    var rawText = String(messageText || '');
+    if (!rawText.trim()) return getProject();
+
+    return mutateProject(function (project) {
+      if (!project.approvedBaseline || !project.approvedBaseline.established) {
+        throw new Error('Establish and save an Approved Scope Baseline before comparing new messages.');
+      }
+      var detector = global.ScopeShieldChangeDetector;
+      if (!detector || typeof detector.analyzeMessageAgainstBaseline !== 'function') {
+        throw new Error('Scope change detection engine is not loaded.');
+      }
+      var analysis = detector.analyzeMessageAgainstBaseline(rawText, project.approvedBaseline);
+      var msgRecord = {
+        id: generateId('scmsg'),
+        text: analysis.messageText,
+        analyzedAt: analysis.analyzedAt,
+        quoteVerification: analysis.quoteVerification,
+        rejectedItemsCount: analysis.rejectedItemsCount,
+        summary: analysis.summary,
+        items: analysis.items
+      };
+      if (!Array.isArray(project.followUpMessages)) {
+        project.followUpMessages = [];
+      }
+      project.followUpMessages.unshift(msgRecord);
+      if (opts.onResult && typeof opts.onResult === 'function') {
+        opts.onResult(clone(msgRecord));
+      }
+    }, 'scope-change');
+  }
+
+  function updateDetectedScopeChange(messageId, changeId, updates) {
+    if (!messageId || !changeId || !updates || typeof updates !== 'object') return getProject();
+    return mutateProject(function (project) {
+      var msgs = Array.isArray(project.followUpMessages) ? project.followUpMessages : [];
+      for (var i = 0; i < msgs.length; i++) {
+        if (msgs[i].id !== messageId) continue;
+        var items = Array.isArray(msgs[i].items) ? msgs[i].items : [];
+        for (var j = 0; j < items.length; j++) {
+          var item = items[j];
+          if (item.id !== changeId) continue;
+          if (typeof updates.classification === 'string') {
+            item.classification = updates.classification;
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.reason === 'string') {
+            item.reason = updates.reason;
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.proposedText === 'string') {
+            item.proposedText = updates.proposedText;
+            item.manuallyEdited = true;
+          }
+          if (typeof updates.proposedCategory === 'string') {
+            item.proposedCategory = updates.proposedCategory;
+            item.manuallyEdited = true;
+          }
+          if (updates.impact && typeof updates.impact === 'object') {
+            item.impact = Object.assign({}, item.impact || {}, updates.impact);
+            item.manuallyEdited = true;
+          }
+          break;
+        }
+        msgs[i].summary = {
+          inside: items.filter(function (x) { return x.classification === 'Inside Scope'; }).length,
+          outside: items.filter(function (x) { return x.classification === 'Outside Scope'; }).length,
+          modified: items.filter(function (x) { return x.classification === 'Modified Scope'; }).length,
+          unclear: items.filter(function (x) { return x.classification === 'Unclear'; }).length,
+          total: items.length
+        };
+        break;
+      }
+    }, 'scope-change');
+  }
+
+  function resolveScopeChange(messageId, changeId, decision) {
+    if (!messageId || !changeId || !decision) return getProject();
+    var validDecision = decision === 'Accepted' || decision === 'Rejected' || decision === 'Clarification'
+      ? decision
+      : null;
+    if (!validDecision) return getProject();
+
+    return mutateProject(function (project) {
+      var msgs = Array.isArray(project.followUpMessages) ? project.followUpMessages : [];
+      var targetMsg = null;
+      var targetItem = null;
+
+      for (var i = 0; i < msgs.length; i++) {
+        if (msgs[i].id === messageId) {
+          targetMsg = msgs[i];
+          var items = Array.isArray(msgs[i].items) ? msgs[i].items : [];
+          for (var j = 0; j < items.length; j++) {
+            if (items[j].id === changeId) {
+              targetItem = items[j];
+              break;
+            }
+          }
+          break;
+        }
+      }
+
+      if (!targetMsg || !targetItem) return;
+
+      var nowIso = new Date().toISOString();
+      targetItem.decision = validDecision;
+      targetItem.decidedAt = nowIso;
+
+      // Record chronological entry in Change History without altering approvedBaseline
+      if (!Array.isArray(project.scopeChangeHistory)) {
+        project.scopeChangeHistory = [];
+      }
+      project.scopeChangeHistory.unshift({
+        id: generateId('schist'),
+        messageId: messageId,
+        changeId: changeId,
+        originalRequirement: (targetItem.baselineMatch && targetItem.baselineMatch.text)
+          ? targetItem.baselineMatch.text
+          : 'None (new request)',
+        newRequestQuote: targetItem.quote,
+        classification: targetItem.classification,
+        decision: validDecision,
+        impact: (targetItem.impact && targetItem.impact.summary) || '',
+        reason: targetItem.reason || '',
+        date: nowIso
+      });
+
+      // Apply decision to active project scope while preserving approvedBaseline untouched
+      if (validDecision === 'Accepted') {
+        var newScopeText = (targetItem.proposedText && targetItem.proposedText.trim())
+          ? targetItem.proposedText.trim()
+          : targetItem.quote;
+        var newScopeCat = targetItem.proposedCategory || 'Feature';
+        var updatedExisting = false;
+
+        // If modifying an existing active confirmed requirement, update it in current scope
+        if (targetItem.classification === 'Modified Scope' && targetItem.baselineMatch && targetItem.baselineMatch.id) {
+          for (var k = 0; k < project.confirmed.length; k++) {
+            if (project.confirmed[k].id === targetItem.baselineMatch.id) {
+              project.confirmed[k].text = newScopeText;
+              project.confirmed[k].manuallyEdited = true;
+              project.confirmed[k].fromScopeChange = true;
+              project.confirmed[k].scopeChangeId = targetItem.id;
+              project.confirmed[k].scopeChangeDecision = 'Accepted';
+              updatedExisting = true;
+              break;
+            }
+          }
+        }
+
+        if (!updatedExisting) {
+          var alreadyLinked = project.confirmed.some(function (c) {
+            return c.scopeChangeId === targetItem.id;
+          });
+          if (!alreadyLinked) {
+            project.confirmed.push({
+              id: generateId('c_sc'),
+              category: newScopeCat,
+              text: newScopeText,
+              quote: targetItem.quote,
+              manuallyEdited: true,
+              fromScopeChange: true,
+              scopeChangeId: targetItem.id,
+              scopeChangeDecision: 'Accepted'
+            });
+          }
+        }
+
+        project.hasManualReviewEdits = true;
+        project.reviewDirty = true;
+        if (!project.briefSummaryEdited) {
+          project.briefSummary = buildDefaultSummary(project);
+        }
+      } else if (validDecision === 'Clarification') {
+        var alreadyUnclear = project.unclear.some(function (u) {
+          return u.sourceChangeId === targetItem.id;
+        });
+        if (!alreadyUnclear) {
+          project.unclear.push({
+            id: generateId('u_sc'),
+            quote: targetItem.quote,
+            explanation: targetItem.reason || 'Potential scope change flagged for client clarification.',
+            question: 'Regarding "' + targetItem.quote + '" — can you confirm whether this is an addition to our approved scope and how we should handle timeline/budget?',
+            priority: 'Important',
+            manuallyEdited: true,
+            fromScopeChange: true,
+            sourceChangeId: targetItem.id
+          });
+        }
+        project.reviewDirty = true;
+      }
+    }, 'scope-change');
   }
 
   function subscribe(callback) {
@@ -1602,6 +1897,10 @@
     addRiskItem: addRiskItem,
     deleteRiskItem: deleteRiskItem,
     rebuildBrief: rebuildBrief,
+    establishApprovedBaseline: establishApprovedBaseline,
+    analyzeNewClientMessage: analyzeNewClientMessage,
+    updateDetectedScopeChange: updateDetectedScopeChange,
+    resolveScopeChange: resolveScopeChange,
     resetProject: resetProject,
     subscribe: subscribe
   };

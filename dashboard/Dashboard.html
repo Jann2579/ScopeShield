@@ -257,6 +257,7 @@
     </footer>
   </div>
 
+  <script src="../assets/scope-change-detector.js"></script>
   <script src="../dataManager.js"></script>
   <script src="../assets/scopeshiel-store.js"></script>
   <script>
@@ -530,7 +531,7 @@
               '</div>' +
               '<div class="pt-xs">' +
                 '<button type="button" class="open-scope-btn inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline" data-project-id="' + escapeHtml(sc.projectId) + '" data-alert-type="' + escapeHtml(sc.type) + '">' +
-                  '<span>' + (sc.type === 'review-dirty' ? 'Rebuild Draft brief' : 'Review scope changes') + '</span>' +
+                  '<span>' + (sc.type === 'scope-change' ? 'Inspect Scope Changes' : (sc.type === 'review-dirty' ? 'Rebuild Draft brief' : 'Review scope changes')) + '</span>' +
                   '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>' +
                 '</button>' +
               '</div>';
@@ -539,9 +540,12 @@
 
           scopeListEl.querySelectorAll('.open-scope-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              var target = btn.getAttribute('data-alert-type') === 'review-dirty'
-                ? '../step-3-draft-brief/Step3DraftBrief.html'
-                : '../step-2-review/Step2Review.html';
+              var alertType = btn.getAttribute('data-alert-type');
+              var target = alertType === 'scope-change'
+                ? '../step-3-draft-brief/Step3DraftBrief.html#scope-changes'
+                : (alertType === 'review-dirty'
+                  ? '../step-3-draft-brief/Step3DraftBrief.html'
+                  : '../step-2-review/Step2Review.html');
               openProjectInStep(btn.getAttribute('data-project-id'), target);
             });
           });
@@ -681,6 +685,9 @@
                 ? 'bg-unclear-container text-on-unclear-container'
                 : 'bg-surface-subtle border border-outline-variant text-on-surface-muted');
 
+            var baselineLocked = Boolean(proj.baselineEstablished || (st.approvedBaseline && st.approvedBaseline.established));
+            var changeHistoryCount = Array.isArray(st.scopeChangeHistory) ? st.scopeChangeHistory.length : (proj.scopeChangeHistoryCount || 0);
+
             var card = document.createElement('div');
             card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col md:flex-row md:items-center justify-between gap-md hover:bg-surface-subtle/30 transition-colors duration-state-change';
             card.innerHTML =
@@ -693,17 +700,25 @@
                   '</span>' +
                   '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + enginePillCls + '" data-design-text-token="label-sm">' + escapeHtml(projEngine) + '</span>' +
                   '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">' + escapeHtml(proj.projectType) + '</span>' +
+                  (baselineLocked
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>Baseline locked</span>'
+                    : '') +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-md font-body text-body-sm text-on-surface-muted">' +
                   '<span class="tabular-nums">' + confCount + ' confirmed · ' + uncCount + ' unclear · ' + misCount + ' missing</span>' +
                   '<span class="tabular-nums">' + dodDone + '/' + dodArr.length + ' DoD</span>' +
                   '<span class="tabular-nums">' + riskCount + ' open ' + (riskCount === 1 ? 'risk' : 'risks') + '</span>' +
                   '<span class="tabular-nums">' + pendingCount + ' pending ' + (pendingCount === 1 ? 'decision' : 'decisions') + '</span>' +
+                  (changeHistoryCount > 0 ? '<span class="tabular-nums">' + changeHistoryCount + ' scope ' + (changeHistoryCount === 1 ? 'change logged' : 'changes logged') + '</span>' : '') +
                   '<span>Updated ' + escapeHtml(formatTimestamp(proj.updatedAt)) + '</span>' +
                 '</div>' +
               '</div>' +
 
               '<div class="flex flex-wrap items-center gap-sm shrink-0">' +
+                '<button type="button" class="check-scope-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
+                  '<span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">compare_arrows</span>' +
+                  '<span data-design-text-token="label-md">Scope changes</span>' +
+                '</button>' +
                 '<button type="button" class="toggle-status-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
                   '<span class="material-symbols-outlined text-[16px] ' + (isCompleted ? 'text-primary' : 'text-confirmed') + '" aria-hidden="true">' + (isCompleted ? 'replay' : 'task_alt') + '</span>' +
                   '<span data-design-text-token="label-md">' + (isCompleted ? 'Reopen' : 'Mark complete') + '</span>' +
@@ -717,6 +732,12 @@
                 '</button>' +
               '</div>';
             recentListEl.appendChild(card);
+          });
+
+          recentListEl.querySelectorAll('.check-scope-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              openProjectInStep(btn.getAttribute('data-project-id'), '../step-3-draft-brief/Step3DraftBrief.html#scope-changes');
+            });
           });
 
           recentListEl.querySelectorAll('.open-proj-btn').forEach(function (btn) {

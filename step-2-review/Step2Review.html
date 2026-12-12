@@ -482,7 +482,10 @@
           }).join('');
           card.innerHTML =
             '<div class="flex items-center justify-between gap-sm">' +
-              '<select aria-label="Confirmed category" class="edit-conf-cat px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container border border-transparent hover:border-confirmed font-label text-label-sm cursor-pointer" data-id="' + item.id + '">' + optionsHtml + '</select>' +
+              '<div class="flex flex-wrap items-center gap-xs">' +
+                '<select aria-label="Confirmed category" class="edit-conf-cat px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container border border-transparent hover:border-confirmed font-label text-label-sm cursor-pointer" data-id="' + item.id + '">' + optionsHtml + '</select>' +
+                (item.fromScopeChange ? '<span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-primary">Approved scope change</span>' : '') +
+              '</div>' +
               '<button type="button" aria-label="Delete item" class="delete-conf-btn p-1 rounded-sm text-on-surface-muted hover:text-missing" data-id="' + item.id + '">' +
                 '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
               '</button>' +
@@ -538,7 +541,10 @@
             '</div>' +
             '<input type="text" value="' + escapeHtml(item.explanation) + '" aria-label="Why it is unclear" class="edit-unc-exp w-full rounded-sm border border-transparent hover:border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-transparent px-1 py-0.5 font-body text-body-sm text-on-surface-muted" data-id="' + item.id + '" />' +
             '<div class="rounded-sm bg-unclear-container/60 px-3 py-2 flex flex-col gap-1">' +
-              '<span class="font-label text-label-sm text-on-unclear-container">Suggested question:</span>' +
+              '<div class="flex items-center justify-between gap-xs">' +
+                '<span class="font-label text-label-sm text-on-unclear-container">Suggested question:</span>' +
+                (item.fromScopeChange ? '<span class="px-2 py-0.5 rounded-full bg-surface border border-unclear/30 font-label text-label-sm text-on-unclear-container">From scope change</span>' : '') +
+              '</div>' +
               '<input type="text" value="' + escapeHtml(item.question) + '" aria-label="Suggested clarification question" class="edit-unc-q w-full rounded-sm border border-transparent hover:border-unclear/40 focus:border-primary focus:ring-1 focus:ring-primary bg-surface/60 px-2 py-1 font-body text-body-sm text-on-unclear-container" data-id="' + item.id + '" />' +
             '</div>';
           card.addEventListener('click', function (e) {

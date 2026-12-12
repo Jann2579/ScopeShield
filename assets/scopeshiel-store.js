@@ -129,7 +129,9 @@
     }
 
     var now = Date.now();
-    var baseConfirmed = Array.isArray(existing.baselineConfirmed) ? existing.baselineConfirmed : [];
+    var baseConfirmed = (nextState.approvedBaseline && nextState.approvedBaseline.established && Array.isArray(nextState.approvedBaseline.confirmed))
+      ? nextState.approvedBaseline.confirmed
+      : (Array.isArray(existing.baselineConfirmed) ? existing.baselineConfirmed : []);
     var currConfirmed = Array.isArray(nextState.confirmed) ? nextState.confirmed : [];
     var baseIds = baseConfirmed.map(function (c) { return String(c.id || ''); });
     var currIds = currConfirmed.map(function (c) { return String(c.id || ''); });
@@ -200,6 +202,37 @@
       removeAlert('sc_review_dirty');
     }
 
+    // Intelligent Scope Change Detection alerts from follow-up client messages
+    var followUps = Array.isArray(nextState.followUpMessages) ? nextState.followUpMessages : [];
+    var pendingChanges = [];
+    followUps.forEach(function (msg) {
+      (msg.items || []).forEach(function (item) {
+        if ((item.decision || 'pending') === 'pending' &&
+            (item.classification === 'Outside Scope' || item.classification === 'Modified Scope' || item.classification === 'Unclear')) {
+          pendingChanges.push(item);
+        }
+      });
+    });
+
+    if (pendingChanges.length > 0) {
+      var outCnt = pendingChanges.filter(function (x) { return x.classification === 'Outside Scope'; }).length;
+      var modCnt = pendingChanges.filter(function (x) { return x.classification === 'Modified Scope'; }).length;
+      var uncCnt = pendingChanges.filter(function (x) { return x.classification === 'Unclear'; }).length;
+      var summaryParts = [];
+      if (outCnt) summaryParts.push(outCnt + ' outside scope');
+      if (modCnt) summaryParts.push(modCnt + ' modified');
+      if (uncCnt) summaryParts.push(uncCnt + ' unclear');
+      upsertAlert(
+        'sc_followup_pending',
+        'scope-change',
+        'New client message has ' + pendingChanges.length + ' pending scope ' +
+          (pendingChanges.length === 1 ? 'item' : 'items') +
+          ' (' + summaryParts.join(', ') + ') awaiting your decision.'
+      );
+    } else {
+      removeAlert('sc_followup_pending');
+    }
+
     return alerts;
   }
 
@@ -264,8 +297,14 @@
       status: snapshotState.status || (existing && existing.status) || 'active',
       createdAt: (existing && existing.createdAt) || snapshotState.createdAt || now,
       updatedAt: now,
-      baselineText: (existing && existing.baselineText) || snapshotState.originalText,
-      baselineConfirmed: (existing && existing.baselineConfirmed) || clone(snapshotState.confirmed || []),
+      baselineText: (snapshotState.approvedBaseline && snapshotState.approvedBaseline.established && snapshotState.approvedBaseline.originalText)
+        ? snapshotState.approvedBaseline.originalText
+        : ((existing && existing.baselineText) || snapshotState.originalText),
+      baselineConfirmed: (snapshotState.approvedBaseline && snapshotState.approvedBaseline.established && Array.isArray(snapshotState.approvedBaseline.confirmed))
+        ? clone(snapshotState.approvedBaseline.confirmed)
+        : ((existing && existing.baselineConfirmed) || clone(snapshotState.confirmed || [])),
+      baselineEstablished: Boolean(snapshotState.approvedBaseline && snapshotState.approvedBaseline.established),
+      scopeChangeHistoryCount: Array.isArray(snapshotState.scopeChangeHistory) ? snapshotState.scopeChangeHistory.length : 0,
       risks: risks,
       scopeChanges: scopeChanges,
       state: snapshotState
