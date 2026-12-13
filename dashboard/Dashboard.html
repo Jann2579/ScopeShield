@@ -2,107 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ScopeShiel — Dashboard</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '#1E73BE',
-        'on-primary': '#FFFFFF',
-        'primary-hover': '#165C99',
-        'on-primary-hover': '#FFFFFF',
-        'primary-container': '#E4F2FC',
-        'on-primary-container': '#12324A',
-        'secondary-container': '#CBE6F8',
-        'on-secondary-container': '#12324A',
-        'background': '#F3F9FE',
-        'on-background': '#12324A',
-        'surface': '#FFFFFF',
-        'on-surface': '#12324A',
-        'surface-subtle': '#E4F2FC',
-        'on-surface-subtle': '#12324A',
-        'surface-accent': '#CBE6F8',
-        'on-surface-accent': '#12324A',
-        'on-surface-muted': '#4A6B82',
-        'outline': '#A8CCE8',
-        'outline-variant': '#D6E8F7',
-        'confirmed': '#1E8A5A',
-        'on-confirmed': '#0C0C0C',
-        'confirmed-container': '#E8F6EF',
-        'on-confirmed-container': '#145E3D',
-        'unclear': '#B7791F',
-        'on-unclear': '#1F1F1F',
-        'unclear-container': '#FEF5E7',
-        'on-unclear-container': '#7A4F10',
-        'missing': '#C0392B',
-        'on-missing': '#FFFFFF',
-        'missing-container': '#FDEDEB',
-        'on-missing-container': '#8B241A',
-        'butterfly-accent': '#F5C451',
-        'on-butterfly-accent': '#12324A',
-      },
-      borderRadius: {
-        'sm': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '16px',
-        'lg': '24px',
-        'xl': '32px',
-        '2xl': '40px',
-        'section': '48px',
-      },
-      fontFamily: {
-        'display': ['"Poppins"', 'sans-serif'],
-        'headline': ['"Poppins"', 'sans-serif'],
-        'title': ['"Poppins"', 'sans-serif'],
-        'body': ['"Commissioner"', 'sans-serif'],
-        'label': ['"Poppins"', 'sans-serif'],
-        'mono': ['"Spline Sans Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
-        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
-        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '280ms',
-        'splash-reveal': '2500ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'splash-reveal': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'splash-reveal': 'cubic-bezier(0.22, 1, 0.36, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
+  <link rel="stylesheet" href="../assets/tailwind.css">
   <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Poppins:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
@@ -131,6 +31,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
           </div>
         </div>
+
+        <a href="../client-reply-loop/ClientReplyLoop.html" class="inline-flex items-center gap-xs px-3 py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+          <span>Client Reply Loop</span>
+        </a>
 
         <button id="mode-badge" type="button" aria-pressed="false" disabled title="Rules only is default; optional local AI runs per project." class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
           <span id="mode-badge-icon" class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rule</span>
@@ -357,6 +262,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="../assets/scope-change-detector.js"></script>
   <script src="../dataManager.js"></script>
   <script src="../assets/scopeshiel-store.js"></script>
   <script>
@@ -630,7 +536,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               '</div>' +
               '<div class="pt-xs">' +
                 '<button type="button" class="open-scope-btn inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline" data-project-id="' + escapeHtml(sc.projectId) + '" data-alert-type="' + escapeHtml(sc.type) + '">' +
-                  '<span>' + (sc.type === 'review-dirty' ? 'Rebuild Draft brief' : 'Review scope changes') + '</span>' +
+                  '<span>' + (sc.type === 'scope-change' ? 'Inspect Scope Changes' : (sc.type === 'review-dirty' ? 'Rebuild Draft brief' : 'Review scope changes')) + '</span>' +
                   '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>' +
                 '</button>' +
               '</div>';
@@ -639,9 +545,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           scopeListEl.querySelectorAll('.open-scope-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              var target = btn.getAttribute('data-alert-type') === 'review-dirty'
-                ? '../step-3-draft-brief/Step3DraftBrief.html'
-                : '../step-2-review/Step2Review.html';
+              var alertType = btn.getAttribute('data-alert-type');
+              var target = alertType === 'scope-change'
+                ? '../step-3-draft-brief/Step3DraftBrief.html#scope-changes'
+                : (alertType === 'review-dirty'
+                  ? '../step-3-draft-brief/Step3DraftBrief.html'
+                  : '../step-2-review/Step2Review.html');
               openProjectInStep(btn.getAttribute('data-project-id'), target);
             });
           });
@@ -781,6 +690,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 ? 'bg-unclear-container text-on-unclear-container'
                 : 'bg-surface-subtle border border-outline-variant text-on-surface-muted');
 
+            var baselineLocked = Boolean(proj.baselineEstablished || (st.approvedBaseline && st.approvedBaseline.established));
+            var changeHistoryCount = Array.isArray(st.scopeChangeHistory) ? st.scopeChangeHistory.length : (proj.scopeChangeHistoryCount || 0);
+
             var card = document.createElement('div');
             card.className = 'rounded-md border border-outline-variant bg-surface p-md flex flex-col md:flex-row md:items-center justify-between gap-md hover:bg-surface-subtle/30 transition-colors duration-state-change';
             card.innerHTML =
@@ -793,17 +705,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   '</span>' +
                   '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + enginePillCls + '" data-design-text-token="label-sm">' + escapeHtml(projEngine) + '</span>' +
                   '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">' + escapeHtml(proj.projectType) + '</span>' +
+                  (baselineLocked
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>Baseline locked</span>'
+                    : '') +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-md font-body text-body-sm text-on-surface-muted">' +
                   '<span class="tabular-nums">' + confCount + ' confirmed · ' + uncCount + ' unclear · ' + misCount + ' missing</span>' +
                   '<span class="tabular-nums">' + dodDone + '/' + dodArr.length + ' DoD</span>' +
                   '<span class="tabular-nums">' + riskCount + ' open ' + (riskCount === 1 ? 'risk' : 'risks') + '</span>' +
                   '<span class="tabular-nums">' + pendingCount + ' pending ' + (pendingCount === 1 ? 'decision' : 'decisions') + '</span>' +
+                  (changeHistoryCount > 0 ? '<span class="tabular-nums">' + changeHistoryCount + ' scope ' + (changeHistoryCount === 1 ? 'change logged' : 'changes logged') + '</span>' : '') +
                   '<span>Updated ' + escapeHtml(formatTimestamp(proj.updatedAt)) + '</span>' +
                 '</div>' +
               '</div>' +
 
               '<div class="flex flex-wrap items-center gap-sm shrink-0">' +
+                '<button type="button" class="check-scope-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
+                  '<span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">compare_arrows</span>' +
+                  '<span data-design-text-token="label-md">Scope changes</span>' +
+                '</button>' +
                 '<button type="button" class="toggle-status-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change" data-project-id="' + escapeHtml(proj.id) + '">' +
                   '<span class="material-symbols-outlined text-[16px] ' + (isCompleted ? 'text-primary' : 'text-confirmed') + '" aria-hidden="true">' + (isCompleted ? 'replay' : 'task_alt') + '</span>' +
                   '<span data-design-text-token="label-md">' + (isCompleted ? 'Reopen' : 'Mark complete') + '</span>' +
@@ -817,6 +737,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 '</button>' +
               '</div>';
             recentListEl.appendChild(card);
+          });
+
+          recentListEl.querySelectorAll('.check-scope-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              openProjectInStep(btn.getAttribute('data-project-id'), '../step-3-draft-brief/Step3DraftBrief.html#scope-changes');
+            });
           });
 
           recentListEl.querySelectorAll('.open-proj-btn').forEach(function (btn) {
