@@ -97,6 +97,7 @@
         notes: ''
       },
       followUpMessages: [],
+      clientReplyThreads: [],
       scopeChangeHistory: [],
       hasUserDraft: false,
       projectId: null,
@@ -565,6 +566,11 @@
       if (c && c.fromScopeChange) item.fromScopeChange = true;
       if (c && c.scopeChangeId) item.scopeChangeId = String(c.scopeChangeId);
       if (c && c.scopeChangeDecision) item.scopeChangeDecision = String(c.scopeChangeDecision);
+      if (c && c.clarificationSource) item.clarificationSource = String(c.clarificationSource);
+      if (c && c.sourceRequirementType) item.sourceRequirementType = String(c.sourceRequirementType);
+      if (c && c.sourceRequirementId) item.sourceRequirementId = String(c.sourceRequirementId);
+      if (c && c.clarificationQuestion) item.clarificationQuestion = String(c.clarificationQuestion);
+      if (c && c.clarificationDate) item.clarificationDate = String(c.clarificationDate);
       return item;
     }) : [];
 
@@ -1018,6 +1024,7 @@
       dismissedRiskKeys: Array.isArray(p.dismissedRiskKeys) ? p.dismissedRiskKeys : [],
       approvedBaseline: normalizeBaseline(p.approvedBaseline),
       followUpMessages: Array.isArray(p.followUpMessages) ? clone(p.followUpMessages) : [],
+      clientReplyThreads: Array.isArray(p.clientReplyThreads) ? clone(p.clientReplyThreads) : [],
       scopeChangeHistory: Array.isArray(p.scopeChangeHistory) ? clone(p.scopeChangeHistory) : [],
       hasUserDraft: Boolean(p.hasUserDraft || (p.hasUserDraft === undefined && p.originalText && p.originalText !== base.originalText && !p.isDefaultFallback)),
       projectId: typeof p.projectId === 'string' && p.projectId ? p.projectId : null,
@@ -1606,6 +1613,7 @@
       dismissedRiskKeys: [],
       approvedBaseline: normalizeBaseline(null),
       followUpMessages: [],
+      clientReplyThreads: [],
       scopeChangeHistory: [],
       hasUserDraft: false
     });
