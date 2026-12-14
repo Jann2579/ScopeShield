@@ -1,3 +1,94 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --ss-emerald: #064E3B;
+  --ss-rich-green: #16845B;
+  --ss-champagne: #D6B66C;
+  --ss-champagne-soft: #FBF4E3;
+  --ss-beige: #F3EBDD;
+  --ss-ivory: #FFFCF5;
+  --ss-forest: #18372D;
+  --ss-sage: #DCEBDD;
+  --ss-muted: #49665B;
+  --ss-border: #E2DCCE;
+  --ss-shadow-card: 0 10px 28px -6px rgba(6, 78, 59, 0.08), 0 2px 8px -2px rgba(24, 55, 45, 0.04);
+  --ss-shadow-hero: 0 18px 40px -12px rgba(6, 78, 59, 0.28), 0 4px 12px -2px rgba(6, 78, 59, 0.14);
+}
+
+@layer base {
+  body {
+    background-color: var(--ss-beige);
+    background-image: linear-gradient(180deg, var(--ss-ivory) 0%, var(--ss-beige) 100%);
+    background-attachment: fixed;
+    color: var(--ss-forest);
+  }
+}
+
+@layer components {
+  .ss-header {
+    background-color: rgba(255, 252, 245, 0.94);
+    border-bottom: 1px solid rgba(214, 182, 108, 0.35);
+    backdrop-filter: blur(8px);
+  }
+
+  .ss-champagne-pill {
+    background-color: var(--ss-champagne-soft);
+    border: 1px solid rgba(214, 182, 108, 0.55);
+    color: #5C4415;
+  }
+
+  .ss-hero-emerald {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #064E3B 0%, #0D6249 58%, #16845B 100%);
+    border: 1px solid rgba(214, 182, 108, 0.38);
+    box-shadow: var(--ss-shadow-hero);
+    color: #FFFCF5;
+  }
+
+  .ss-stat-card {
+    position: relative;
+    overflow: hidden;
+    background-color: #FFFFFF;
+    border: 1px solid var(--ss-border);
+    box-shadow: var(--ss-shadow-card);
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+  }
+
+  .ss-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(22, 132, 91, 0.38);
+    box-shadow: 0 14px 32px -8px rgba(6, 78, 59, 0.12), 0 4px 10px -2px rgba(24, 55, 45, 0.05);
+  }
+
+  .ss-stat-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 64px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ss-stat-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ss-btn-champagne {
+    background-color: var(--ss-champagne);
+    color: var(--ss-forest);
+    border: 1px solid rgba(182, 146, 68, 0.55);
+    box-shadow: 0 6px 18px -4px rgba(214, 182, 108, 0.45);
+    transition: background-color 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
+  }
+
+  .ss-btn-champagne:hover {
+    background-color: #E0C37C;
+    transform: translateY(-1px);
+  }
+}

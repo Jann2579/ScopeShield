@@ -3,13 +3,19 @@
 
   var UNRESOLVED_HEDGES_RE = /\b(not sure|unsure|don't know|do not know|tbd|to be decided|haven't decided|have not decided|still deciding|still thinking|need to check|check with|get back to you|let you know|maybe|perhaps|possibly|might|depends|we'll see|we will see|no idea|later|eventually|soon|sometime|asap|roughly|whatever works)\b/i;
 
-  var BUDGET_VALUE_RE = /(?:\bbetween\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:and|to|-)\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|[\$\u20b9\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:and|to|-)\s*[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|[\$\u20b9\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b\d[\d,]*(?:\.\d+)?\s*(?:usd|inr|eur|gbp|dollars|rupees|euros|pounds|k)\b|\bno budget limit\b|\bfixed at\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*)/i;
+  var PROVISIONAL_RE = /\b(provisional(?:ly)?|tentative(?:ly)?|pending(?:\s+(?:approval|confirmation|sign-?off|review))?|subject to|for now|at the moment|leaning toward(?:s)?|preliminary|ballpark|if approved|until (?:we|i) confirm|not final(?:ized)?|working assumption|subject to change)\b/i;
+
+  var GENERIC_ACK_RE = /^(?:(?:hi|hello|hey|thanks|thank you|ok|okay|sure|yes|yep|yeah|sounds good|looks good|all good|great|fine|perfect|approved|go ahead|works for me|good for me|that works|looks great|sounds great)(?:\s+(?:to me|to us|on my end|on our end|thanks|thank you|please|for now|so far|everyone|team))?[\s!.,]*)+$/i;
+
+  var BUDGET_VALUE_RE = /(?:\bbetween\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:and|to|-)\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|[\$\u20b9\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:and|to|-)\s*[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|[\$\u20b9\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b\d[\d,]*(?:\.\d+)?\s*(?:usd|inr|eur|gbp|dollars|rupees|euros|pounds|k)\b|\bfixed at\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?)/i;
 
   var CONCRETE_DATE_RE = /(?:\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\s*\d{4})?\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b(?:in|within|by)\s+\d+\s+(?:days?|weeks?|months?)\b|\b(?:next|this)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)/i;
 
-  var PLATFORM_CHOICE_RE = /\b(squarespace|shopify|wordpress|webflow|wix|react|next\.?js|custom\s+(?:html|site|build|code)|ios\s+and\s+android|ios\s+only|android\s+only|web\s+only|stripe|paypal|mailchimp|hubspot|whatsapp)\b/i;
+  var HOSTING_PLATFORM_RE = /\b(squarespace|shopify|wordpress|webflow|wix|react|next\.?js|woocommerce|magento|drupal|ghost|bigcommerce|custom\s+(?:html|site|build|code)|ios\s+and\s+android|ios\s+only|android\s+only|web\s+only)\b/i;
 
-  var CONCRETE_COUNT_OR_LIST_RE = /(?:\b\d+\s+(?:revisions?|rounds?|pages?|products?|items?|skus?|screens?|concepts?|variations?|weeks?|days?|hours?|months?|stickers?|walkers?)\b|\b(?:unlimited|no|zero|none|included|not needed|skip)\s+(?:revisions?|maintenance|support|retainer|copywriting)\b)/i;
+  var PLATFORM_CHOICE_RE = /\b(squarespace|shopify|wordpress|webflow|wix|react|next\.?js|woocommerce|magento|drupal|ghost|bigcommerce|custom\s+(?:html|site|build|code)|ios\s+and\s+android|ios\s+only|android\s+only|web\s+only|stripe|paypal|mailchimp|hubspot|whatsapp)\b/i;
+
+  var CONCRETE_COUNT_OR_LIST_RE = /(?:\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:revisions?|rounds?|pages?|products?|items?|skus?|screens?|concepts?|variations?|weeks?|days?|hours?|months?|stickers?|walkers?|bags?)\b|\b\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?\s*(?:in(?:ch|ches)?|cm|mm|px)?\b|\b(?:unlimited|no|zero|none|included|not needed|skip)\s+(?:revisions?|maintenance|support|retainer|copywriting)\b)/i;
 
   function verifyExactQuote(quoteCandidate, sourceText) {
     if (typeof quoteCandidate !== 'string' || typeof sourceText !== 'string') {
@@ -282,7 +288,19 @@
     return checkFirst.valid ? checkFirst.quote : raw;
   }
 
-  function detectPotentialScopeAdditions(responseText, project) {
+  function isPureAnswerToCurrentCategory(item, reqCategory) {
+    var q = String((item && item.quote) || '').toLowerCase();
+    var hasAddPhrase = /\b(also|in addition|additionally|plus|on top of|another|extra|new feature|new page|can we add|could we add|please add|we(?:'d| would) like to add|want to (?:add|include)|throw in)\b/i.test(q);
+    if (hasAddPhrase) return false;
+    if (reqCategory === 'Budget' && BUDGET_VALUE_RE.test(q)) return true;
+    if (reqCategory === 'Timeline' && CONCRETE_DATE_RE.test(q)) return true;
+    if (reqCategory === 'Platform' && HOSTING_PLATFORM_RE.test(q) && !/\b(stripe|paypal|checkout|payment|blog|seo|whatsapp|instagram|mailchimp|analytics|login|admin)\b/i.test(q)) return true;
+    if (reqCategory === 'Content & Copy' && /\b(we(?:'ll| will)?\s+(?:write|provide|send|supply)|client\s+(?:provides?|supplies?))\b/i.test(q)) return true;
+    if (reqCategory === 'Revisions & Support' && /\b(revisions?|rounds?|maintenance|support|handover|retainer)\b/i.test(q)) return true;
+    return false;
+  }
+
+  function detectPotentialScopeAdditions(responseText, project, reqCategory) {
     var additions = [];
     if (global.ScopeShieldChangeDetector &&
         typeof global.ScopeShieldChangeDetector.analyzeMessageAgainstBaseline === 'function' &&
@@ -290,6 +308,7 @@
       var res = global.ScopeShieldChangeDetector.analyzeMessageAgainstBaseline(responseText, project.approvedBaseline);
       (res.items || []).forEach(function (item) {
         if (item.classification === 'Outside Scope' || item.classification === 'Modified Scope') {
+          if (isPureAnswerToCurrentCategory(item, reqCategory)) return;
           additions.push({
             classification: item.classification,
             quote: item.quote,
@@ -337,16 +356,95 @@
     return (reqLabel ? reqLabel + ' — ' : '') + cleanQuote;
   }
 
+  function detectContradiction(responseText, reqCategory) {
+    var lower = String(responseText || '').toLowerCase();
+    if (/\b(?:yes\s+and\s+no|both\s+yes\s+and\s+no|actually\s+no|actually\s+wait|on\s+second\s+thought)\b/i.test(lower)) {
+      return 'Client response contains self-contradicting statements.';
+    }
+    if (/\byes\b[\s\S]{0,40}\b(?:no|never|don't|do not|skip|exclude)\b/i.test(lower) && /\b(?:or|but|actually)\b/i.test(lower)) {
+      return 'Client response mixes conflicting yes/no expectations.';
+    }
+    if (reqCategory === 'Budget') {
+      // Strip valid ranges like "between $2,000 and $3,000" or "$2,000 - $3,000" before checking for multiple conflicting numbers
+      var withoutRanges = lower
+        .replace(/\bbetween\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:and|to|-)\s+[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?/g, '')
+        .replace(/[\$\u20b9\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:and|to|-)\s*[\$\u20b9\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?/g, '');
+      var singleBudgets = withoutRanges.match(/(?:[\$\u20b9\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b\d[\d,]*(?:\.\d+)?\s*(?:usd|inr|eur|gbp|dollars|rupees|euros|pounds|k)\b)/g) || [];
+      if (singleBudgets.length >= 2) {
+        return 'Client response states conflicting budget figures (' + singleBudgets.join(' vs ') + ').';
+      }
+      if (/\bno budget limit\b/i.test(lower) && BUDGET_VALUE_RE.test(lower)) {
+        return 'Client response contradicts a stated budget amount with an unlimited budget claim.';
+      }
+    }
+    if (reqCategory === 'Timeline') {
+      var dateMatches = lower.match(new RegExp(CONCRETE_DATE_RE.source, 'gi')) || [];
+      if (dateMatches.length >= 2 && /\b(?:or|actually|but|instead)\b/i.test(lower)) {
+        return 'Client response gives conflicting target dates/timeframes.';
+      }
+    }
+    if (reqCategory === 'Platform') {
+      var platMatches = lower.match(new RegExp(HOSTING_PLATFORM_RE.source, 'gi')) || [];
+      var uniquePlats = [];
+      platMatches.forEach(function (p) {
+        var norm = p.toLowerCase();
+        if (uniquePlats.indexOf(norm) === -1) uniquePlats.push(norm);
+      });
+      if (uniquePlats.length >= 2) {
+        return 'Client response mentions multiple competing platforms (' + uniquePlats.join(', ') + ') without choosing one.';
+      }
+    }
+    if (reqCategory === 'Revisions & Support' || reqCategory === 'Deliverable Specs') {
+      var countMatches = lower.match(new RegExp(CONCRETE_COUNT_OR_LIST_RE.source, 'gi')) || [];
+      if (countMatches.length >= 2 && /\b(?:or|actually|but|instead)\b/i.test(lower)) {
+        return 'Client response gives conflicting quantities or limits.';
+      }
+    }
+    if (reqCategory === 'Content & Copy') {
+      var clientProvides = /\b(we(?:'ll| will)?\s+(?:write|provide|send|supply)|client\s+(?:provides?|supplies?))\b/i.test(lower);
+      var freelancerWrites = /\b(you(?:'ll| will| can)?\s+(?:write|draft|handle)|copywriting\s+included)\b/i.test(lower);
+      if (clientProvides && freelancerWrites && /\b(?:or|actually|but)\b/i.test(lower)) {
+        return 'Client response gives conflicting copywriting ownership.';
+      }
+    }
+    return '';
+  }
+
+  function hasRelevanceToRequirement(responseText, reqLabel, reqExplanation, questionText) {
+    var stop = {
+      the: 1, a: 1, an: 1, and: 1, or: 1, but: 1, for: 1, to: 1, of: 1, in: 1, on: 1, at: 1,
+      with: 1, is: 1, are: 1, was: 1, be: 1, will: 1, would: 1, could: 1, should: 1, can: 1,
+      we: 1, you: 1, our: 1, your: 1, it: 1, this: 1, that: 1, what: 1, which: 1, how: 1,
+      when: 1, before: 1, after: 1, about: 1, need: 1, needs: 1, want: 1, please: 1, share: 1,
+      confirm: 1, clarify: 1, details: 1, exact: 1, project: 1, scope: 1, requirement: 1
+    };
+    function extractWords(str) {
+      return (String(str || '').toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(function (w) { return !stop[w]; });
+    }
+    var refWords = extractWords([reqLabel, reqExplanation, questionText].join(' '));
+    var respWords = extractWords(responseText);
+    var refSet = {};
+    refWords.forEach(function (w) { refSet[w] = true; });
+    for (var i = 0; i < respWords.length; i++) {
+      if (refSet[respWords[i]]) return true;
+    }
+    return false;
+  }
+
   function analyzeClientReply(questionObj, requirementObj, clientResponseText, project) {
     var response = String(clientResponseText || '').trim();
     var reqLabel = (requirementObj && (requirementObj.label || requirementObj.quote || requirementObj.topic)) || (questionObj && questionObj.text) || 'Requirement';
+    var reqExplanation = (requirementObj && (requirementObj.explanation || requirementObj.why)) || '';
+    var questionText = (questionObj && questionObj.text) || '';
     var reqType = (requirementObj && requirementObj.sourceType) || (questionObj && questionObj.sourceType) || 'unclear';
-    var reqCategory = (requirementObj && requirementObj.category) || inferRequirementCategory(reqLabel, requirementObj && (requirementObj.explanation || requirementObj.why), reqType);
+    var reqCategory = (requirementObj && requirementObj.category) || inferRequirementCategory(reqLabel, reqExplanation, reqType);
     var currentStatus = reqType === 'missing' ? 'Missing' : 'Unclear';
 
     if (!response) {
       return {
         resolved: false,
+        provisional: false,
+        contradictory: false,
         updatedStatus: currentStatus,
         confirmedCategory: mapCategoryToConfirmedCategory(reqCategory, reqLabel),
         updatedText: '',
@@ -357,31 +455,46 @@
       };
     }
 
-    var potentialNewScopeItems = detectPotentialScopeAdditions(response, project);
+    var potentialNewScopeItems = detectPotentialScopeAdditions(response, project, reqCategory);
     var lower = response.toLowerCase();
     var wordCount = (lower.match(/[a-z0-9$₹€£]+/g) || []).length;
     var hasHedge = UNRESOLVED_HEDGES_RE.test(lower);
-    var endsWithQuestionOnly = /\?$/.test(response) && wordCount < 10 && !BUDGET_VALUE_RE.test(response) && !CONCRETE_DATE_RE.test(response) && !PLATFORM_CHOICE_RE.test(response);
+    var isProvisional = PROVISIONAL_RE.test(lower);
+    var isGenericAck = GENERIC_ACK_RE.test(response);
+    var contradictionReason = detectContradiction(response, reqCategory);
+    var endsWithQuestionOnly = /\?$/.test(response) && !BUDGET_VALUE_RE.test(response) && !CONCRETE_DATE_RE.test(response) && !HOSTING_PLATFORM_RE.test(response) && !CONCRETE_COUNT_OR_LIST_RE.test(response);
 
     // Check specific domain resolution evidence
     var hasBudget = BUDGET_VALUE_RE.test(response);
     var hasConcreteDate = CONCRETE_DATE_RE.test(response);
-    var hasPlatform = PLATFORM_CHOICE_RE.test(response);
+    var hasPlatform = HOSTING_PLATFORM_RE.test(response);
     var hasCountOrExplicitNone = CONCRETE_COUNT_OR_LIST_RE.test(response);
     var hasCopyOwnership = /\b(we(?:'ll| will)?\s+(?:write|provide|send|supply)|client\s+(?:provides?|supplies?)|you(?:'ll| will| can)?\s+(?:write|draft|handle)|copywriting\s+included|bullet points|all\s+\d+\s+pages|home(?:page)?\s*,|about\s*,)\b/i.test(lower);
+    var isRelevant = hasRelevanceToRequirement(response, reqLabel, reqExplanation, questionText);
 
     var resolved = false;
     var matchedRe = null;
     var reason = '';
 
-    if (reqCategory === 'Budget') {
+    if (contradictionReason) {
+      resolved = false;
+      reason = contradictionReason + ' Requirement remains ' + currentStatus + '.';
+    } else if (isGenericAck) {
+      resolved = false;
+      reason = 'Generic acknowledgement does not provide concrete scope evidence; requirement remains ' + currentStatus + '.';
+    } else if (isProvisional) {
+      resolved = false;
+      reason = 'Provisional answer — tentative or subject to confirmation; requirement remains ' + currentStatus + ' until finalized.';
+    } else if (reqCategory === 'Budget') {
       if (hasBudget && !hasHedge) {
         resolved = true;
         matchedRe = BUDGET_VALUE_RE;
         reason = 'Client provided a concrete budget figure/range, resolving the missing budget requirement.';
       } else {
         resolved = false;
-        reason = 'Response does not specify a concrete budget figure or range; kept as ' + currentStatus + '.';
+        reason = hasHedge
+          ? 'Tentative or unconfirmed budget wording; requirement remains ' + currentStatus + '.'
+          : 'Response does not specify a concrete budget amount or range; kept as ' + currentStatus + '.';
       }
     } else if (reqCategory === 'Timeline') {
       if (hasConcreteDate && !hasHedge) {
@@ -395,54 +508,58 @@
     } else if (reqCategory === 'Platform') {
       if (hasPlatform && !hasHedge) {
         resolved = true;
-        matchedRe = PLATFORM_CHOICE_RE;
+        matchedRe = HOSTING_PLATFORM_RE;
         reason = 'Client confirmed the target platform decision.';
       } else {
         resolved = false;
-        reason = 'Platform choice remains undecided or ambiguous; kept as ' + currentStatus + '.';
+        reason = 'Response does not identify a concrete platform choice; kept as ' + currentStatus + '.';
       }
     } else if (reqCategory === 'Revisions & Support') {
       if (hasCountOrExplicitNone && !hasHedge) {
         resolved = true;
         matchedRe = CONCRETE_COUNT_OR_LIST_RE;
         reason = 'Client specified concrete revision/support expectations.';
-      } else if (/\b(no maintenance|handle it ourselves|in-house|2 rounds|two rounds|3 rounds|three rounds|one round)\b/i.test(lower) && !hasHedge) {
+      } else if (/\b(no maintenance|handle it ourselves|in-house|monthly retainer|one-time handover)\b/i.test(lower) && !hasHedge) {
         resolved = true;
-        matchedRe = /\b(no maintenance|handle it ourselves|in-house|2 rounds|two rounds|3 rounds|three rounds|one round)\b/i;
+        matchedRe = /\b(no maintenance|handle it ourselves|in-house|monthly retainer|one-time handover)\b/i;
         reason = 'Client clarified revision or post-launch maintenance expectations.';
       } else {
         resolved = false;
-        reason = 'Response does not define specific revision limits or support terms; kept as ' + currentStatus + '.';
+        reason = 'Response does not define specific revision counts or support terms; kept as ' + currentStatus + '.';
       }
     } else if (reqCategory === 'Content & Copy') {
-      if ((hasCopyOwnership || hasCountOrExplicitNone || (!hasHedge && wordCount >= 5)) && !endsWithQuestionOnly) {
+      if ((hasCopyOwnership || (hasCountOrExplicitNone && isRelevant)) && !hasHedge && !endsWithQuestionOnly) {
         resolved = true;
-        matchedRe = hasCopyOwnership ? /\b(we(?:'ll| will)?|provide|write|draft|pages|bullet points)\b/i : null;
+        matchedRe = hasCopyOwnership ? /\b(we(?:'ll| will)?|provide|write|draft|pages|bullet points)\b/i : CONCRETE_COUNT_OR_LIST_RE;
         reason = 'Client clarified copy/content ownership and page expectations.';
       } else {
         resolved = false;
         reason = 'Content responsibility or affected pages remain unclear; kept as ' + currentStatus + '.';
       }
     } else if (reqCategory === 'Deliverable Specs') {
-      if ((hasCountOrExplicitNone || (!hasHedge && wordCount >= 4)) && !endsWithQuestionOnly) {
+      var hasFormatSpec = /\b(svg|png|pdf|eps|ai|vector|cmyk|rgb|matte|gloss|vinyl)\b/i.test(lower) && (isRelevant || hasCountOrExplicitNone);
+      if ((hasCountOrExplicitNone || hasFormatSpec) && !hasHedge && !endsWithQuestionOnly) {
         resolved = true;
-        matchedRe = hasCountOrExplicitNone ? CONCRETE_COUNT_OR_LIST_RE : null;
+        matchedRe = hasCountOrExplicitNone ? CONCRETE_COUNT_OR_LIST_RE : /\b(svg|png|pdf|eps|ai|vector|cmyk|rgb|matte|gloss|vinyl)\b/i;
         reason = 'Client provided concrete quantities or specifications.';
       } else {
         resolved = false;
-        reason = 'Quantities or specifications remain incomplete; kept as ' + currentStatus + '.';
+        reason = 'Quantities or concrete specifications are missing or incomplete; kept as ' + currentStatus + '.';
       }
     } else {
       // General unclear / integration / scope boundary
-      var hasConcreteAnswer = !hasHedge && !endsWithQuestionOnly && (wordCount >= 4 || hasPlatform || hasConcreteDate || hasBudget || hasCountOrExplicitNone || /\b(yes,?\s+\w{3,}|no,?\s+\w{3,}|skip|exclude|only\s+\w{3,})\b/i.test(lower));
-      if (hasConcreteAnswer) {
+      var hasDomainEvidence = hasPlatform || PLATFORM_CHOICE_RE.test(response) || hasConcreteDate || hasBudget || hasCountOrExplicitNone || hasCopyOwnership;
+      var hasRelevantAction = isRelevant && /\b(include|exclude|skip|only|connect|use|using|yes|no|keep|prefer|reference|colors?|styles?|schedule|payouts?|walks?|list|tag)\b/i.test(lower) && wordCount >= 3;
+      if (!hasHedge && !endsWithQuestionOnly && (hasDomainEvidence || hasRelevantAction)) {
         resolved = true;
-        reason = 'Client response supplies concrete, actionable scope details resolving the uncertainty.';
+        reason = 'Client response supplies concrete, relevant scope details resolving the uncertainty.';
       } else {
         resolved = false;
         reason = hasHedge
           ? 'Client response contains tentative/uncertain wording and does not resolve the requirement.'
-          : 'Response is too brief or ambiguous to verify scope; kept as ' + currentStatus + '.';
+          : (!isRelevant && !hasDomainEvidence
+            ? 'Response does not address or provide concrete details for this requirement; kept as ' + currentStatus + '.'
+            : 'Response is too brief or ambiguous to verify scope; kept as ' + currentStatus + '.');
       }
     }
 
@@ -456,6 +573,8 @@
 
     return {
       resolved: resolved,
+      provisional: isProvisional && !resolved,
+      contradictory: Boolean(contradictionReason),
       updatedStatus: resolved ? 'Confirmed' : currentStatus,
       confirmedCategory: mapCategoryToConfirmedCategory(reqCategory, reqLabel),
       updatedText: resolved ? formatConfirmedStatement(reqLabel, reqCategory, quoteCheck.quote, response) : '',
@@ -472,6 +591,12 @@
     var response = String(clientResponseText || '').trim();
     if (!response) return ruleResult;
 
+    // Never allow AI to confirm generic acknowledgements, provisional answers, or contradictory replies
+    if (ruleResult.provisional || ruleResult.contradictory || GENERIC_ACK_RE.test(response)) {
+      ruleResult.analyzedBy = 'Rules + Quote Verification';
+      return ruleResult;
+    }
+
     if (typeof opts.aiEvaluator === 'function') {
       try {
         var aiRaw = await opts.aiEvaluator({
@@ -485,6 +610,8 @@
           if (qCheck.valid && typeof aiRaw.resolved === 'boolean') {
             return {
               resolved: aiRaw.resolved,
+              provisional: Boolean(ruleResult.provisional),
+              contradictory: Boolean(ruleResult.contradictory),
               updatedStatus: aiRaw.resolved ? 'Confirmed' : ruleResult.updatedStatus,
               confirmedCategory: aiRaw.confirmedCategory || ruleResult.confirmedCategory,
               updatedText: aiRaw.resolved ? (String(aiRaw.updatedText || '').trim() || ruleResult.updatedText) : '',

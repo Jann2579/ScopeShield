@@ -10,59 +10,71 @@
 <body class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <!-- Global Header -->
-    <header class="w-full bg-surface border-b border-outline-variant">
-      <div class="max-w-4xl mx-auto px-md sm:px-lg py-md flex items-center justify-between gap-md">
+    <header class="w-full ss-header">
+      <div class="max-w-6xl mx-auto px-md sm:px-lg py-md flex flex-wrap items-center justify-between gap-md">
         <div class="flex items-center gap-sm sm:gap-md">
-          <div class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-md ss-brand-mark flex items-center justify-center shrink-0">
             <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
-              <polygon points="60,32 42,19 45,38" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,32 78,19 75,38" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,34 46,40 53,48" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,34 74,40 67,48" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2" stroke-linejoin="round"></polygon>
-              <polygon points="60,28 57,35 60,42 63,35" fill="#F5C451" stroke="#12324A" stroke-width="1.2" stroke-linejoin="round"></polygon>
-              <polygon points="22,74 44,54 58,82 36,96" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
-              <polygon points="36,96 58,82 56,102 32,102" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
-              <polygon points="98,74 76,54 62,82 84,96" fill="#CBE6F8" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
-              <polygon points="84,96 62,82 64,102 88,102" fill="#E4F2FC" stroke="#1E73BE" stroke-width="2.2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 42,19 45,38" fill="#FBF4E3" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,32 78,19 75,38" fill="#F4E5BE" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 46,40 53,48" fill="#F4E5BE" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+              <polygon points="60,34 74,40 67,48" fill="#D6B66C" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+              <polygon points="60,28 57,35 60,42 63,35" fill="#D6B66C" stroke="#18372D" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <path d="M22,74 Q34,62 44,54 L58,82 Q46,90 36,96 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M36,96 L58,82 L56,102 L32,102 Z" fill="#064E3B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M98,74 Q86,62 76,54 L62,82 Q74,90 84,96 Z" fill="#DCEBDD" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M84,96 L62,82 L64,102 L88,102 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
             </svg>
           </div>
           <div class="flex flex-col">
-            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">ScopeShiel</span>
+            <span class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">ScopeShiel</span>
             <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">From vague request to clear brief</span>
           </div>
         </div>
 
-        <a href="../client-reply-loop/ClientReplyLoop.html" class="inline-flex items-center gap-xs px-3 py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change shrink-0">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
-          <span>Client Reply Loop</span>
-        </a>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <a href="../client-reply-loop/ClientReplyLoop.html" class="inline-flex items-center gap-xs px-3 py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px] text-champagne" aria-hidden="true">forum</span>
+            <span>Client Reply Loop</span>
+          </a>
 
-        <button id="mode-badge" type="button" aria-pressed="false" disabled title="Rules only is default; optional local AI runs per project." class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
-          <span id="mode-badge-icon" class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rule</span>
-          <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
-        </button>
+          <button id="mode-badge" type="button" aria-pressed="false" disabled title="Rules only is default; optional local AI runs per project." class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface shrink-0">
+            <span id="mode-badge-icon" class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">rule</span>
+            <span id="mode-badge-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rules only</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- Main Content Area -->
     <main class="flex-1 w-full max-w-6xl mx-auto px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
       <!-- Welcome Hero Card -->
-      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-lg">
-        <div class="flex flex-col gap-xs">
-          <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Project dashboard</span>
-          <h1 id="welcome-heading" class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Welcome to ScopeShiel</h1>
-          <p id="welcome-subtitle" class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose" data-design-text-token="body-md">
-            Turn vague client requests into clear, agreed project briefs. Track project clarity, pending decisions, and scope alerts in one calm workspace.
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="ss-hero-emerald rounded-xl p-xl sm:p-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-lg">
+        <!-- Subtle decorative organic emerald & champagne waves inside hero -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,250 C220,195 460,295 760,235 C960,195 1090,240 1200,200 L1200,320 L0,320 Z" fill="#16845B" fill-opacity="0.28" />
+          <path d="M0,280 C290,320 580,220 880,275 C1040,305 1130,270 1200,255 L1200,320 L0,320 Z" fill="#064E3B" fill-opacity="0.34" />
+          <path d="M0,250 C220,195 460,295 760,235 C960,195 1090,240 1200,200" fill="none" stroke="#D6B66C" stroke-opacity="0.35" stroke-width="1.5" />
+        </svg>
+
+        <div class="relative z-10 flex flex-col gap-sm max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full border border-champagne/60 bg-surface/10 font-label text-label-sm text-champagne" data-design-text-token="label-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-champagne" aria-hidden="true"></span>
+            Project Workspace
+          </span>
+          <h1 id="welcome-heading" class="font-headline text-display-md text-surface text-balance" data-design-text-token="headline-lg">Welcome to ScopeShiel</h1>
+          <p id="welcome-subtitle" class="font-body text-body-lg text-on-primary-soft text-pretty max-w-prose" data-design-text-token="body-md">
+            Turn vague client requests into clear, agreed project briefs. Track project clarity, pending decisions, and scope alerts in one refined workspace.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <button id="resume-latest-btn" type="button" class="hidden inline-flex items-center justify-center gap-sm px-md py-2.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline-variant font-label text-label-lg hover:bg-surface-accent transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+        <div class="relative z-10 flex flex-wrap items-center gap-sm shrink-0">
+          <button id="resume-latest-btn" type="button" class="hidden inline-flex items-center justify-center gap-sm px-md py-3 rounded-md bg-surface/10 text-surface border border-champagne/50 font-label text-label-lg hover:bg-surface/20 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-champagne" aria-hidden="true">arrow_forward</span>
             <span data-design-text-token="label-lg">Resume latest</span>
           </button>
 
-          <button id="create-new-project-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+          <button id="create-new-project-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="ss-btn-champagne inline-flex items-center justify-center gap-sm px-xl py-3 rounded-md font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
             <span data-design-text-token="label-lg">Create New Project</span>
           </button>
@@ -71,67 +83,95 @@
 
       <!-- Project Summary Metrics -->
       <section aria-label="Project overview statistics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
-        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Total Projects</span>
-            <span class="w-9 h-9 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_open</span>
-            </span>
+        <article class="ss-stat-card rounded-lg p-lg pb-2xl flex flex-col gap-sm">
+          <div class="ss-stat-content flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Total Projects</span>
+              <span class="w-10 h-10 rounded-md bg-confirmed-container border border-outline/60 inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_open</span>
+              </span>
+            </div>
+            <p id="stat-total-projects" class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Analyzed requests stored locally</p>
           </div>
-          <p id="stat-total-projects" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
-          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Analyzed requests stored locally</p>
+          <svg class="ss-stat-wave" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,44 C64,22 128,58 202,34 C252,18 288,36 320,28 L320,72 L0,72 Z" fill="#DCEBDD" fill-opacity="0.72" />
+            <path d="M0,54 C84,68 158,30 242,48 C278,56 302,48 320,42 L320,72 L0,72 Z" fill="#16845B" fill-opacity="0.14" />
+          </svg>
         </article>
 
-        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Active Projects</span>
-            <span class="w-9 h-9 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">pending_actions</span>
-            </span>
+        <article class="ss-stat-card rounded-lg p-lg pb-2xl flex flex-col gap-sm">
+          <div class="ss-stat-content flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Active Projects</span>
+              <span class="w-10 h-10 rounded-md bg-confirmed-container border border-outline/60 inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">pending_actions</span>
+              </span>
+            </div>
+            <p id="stat-active-projects" class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">In review, brief, or checklist stage</p>
           </div>
-          <p id="stat-active-projects" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
-          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">In review, brief, or checklist stage</p>
+          <svg class="ss-stat-wave" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,36 C78,56 154,18 232,40 C268,50 296,34 320,30 L320,72 L0,72 Z" fill="#DCEBDD" fill-opacity="0.75" />
+            <path d="M0,50 C72,32 162,64 248,44 C280,36 302,44 320,48 L320,72 L0,72 Z" fill="#16845B" fill-opacity="0.13" />
+          </svg>
         </article>
 
-        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Completed Projects</span>
-            <span class="w-9 h-9 rounded-md bg-confirmed-container border border-outline-variant inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[20px] text-confirmed" aria-hidden="true">check_circle</span>
-            </span>
+        <article class="ss-stat-card rounded-lg p-lg pb-2xl flex flex-col gap-sm">
+          <div class="ss-stat-content flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Completed Projects</span>
+              <span class="w-10 h-10 rounded-md bg-confirmed-container border border-outline/60 inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-confirmed" aria-hidden="true">check_circle</span>
+              </span>
+            </div>
+            <p id="stat-completed-projects" class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Marked complete after intake</p>
           </div>
-          <p id="stat-completed-projects" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
-          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Marked complete after intake</p>
+          <svg class="ss-stat-wave" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,48 C58,28 136,24 206,46 C254,60 290,34 320,26 L320,72 L0,72 Z" fill="#DCEBDD" fill-opacity="0.72" />
+            <path d="M0,56 C90,40 164,66 254,46 C284,40 306,48 320,44 L320,72 L0,72 Z" fill="#064E3B" fill-opacity="0.11" />
+          </svg>
         </article>
 
-        <article class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-sm">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Pending Client Decisions</span>
-            <span class="w-9 h-9 rounded-md bg-unclear-container border border-outline-variant inline-flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[20px] text-unclear" aria-hidden="true">help</span>
-            </span>
+        <article class="ss-stat-card rounded-lg p-lg pb-2xl flex flex-col gap-sm">
+          <div class="ss-stat-content flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Pending Client Decisions</span>
+              <span class="w-10 h-10 rounded-md ss-champagne-pill inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-unclear" aria-hidden="true">help</span>
+              </span>
+            </div>
+            <p id="stat-pending-decisions" class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Open questions &amp; items to confirm</p>
           </div>
-          <p id="stat-pending-decisions" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">0</p>
-          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Open questions &amp; items to confirm</p>
+          <svg class="ss-stat-wave" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,40 C70,60 132,26 214,36 C262,42 294,24 320,34 L320,72 L0,72 Z" fill="#DCEBDD" fill-opacity="0.74" />
+            <path d="M0,56 C86,38 174,60 250,50 C282,46 304,38 320,46 L320,72 L0,72 Z" fill="#16845B" fill-opacity="0.13" />
+          </svg>
         </article>
       </section>
 
       <!-- Requirement Clarity Status -->
-      <section class="bg-surface border border-outline-variant rounded-lg p-lg shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] flex flex-col gap-md">
+      <section class="ss-card-elevated rounded-lg p-lg sm:p-xl flex flex-col gap-md">
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
           <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="w-2 h-2 rounded-full bg-champagne" aria-hidden="true"></span>
+              <span class="font-label text-label-sm text-primary">Scope Health</span>
+            </div>
             <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Requirement Clarity Status</h2>
             <p id="clarity-summary-text" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
               Analyze a client request to see confirmed, unclear, and missing requirements.
             </p>
           </div>
-          <span id="clarity-percent-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-md text-on-surface self-start sm:self-auto tabular-nums" data-design-text-token="label-md">
+          <span id="clarity-percent-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ss-champagne-pill font-label text-label-md self-start sm:self-auto tabular-nums" data-design-text-token="label-md">
             0% clarified
           </span>
         </header>
 
         <!-- Segmented Clarity Track -->
-        <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden flex" aria-label="Requirement clarity breakdown">
+        <div class="w-full h-3 rounded-full bg-surface-subtle border border-outline-variant overflow-hidden flex" aria-label="Requirement clarity breakdown">
           <div id="clarity-bar-confirmed" class="h-full bg-confirmed transition-all duration-surface-enter" style="width: 0%"></div>
           <div id="clarity-bar-unclear" class="h-full bg-unclear transition-all duration-surface-enter" style="width: 0%"></div>
           <div id="clarity-bar-missing" class="h-full bg-missing transition-all duration-surface-enter" style="width: 0%"></div>
@@ -468,6 +508,9 @@
                 '</div>' +
               '</div>' +
               '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">' + escapeHtml(alert.reason) + '</p>' +
+              (alert.sourceEvidence
+                ? '<p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm"><strong class="font-label text-label-sm text-on-surface">Source evidence:</strong> ' + escapeHtml(alert.sourceEvidence) + '</p>'
+                : '') +
               (alert.mitigation
                 ? '<p class="rounded-sm bg-surface-subtle/60 border border-outline-variant px-2.5 py-1.5 font-body text-body-sm text-on-surface"><strong class="font-label text-label-sm text-primary">Mitigation:</strong> ' + escapeHtml(alert.mitigation) + '</p>'
                 : '') +
@@ -706,7 +749,7 @@
                   '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ' + enginePillCls + '" data-design-text-token="label-sm">' + escapeHtml(projEngine) + '</span>' +
                   '<span class="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">' + escapeHtml(proj.projectType) + '</span>' +
                   (baselineLocked
-                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-confirmed-container text-on-confirmed-container font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>Baseline locked</span>'
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ss-champagne-pill font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>Baseline locked</span>'
                     : '') +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-md font-body text-body-sm text-on-surface-muted">' +

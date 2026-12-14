@@ -90,6 +90,7 @@
         category: 'Missing requirement',
         title: m.topic || 'Missing requirement',
         reason: m.why || 'This information has not been provided.',
+        sourceEvidence: 'Not specified in original request (' + (m.topic || 'Missing detail') + ')',
         mitigation: 'Confirm this detail with the client before finalizing the brief.',
         sourceType: 'missing'
       });
@@ -98,11 +99,12 @@
       risks.push({
         id: 'risk_u_' + (u.id || u.quote),
         key: 'unclear:' + (u.id || u.quote),
-        level: 'Medium',
+        level: u.priority === 'Blocker' ? 'High' : (u.priority === 'Nice-to-have' ? 'Low' : 'Medium'),
         status: 'Open',
         category: 'Unclear requirement',
         title: u.quote || 'Unclear requirement',
         reason: u.explanation || 'This requirement needs clarification.',
+        sourceEvidence: u.quote || '',
         mitigation: 'Send a clarification question and document the agreed scope.',
         sourceType: 'unclear'
       });
@@ -110,9 +112,14 @@
     (state.conflicting || []).forEach(function (cf) {
       risks.push({
         id: 'risk_cf_' + (cf.id || cf.items),
+        key: 'conflicting:' + (cf.id || cf.items),
         level: 'High',
+        status: 'Open',
+        category: 'Conflicting requirements',
         title: cf.items || cf.title || 'Conflicting requirement',
         reason: cf.explanation || 'Conflicting requirements detected in client request.',
+        sourceEvidence: cf.quote || cf.items || '',
+        mitigation: 'Clarify both expectations with the client and agree on a single scope baseline.',
         sourceType: 'conflicting'
       });
     });
@@ -554,6 +561,7 @@
             category: r.category || 'Scope ambiguity',
             title: r.title,
             reason: r.reason,
+            sourceEvidence: r.sourceEvidence || '',
             mitigation: r.mitigation || 'Review and confirm this detail with the client before starting.'
           });
         });

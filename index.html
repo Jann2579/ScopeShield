@@ -26,7 +26,8 @@
 
     body {
       overflow: hidden;
-      background: #F3F9FE;
+      background: #F3EBDD;
+      color: #18372D;
     }
 
     @keyframes leftHandOpen {
@@ -86,7 +87,6 @@
     }
 
     @keyframes wingFlutter {
-
       0%,
       100% {
         scale: 1 1;
@@ -111,33 +111,100 @@
       position: relative;
       width: 100%;
       height: 100svh;
-      min-height: 560px;
+      min-height: 580px;
       overflow: hidden;
       isolation: isolate;
-      background: linear-gradient(180deg, #F7FBFF 0%, #EEF7FE 100%);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 252, 245, 0.98) 0%, rgba(255, 252, 245, 0) 62%),
+        linear-gradient(180deg, #FFFCF5 0%, #F7F0E3 56%, #F3EBDD 100%);
+    }
+
+    .splash-bg-waves {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
     .splash-brand {
       position: absolute;
       z-index: 4;
-      top: 7.5vh;
+      top: 5.5vh;
       left: 0;
       width: 100%;
       text-align: center;
-      padding: 0 20px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .splash-logo-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF5 55%, #F3EBDD 100%);
+      border: 1.5px solid rgba(214, 182, 108, 0.72);
+      box-shadow: 0 14px 30px -10px rgba(6, 78, 59, 0.16), 0 4px 12px -2px rgba(214, 182, 108, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .splash-logo-badge svg {
+      width: 54px;
+      height: 54px;
+    }
+
+    .splash-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(251, 244, 227, 0.92);
+      border: 1px solid rgba(214, 182, 108, 0.65);
+      color: #5C4415;
+      font: 600 11px/1 Poppins, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .splash-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #D6B66C;
     }
 
     .splash-brand h1 {
       margin: 0;
-      color: #12324A;
-      font: 600 clamp(30px, 4vw, 48px)/1.15 Poppins, sans-serif;
-      letter-spacing: -1.2px;
+      color: #064E3B;
+      font: 700 clamp(38px, 5vw, 58px)/1.08 Poppins, sans-serif;
+      letter-spacing: -1.4px;
+    }
+
+    .splash-brand h1 .brand-accent {
+      color: #16845B;
+    }
+
+    .splash-divider {
+      width: 56px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(214, 182, 108, 0.2), #D6B66C, rgba(214, 182, 108, 0.2));
+      margin: 14px auto 12px;
     }
 
     .splash-brand p {
-      margin: 12px 0 0;
-      color: #4A6B82;
-      font: 400 clamp(14px, 1.5vw, 17px)/1.5 Commissioner, sans-serif;
+      margin: 0;
+      color: #49665B;
+      font: 500 clamp(15px, 1.7vw, 19px)/1.5 Commissioner, sans-serif;
+      max-width: 460px;
     }
 
     .splash-hand {
@@ -146,6 +213,7 @@
       width: min(22vw, 340px);
       height: auto;
       bottom: -8vh;
+      filter: drop-shadow(0 12px 24px rgba(6, 78, 59, 0.14));
     }
 
     .splash-hand-left {
@@ -168,27 +236,33 @@
       width: clamp(145px, 18vw, 250px);
       height: auto;
       left: 50%;
-      bottom: 34vh;
+      bottom: 33vh;
       transform: translateX(-50%);
       animation: butterflyFlight 2.55s cubic-bezier(.35, .05, .2, 1) .45s both;
-      filter: drop-shadow(0 8px 16px rgba(30, 115, 190, .12));
+      filter: drop-shadow(0 12px 22px rgba(214, 182, 108, 0.34));
     }
 
     .splash-progress-wrap {
       position: absolute;
       z-index: 5;
       left: 50%;
-      bottom: 5.5vh;
+      bottom: 4.8vh;
       transform: translateX(-50%);
-      width: min(300px, 62vw);
+      width: min(320px, 68vw);
       text-align: center;
+      padding: 14px 18px 12px;
+      border-radius: 16px;
+      background: rgba(255, 252, 245, 0.86);
+      border: 1px solid rgba(214, 182, 108, 0.42);
+      box-shadow: 0 10px 26px -8px rgba(6, 78, 59, 0.14);
+      backdrop-filter: blur(8px);
     }
 
     .splash-progress {
-      height: 5px;
+      height: 6px;
       width: 100%;
       border-radius: 99px;
-      background: #DCECF8;
+      background: #DCEBDD;
       overflow: hidden;
     }
 
@@ -196,23 +270,58 @@
       display: block;
       width: 100%;
       height: 100%;
-      background: #1E73BE;
+      background: linear-gradient(90deg, #064E3B 0%, #16845B 72%, #D6B66C 100%);
       transform-origin: left;
       animation: progressFill 3s linear forwards;
     }
 
+    .splash-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .splash-status {
+      color: #49665B;
+      font: 500 12px/1.3 Commissioner, sans-serif;
+    }
+
     .splash-skip {
-      display: inline-block;
-      margin-top: 15px;
-      color: #4A6B82;
-      font: 500 13px Poppins, sans-serif;
-      text-decoration: underline;
-      text-underline-offset: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 182, 108, 0.6);
+      background: #FBF4E3;
+      color: #064E3B;
+      font: 600 12px/1.4 Poppins, sans-serif;
+      text-decoration: none;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .splash-skip:hover {
+      background: #F3E5C2;
+      border-color: #D6B66C;
     }
 
     @media(max-width:600px) {
       .splash-brand {
-        top: 8vh;
+        top: 5vh;
+      }
+
+      .splash-logo-badge {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+
+      .splash-logo-badge svg {
+        width: 44px;
+        height: 44px;
       }
 
       .splash-hand {
@@ -223,11 +332,11 @@
 
       .splash-butterfly {
         width: clamp(125px, 30vw, 185px);
-        bottom: 32vh;
+        bottom: 31vh;
       }
 
       .splash-progress-wrap {
-        bottom: 4vh;
+        bottom: 3.5vh;
       }
     }
 
@@ -248,7 +357,7 @@
       }
 
       .splash-butterfly {
-        bottom: 55vh;
+        bottom: 52vh;
         transform: translateX(-50%);
         opacity: 1;
       }
@@ -271,17 +380,63 @@
 
 <body class="bg-background text-on-background font-body antialiased">
   <div id="splash-root" class="splash-screen">
+    <!-- Organic flowing emerald & sage background waves with subtle champagne-gold accent -->
+    <svg class="splash-bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="splashSageWave" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#DCEBDD" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#DCEBDD" stop-opacity="0.22" />
+        </linearGradient>
+        <linearGradient id="splashEmeraldWave" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#064E3B" stop-opacity="0.16" />
+          <stop offset="52%" stop-color="#16845B" stop-opacity="0.20" />
+          <stop offset="100%" stop-color="#064E3B" stop-opacity="0.12" />
+        </linearGradient>
+        <linearGradient id="splashDeepWave" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#064E3B" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#16845B" stop-opacity="0.14" />
+        </linearGradient>
+      </defs>
+      <!-- Top soft organic ivory/sage veil -->
+      <path d="M0,0 L1440,0 L1440,185 C1210,245 960,120 710,175 C445,232 230,130 0,195 Z" fill="url(#splashSageWave)" />
+      <!-- Champagne subtle upper contour -->
+      <path d="M0,195 C230,130 445,232 710,175 C960,120 1210,245 1440,185" fill="none" stroke="#D6B66C" stroke-opacity="0.45" stroke-width="1.5" />
+      <!-- Bottom flowing layered emerald waves -->
+      <path d="M0,640 C260,575 490,710 780,645 C1040,586 1250,670 1440,610 L1440,900 L0,900 Z" fill="url(#splashSageWave)" />
+      <path d="M0,705 C280,770 530,635 835,695 C1105,748 1280,650 1440,695 L1440,900 L0,900 Z" fill="url(#splashEmeraldWave)" />
+      <path d="M0,765 C340,715 620,835 960,770 C1180,728 1330,785 1440,755 L1440,900 L0,900 Z" fill="url(#splashDeepWave)" />
+      <path d="M0,705 C280,770 530,635 835,695 C1105,748 1280,650 1440,695" fill="none" stroke="#D6B66C" stroke-opacity="0.58" stroke-width="2" />
+    </svg>
+
     <div class="splash-brand">
-      <h1>ScopeShiel</h1>
+      <div class="splash-logo-badge">
+        <svg viewBox="0 0 120 120" role="img" aria-label="ScopeShiel logo">
+          <polygon points="60,32 42,19 45,38" fill="#FBF4E3" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+          <polygon points="60,32 78,19 75,38" fill="#F4E5BE" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+          <polygon points="60,34 46,40 53,48" fill="#F4E5BE" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+          <polygon points="60,34 74,40 67,48" fill="#D6B66C" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+          <polygon points="60,28 57,35 60,42 63,35" fill="#D6B66C" stroke="#18372D" stroke-width="1.2" stroke-linejoin="round"></polygon>
+          <path d="M22,74 Q34,62 44,54 L58,82 Q46,90 36,96 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M36,96 L58,82 L56,102 L32,102 Z" fill="#064E3B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M98,74 Q86,62 76,54 L62,82 Q74,90 84,96 Z" fill="#DCEBDD" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M84,96 L62,82 L64,102 L88,102 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+      <span class="splash-eyebrow"><span class="splash-eyebrow-dot"></span>Scope Intelligence</span>
+      <h1>Scope<span class="brand-accent">Shiel</span></h1>
+      <div class="splash-divider" aria-hidden="true"></div>
       <p>From vague request to clear brief</p>
     </div>
     <img class="splash-hand splash-hand-left" src="assets/splash-hand-left.png" alt="Left origami hand">
     <img class="splash-hand splash-hand-right" src="assets/splash-hand-right.png" alt="Right origami hand opening">
-    <img class="splash-butterfly" src="assets/splash-butterfly.png" alt="Origami butterfly flying upward">
+    <img class="splash-butterfly" src="assets/splash-butterfly.png" alt="Champagne gold origami butterfly flying upward">
     <div class="splash-progress-wrap">
       <div class="splash-progress" role="progressbar" aria-label="Loading ScopeShiel" aria-valuemin="0"
         aria-valuemax="100"><span></span></div>
-      <a href="dashboard/Dashboard.html" id="skip-splash" class="splash-skip">Skip</a>
+      <div class="splash-actions">
+        <span class="splash-status">Preparing workspace…</span>
+        <a href="dashboard/Dashboard.html" id="skip-splash" class="splash-skip">Skip <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </div>
 
@@ -289,12 +444,20 @@
   <div id="app-ready-fallback" class="hidden min-h-screen flex flex-col items-center justify-center px-md py-xl"
     data-stitch-vh="min-h-[1024px]===min-h-screen">
     <div
-      class="w-full max-w-md bg-surface border border-outline-variant rounded-xl shadow-[0_8px_24px_-4px_rgba(18,50,74,0.06),0_2px_6px_-1px_rgba(18,50,74,0.04)] p-xl flex flex-col items-center text-center gap-md">
+      class="w-full max-w-md ss-card-elevated rounded-xl p-xl flex flex-col items-center text-center gap-md">
       <div
-        class="w-16 h-16 rounded-lg bg-surface-subtle border border-outline-variant p-xs flex items-center justify-center">
-        <img
-          src="https://lh3.googleusercontent.com/aida/ALJJyrAyNYH4htkRGnzKlOqbUat_C3oU6pEnvQDgK8ing7cR8uhwnR3I9c0f0ZPQn8TwrBYdO8HVemtSu45Du15pK3w0xB4pO0sNb-uz4_0K-DM33agGhWps2wce_qUs3Rf7uJ_4sVvUR988tWMIeBFDiek_xxIS1y_1TfAQnW0snJrlbSJEbjgLDMGxBktmxoRg_2ZgOvP6-Ra9UbN_t6GQzKP77or8-bH2k3aJLC3WZzjt4VxypgIyLtZM-4SB"
-          alt="ScopeShiel logo" class="w-full h-full object-contain">
+        class="w-16 h-16 rounded-lg ss-brand-mark p-xs flex items-center justify-center">
+        <svg viewBox="0 0 120 120" class="w-12 h-12" role="img" aria-label="ScopeShiel logo">
+          <polygon points="60,32 42,19 45,38" fill="#FBF4E3" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+          <polygon points="60,32 78,19 75,38" fill="#F4E5BE" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+          <polygon points="60,34 46,40 53,48" fill="#F4E5BE" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+          <polygon points="60,34 74,40 67,48" fill="#D6B66C" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+          <polygon points="60,28 57,35 60,42 63,35" fill="#D6B66C" stroke="#18372D" stroke-width="1.2" stroke-linejoin="round"></polygon>
+          <path d="M22,74 Q34,62 44,54 L58,82 Q46,90 36,96 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M36,96 L58,82 L56,102 L32,102 Z" fill="#064E3B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M98,74 Q86,62 76,54 L62,82 Q74,90 84,96 Z" fill="#DCEBDD" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M84,96 L62,82 L64,102 L88,102 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+        </svg>
       </div>
       <div class="flex flex-col gap-xs">
         <h2 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">ScopeShiel is
@@ -302,7 +465,7 @@
         <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Open your Dashboard to view projects or start a new client request.</p>
       </div>
       <button type="button" id="replay-splash"
-        class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
+        class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change"
         data-design-text-token="label-lg">
         <span class="material-symbols-outlined text-[18px]">replay</span>
         <span>Replay splash</span>

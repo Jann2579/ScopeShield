@@ -21,31 +21,92 @@
     { topic: 'platform', re: /\b(squarespace|shopify|wordpress|webflow|wix|react|next\.?js|ios|android|mobile app|native app|platform|cms|hosting)\b/i },
     { topic: 'copywriting', re: /\b(copywriting|copy|text|content|blog|articles?|writing|proofread)\b/i },
     { topic: 'assets', re: /\b(logo|photo(?:s|graphy)?|images?|pictures?|icons?|brand(?:ing)?|video|illustrations?|assets?)\b/i },
-    { topic: 'integrations', re: /\b(whatsapp|mailchimp|newsletter|email marketing|crm|analytics|seo|multi-?language|translation|login|user accounts?|sign[- ]?in|admin|dashboard|chat|map|calendar|sms|notifications?|api|webhook)\b/i },
+    { topic: 'integrations', re: /\b(whatsapp|instagram|facebook|twitter|tiktok|linkedin|youtube|social media|mailchimp|newsletter|email marketing|crm|analytics|seo|multi-?language|translation|login|user accounts?|sign[- ]?in|admin|dashboard|chat|map|calendar|sms|notifications?|api|webhook)\b/i },
     { topic: 'timeline', re: /\b(deadline|launch|deliver(?:y)?|timeline|schedule|urgent|asap|rush|before|by\s+(?:next|this|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d)|in\s+\d+\s+(?:days?|weeks?|months?)|within\s+\d+\s+(?:days?|weeks?|months?))\b/i },
     { topic: 'budget', re: /\b(budget|cost|price|pricing|fee|rate|quote)\b|[\$\u20b9\u20ac\u00a3]\s?\d/i },
     { topic: 'revisions_support', re: /\b(revisions?|rounds?|tweaks?|maintenance|support|retainer|training|handover)\b/i }
   ];
 
-  var CONCRETE_FEATURE_TERMS = [
-    'blog', 'seo', 'mobile app', 'ios', 'android', 'whatsapp', 'mailchimp', 'newsletter',
-    'email marketing', 'crm', 'analytics', 'multi-language', 'multilingual', 'translation',
-    'login', 'user account', 'user accounts', 'sign in', 'admin', 'dashboard', 'live chat',
-    'chatbot', 'map', 'calendar', 'booking', 'reservation', 'sms', 'notifications',
-    'api', 'payment', 'stripe', 'paypal', 'checkout', 'shopping cart', 'subscription',
-    'dark mode', 'social media', 'copywriting', 'illustrations', 'video', 'training',
-    'maintenance', 'retainer', 'hosting', 'e-commerce', 'ecommerce', 'portal', 'cms',
-    'shopify', 'wordpress', 'webflow', 'wix', 'squarespace', 'contact form', 'gallery',
-    'testimonials', 'reviews', 'loyalty', 'gift card', 'invoice', 'invoicing', 'pdf', 'export'
+  var CONCRETE_TERM_SPECS = [
+    { key: 'blog', re: /\bblogs?\b/i },
+    { key: 'seo', re: /\bseo\b/i },
+    { key: 'mobile app', re: /\bmobile apps?\b/i },
+    { key: 'ios', re: /\bios\b/i },
+    { key: 'android', re: /\bandroid\b/i },
+    { key: 'whatsapp', re: /\bwhatsapp\b/i },
+    { key: 'instagram', re: /\binstagram\b/i },
+    { key: 'facebook', re: /\bfacebook\b/i },
+    { key: 'twitter', re: /\btwitter\b/i },
+    { key: 'tiktok', re: /\btiktok\b/i },
+    { key: 'linkedin', re: /\blinkedin\b/i },
+    { key: 'youtube', re: /\byoutube\b/i },
+    { key: 'mailchimp', re: /\bmailchimp\b/i },
+    { key: 'newsletter', re: /\bnewsletters?\b/i },
+    { key: 'email marketing', re: /\bemail marketing\b/i },
+    { key: 'crm', re: /\bcrm\b/i },
+    { key: 'analytics', re: /\banalytics\b/i },
+    { key: 'multi-language', re: /\b(?:multi-?language|multilingual)\b/i },
+    { key: 'translation', re: /\btranslations?\b/i },
+    { key: 'login', re: /\blogin\b/i },
+    { key: 'user account', re: /\buser accounts?\b/i },
+    { key: 'sign in', re: /\bsign[- ]?in\b/i },
+    { key: 'admin', re: /\badmin\b/i },
+    { key: 'dashboard', re: /\bdashboards?\b/i },
+    { key: 'live chat', re: /\blive chat\b/i },
+    { key: 'chatbot', re: /\bchatbots?\b/i },
+    { key: 'map', re: /\bmaps?\b/i },
+    { key: 'calendar', re: /\bcalendars?\b/i },
+    { key: 'booking', re: /\bbookings?\b/i },
+    { key: 'reservation', re: /\breservations?\b/i },
+    { key: 'sms', re: /\bsms\b/i },
+    { key: 'notifications', re: /\bnotifications?\b/i },
+    { key: 'api', re: /\bapi\b/i },
+    { key: 'payment', re: /\bpayments?\b/i },
+    { key: 'stripe', re: /\bstripe\b/i },
+    { key: 'paypal', re: /\bpaypal\b/i },
+    { key: 'checkout', re: /\bcheckout\b/i },
+    { key: 'shopping cart', re: /\bshopping carts?\b/i },
+    { key: 'subscription', re: /\bsubscriptions?\b/i },
+    { key: 'dark mode', re: /\bdark mode\b/i },
+    { key: 'social media', re: /\bsocial media\b/i },
+    { key: 'copywriting', re: /\bcopywriting\b/i },
+    { key: 'illustrations', re: /\billustrations?\b/i },
+    { key: 'video', re: /\bvideos?\b/i },
+    { key: 'training', re: /\btraining\b/i },
+    { key: 'maintenance', re: /\bmaintenance\b/i },
+    { key: 'retainer', re: /\bretainer\b/i },
+    { key: 'hosting', re: /\bhosting\b/i },
+    { key: 'e-commerce', re: /\be-?commerce\b/i },
+    { key: 'portal', re: /\bportals?\b/i },
+    { key: 'cms', re: /\bcms\b/i },
+    { key: 'shopify', re: /\bshopify\b/i },
+    { key: 'wordpress', re: /\bwordpress\b/i },
+    { key: 'webflow', re: /\bwebflow\b/i },
+    { key: 'wix', re: /\bwix\b/i },
+    { key: 'squarespace', re: /\bsquarespace\b/i },
+    { key: 'contact form', re: /\bcontact forms?\b/i },
+    { key: 'gallery', re: /\bgaller(?:y|ies)\b/i },
+    { key: 'catalogue', re: /\bcatalog(?:ue)?s?\b/i },
+    { key: 'testimonials', re: /\btestimonials?\b/i },
+    { key: 'reviews', re: /\breviews?\b/i },
+    { key: 'loyalty', re: /\bloyalty\b/i },
+    { key: 'gift card', re: /\bgift cards?\b/i },
+    { key: 'invoice', re: /\binvoic(?:e|es|ing)\b/i },
+    { key: 'pdf', re: /\bpdf\b/i },
+    { key: 'export', re: /\bexport\b/i }
   ];
 
   var PLATFORM_NAMES = ['squarespace', 'shopify', 'wordpress', 'webflow', 'wix', 'react', 'nextjs', 'next.js', 'ios', 'android'];
 
   var MODIFICATION_CUE_RE = /\b(instead of|rather than|switch(?:ing)? to|migrat(?:e|ing) to|mov(?:e|ing) from|chang(?:e|ing)|replac(?:e|ing)|(?<!quick\s)(?<!status\s)(?<!brief\s)updat(?:e|ing)(?!\s+on\b)|expand(?:ing)?|increas(?:e|ing)|extend(?:ing)?|shorten(?:ing)?|mov(?:e|ing) up|pull(?:ing)? forward|earlier|now need|actually|bump(?:ing)?|upgrad(?:e|ing)|convert(?:ing)? to|more pages|extra pages|additional pages)\b/i;
 
-  var ADDITION_CUE_RE = /\b(also|in addition|additionally|plus|on top of|another|extra|new feature|new page|can we add|could we add|please add|we(?:'d| would) like to add|want to include|include a|throw in)\b/i;
+  var ADDITION_CUE_RE = /\b(also|in addition|additionally|plus|on top of|another|extra|new feature|new page|can we add|could we add|please add|we(?:'d| would) like to add|want to (?:add|include)|need to add|include an?|throw in)\b|^\s*add\b(?!\s+to\s+cart\b)/i;
 
-  var UNCLEAR_CUE_RE = /\b(maybe|might|possibly|perhaps|not sure|unsure|haven't decided|have not decided|tbd|to be decided|later|eventually|think about|wondering if|if possible|something like|kind of|sort of|make it pop|more modern|more dynamic|looks? dated|clean(?:er)?|premium|interactive|vibe|feel)\b/i;
+  var HARD_UNCLEAR_CUE_RE = /\b(maybe|might|possibly|perhaps|not sure|unsure|haven't decided|have not decided|tbd|to be decided|later|eventually|think about|wondering if|if possible|something like|kind of|sort of|make it pop|looks? dated|wow factor|stand out|vibe|feel)\b/i;
+
+  var SUBJECTIVE_UNCLEAR_RE = /\b(?:(more|less|cleaner|sleeker|fancier|better|nicer)\s+)?(modern|dynamic|clean(?:er)?|premium|interactive|polished|sleek(?:er)?|fancier|better|nicer|elevated|upscale|high-end|professional|attractive|appealing)\b/i;
+
+  var UNCLEAR_CUE_RE = new RegExp(HARD_UNCLEAR_CUE_RE.source + '|' + SUBJECTIVE_UNCLEAR_RE.source, 'i');
 
   var GREETING_ONLY_RE = /^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|best|regards|cheers|talk soon|let me know)[\s!.,]*$/i;
 
@@ -97,15 +158,29 @@
   function extractConcreteTerms(text) {
     var lower = String(text || '').toLowerCase();
     var found = [];
-    for (var i = 0; i < CONCRETE_FEATURE_TERMS.length; i++) {
-      var term = CONCRETE_FEATURE_TERMS[i];
-      var escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      var re = new RegExp('\\b' + escaped + '\\b', 'i');
-      if (re.test(lower)) {
-        found.push(term);
+    for (var i = 0; i < CONCRETE_TERM_SPECS.length; i++) {
+      var spec = CONCRETE_TERM_SPECS[i];
+      if (spec.re.test(lower)) {
+        found.push(spec.key);
       }
     }
     return found;
+  }
+
+  function hasUnclearIntent(lowerText, baselineFullText) {
+    if (HARD_UNCLEAR_CUE_RE.test(lowerText)) {
+      return true;
+    }
+    var m = lowerText.match(SUBJECTIVE_UNCLEAR_RE);
+    if (!m) return false;
+    var modifier = m[1] || '';
+    var term = m[2] || '';
+    if (modifier || /(?:er)$/.test(term) || /\bmake\b/.test(lowerText)) {
+      return true;
+    }
+    if (!baselineFullText) return true;
+    var termRe = new RegExp('\\b' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    return !termRe.test(baselineFullText);
   }
 
   function extractPlatforms(text) {
@@ -194,9 +269,18 @@
     return spans;
   }
 
+  function hasClauseMeaning(text) {
+    var s = String(text || '').trim();
+    if (!s || GREETING_ONLY_RE.test(s)) return false;
+    if (tokenize(s).length >= 2) return true;
+    if (extractTopics(s).length > 0 || extractConcreteTerms(s).length > 0) return true;
+    if (extractPageCounts(s).length > 0 || extractMoneyValues(s).length > 0) return true;
+    return UNCLEAR_CUE_RE.test(s);
+  }
+
   function splitLongSentenceClauses(fullText, globalStart, sentenceText) {
-    // Split on "; " or ", also " / ", plus " / ", and we also " when both sides contain rich meaning
-    var splitRe = /\s*(?:;\s+|\s*,\s*(?=(?:also|plus|and\s+(?:we|can|could|please|instead|maybe)|but\s+(?:we|actually|now))\b)|\s+(?=(?:also|plus|and\s+also|instead\s+of)\b))/gi;
+    // Split compound clauses on "; ", ", also/plus/and/but ...", or " and/but <action/clause>"
+    var splitRe = /\s*(?:;\s+|\s*,\s*(?:(?:and|but)\s+(?=(?:please\s+)?(?:also\s+)?(?:add|include|integrate|connect|build|create|implement|set\s+up|setup|switch|change|increase|expand|extend|update|upgrade|modify|replace|remove|keep|make|we|can|could|actually|now)\b)|(?=(?:also|plus|switch|change|increase|expand|add|make|keep)\b))|\s+(?:and|but)\s+(?=(?:please\s+)?(?:also\s+)?(?:add|include|integrate|connect|build|create|implement|set\s+up|setup|switch|change|increase|expand|extend|update|upgrade|modify|replace|remove|keep|make|we(?:'d|\s+would|\s+will|\s+need|\s+want|\s+also)?|can\s+(?:we|you)|could\s+(?:we|you))\b)|\s+(?=(?:also|plus|and\s+also|instead\s+of)\b))/gi;
     var parts = [];
     var lastIdx = 0;
     var m;
@@ -206,7 +290,7 @@
       var rightStart = m.index + m[0].length;
       var right = sentenceText.slice(rightStart).trim();
 
-      if (tokenize(left).length >= 3 && tokenize(right).length >= 3) {
+      if (hasClauseMeaning(left) && hasClauseMeaning(right)) {
         var leftClean = left.replace(/^[,;\s]+|[,;\s]+$/g, '');
         if (leftClean) {
           var leftOff = fullText.indexOf(leftClean, globalStart + lastIdx);
@@ -295,6 +379,27 @@
         });
       }
     });
+
+    if (records.length === 0 && baseline && baseline.originalText) {
+      var fallbackSpans = splitIntoStatements(baseline.originalText);
+      fallbackSpans.forEach(function (sp, idx) {
+        var txt = sp.quote;
+        records.push({
+          id: 'base_orig_' + idx,
+          category: 'Deliverable',
+          text: txt,
+          quote: txt,
+          tokens: tokenize(txt),
+          topics: extractTopics(txt),
+          concrete: extractConcreteTerms(txt),
+          platforms: extractPlatforms(txt),
+          pageCounts: extractPageCounts(txt),
+          moneyValues: extractMoneyValues(txt),
+          timeMarkers: extractTimeMarkers(txt),
+          isClientResponsibility: /\b(client will|already have|client provides?|supplied by client)\b/i.test(txt)
+        });
+      });
+    }
 
     return records;
   }
@@ -434,7 +539,7 @@
 
     var hasModCue = MODIFICATION_CUE_RE.test(lower);
     var hasAddCue = ADDITION_CUE_RE.test(lower);
-    var hasUnclearCue = UNCLEAR_CUE_RE.test(lower);
+    var hasUnclearCue = hasUnclearIntent(lower, baselineFullText);
 
     // Identify genuinely new concrete terms not present anywhere in the baseline
     var unseenConcrete = stmtInfo.concrete.filter(function (term) {
@@ -555,8 +660,10 @@
       };
     }
 
-    // If a statement matches an existing feature/deliverable AND adds an unseen transactional/feature upgrade (e.g. Stripe checkout on catering ordering) without "also/new" separation
-    if (bestMatch && bestEval.score >= 3 && unseenConcrete.length > 0 && !hasAddCue && (bestEval.sharedTopics.indexOf('ordering_ecommerce') !== -1 || bestEval.sharedTopics.indexOf('website_pages') !== -1)) {
+    // If a statement modifies an existing ordering/ecommerce capability AND adds an unseen transactional upgrade (e.g. Stripe checkout on catering ordering) without an addition cue
+    if (bestMatch && bestEval.score >= 3 && unseenConcrete.length > 0 && !hasAddCue &&
+        bestEval.sharedTopics.indexOf('ordering_ecommerce') !== -1 &&
+        (bestEval.sharedConcrete.length > 0 || bestEval.sharedTokens >= 2 || hasModCue)) {
       var upgReason = 'Expands "' + bestMatch.text + '" by adding capabilities not in the approved baseline (' + unseenConcrete.join(', ') + ').';
       return {
         classification: 'Modified Scope',
@@ -568,7 +675,7 @@
     }
 
     // 2. UNCLEAR checks (ambiguous, hedged, or subjective without concrete deliverable)
-    if (hasUnclearCue && unseenConcrete.length === 0 && newPlatformDiff.length === 0 && !hasPageCountDiff && (!bestMatch || bestEval.score < 4.5)) {
+    if (hasUnclearCue && unseenConcrete.length === 0 && newPlatformDiff.length === 0 && unseenPlatform.length === 0 && !hasPageCountDiff && !hasBudgetDiff && !hasTimelineShift && !responsibilityFlip) {
       return {
         classification: 'Unclear',
         quote: quote,
@@ -630,7 +737,9 @@
     }
 
     // 4. INSIDE SCOPE checks
-    if (bestMatch && (bestEval.score >= 3.5 || bestEval.sharedConcrete.length > 0 || (bestEval.sharedTokens >= 2 && bestEval.sharedTopics.length >= 1))) {
+    if (bestMatch && !hasUnclearCue && unseenConcrete.length === 0 && unseenPlatform.length === 0 &&
+        !hasPageCountDiff && !hasBudgetDiff && !hasTimelineShift && !responsibilityFlip &&
+        (bestEval.score >= 3.5 || bestEval.sharedConcrete.length > 0 || (bestEval.sharedTokens >= 2 && bestEval.sharedTopics.length >= 1))) {
       return {
         classification: 'Inside Scope',
         quote: quote,

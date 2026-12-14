@@ -1,48 +1,49 @@
 ---
-name: "ScopeShiel - Calm Intake Design System"
-description: "Light, calm, trustworthy step-by-step intake form design system for ScopeShiel, built on airy sky-blue surfaces, crisp white cards, and clear semantic status indicators."
+name: "ScopeShiel - Emerald & Champagne Design System"
+description: "Premium, calm, trustworthy step-by-step intake design system for ScopeShiel, built on Deep Emerald, Rich Green, Champagne Gold accents, Warm Beige & Soft Ivory surfaces, and clear semantic status indicators."
 ---
 
 ## Overview
 
-ScopeShiel is a calm, trustworthy, and friendly web app for freelancers that turns vague client project requests into clear, structured briefs. Inspired by focused step-by-step intake forms, every screen presents one focused task inside a generous white card floating over an airy light-blue canvas.
+ScopeShiel is a calm, sophisticated, and trustworthy web app for freelancers that turns vague client project requests into clear, structured briefs. Every screen pairs warm beige and soft ivory backgrounds with crisp white elevated cards, Deep Emerald primary actions, and Champagne Gold premium accents.
 
-The visual language pairs **Minimalism** with **Tactile Paper Craft**: crisp 1px sky-tinted borders, soft ambient shadows, 12px–16px rounded corners, and an origami-inspired brand mark of clasped hands releasing a butterfly.
+The visual language pairs **Modern Editorial SaaS** with **Tactile Paper Craft**: smooth organic emerald wave accents, crisp 1px warm borders, soft emerald-tinted ambient shadows, 12px–16px rounded corners, and an origami-inspired brand mark of cupped emerald hands releasing a champagne-gold butterfly.
 
 ## Colors
 
-The palette is strictly light-mode, anchored in calm sky blues and high-legibility deep slate-navy ink (`#12324A`). Status colors are always paired with both an icon and a text label—never color alone.
+The palette is anchored in Deep Emerald (`#064E3B`), Rich Green (`#16845B`), Champagne Gold (`#D6B66C`), Warm Beige (`#F3EBDD`), Soft Ivory (`#FFFCF5`), Dark Forest (`#18372D`), and Muted Sage (`#DCEBDD`). Semantic status colors are always paired with both an icon and a text label—never color alone.
 
-- **Primary (`#1E73BE`):** Used for primary action buttons, active stepper indicators, and key interactive links, paired with `#FFFFFF` text.
-- **Surfaces (`#F3F9FE`, `#FFFFFF`, `#E4F2FC`, `#CBE6F8`):** `#F3F9FE` forms the calm page background; `#FFFFFF` cards sit above it with a 1px `#D6E8F7` border; `#E4F2FC` and `#CBE6F8` highlight callouts, progress tracks, and secondary badges.
-- **Ink (`#12324A`):** Deep navy-slate for all headings and body text, with muted slate (`#4A6B82`) for helper captions and disabled states.
-- **Semantic Statuses:** Confirmed green (`#1E8A5A`), Unclear amber (`#B7791F`), and Missing red (`#C0392B`), each paired with soft tinted containers for accessible pill badges.
+- **Primary (`#064E3B` / hover `#16845B`):** Used for primary action buttons, active stepper indicators, and key interactive links, paired with `#FFFFFF` text.
+- **Accents (`#D6B66C` / `#FBF4E3`):** Champagne Gold for premium highlights, pills, hero call-to-action, and the origami butterfly.
+- **Surfaces (`#F3EBDD`, `#FFFCF5`, `#FFFFFF`, `#DCEBDD`):** Warm Beige and Soft Ivory form the calm page canvas; `#FFFFFF` cards sit above it with a 1px `#E2DCCE` border; Muted Sage (`#DCEBDD`) highlights subtle containers and card wave motifs.
+- **Ink (`#18372D`):** Dark Forest for all headings and body text, with muted forest slate (`#49665B`) for helper captions.
+- **Semantic Statuses:** Confirmed green (`#16845B`), Unclear amber (`#B7791F`), and Missing red (`#C0392B`), each paired with soft tinted containers for accessible pill badges.
 
 ```yaml
 colors:
-  primary: "#1E73BE"
+  primary: "#064E3B"
   on-primary: "#FFFFFF"
-  primary-hover: "#165C99"
+  primary-hover: "#16845B"
   on-primary-hover: "#FFFFFF"
-  primary-container: "#E4F2FC"
-  on-primary-container: "#12324A"
-  secondary-container: "#CBE6F8"
-  on-secondary-container: "#12324A"
-  background: "#F3F9FE"
-  on-background: "#12324A"
+  primary-container: "#DCEBDD"
+  on-primary-container: "#18372D"
+  secondary-container: "#F3EBDD"
+  on-secondary-container: "#18372D"
+  background: "#F3EBDD"
+  on-background: "#18372D"
   surface: "#FFFFFF"
-  on-surface: "#12324A"
-  surface-subtle: "#E4F2FC"
-  on-surface-subtle: "#12324A"
-  surface-accent: "#CBE6F8"
-  on-surface-accent: "#12324A"
-  on-surface-muted: "#4A6B82"
-  outline: "#A8CCE8"
-  outline-variant: "#D6E8F7"
-  confirmed: "#1E8A5A"
-  on-confirmed: "#0C0C0C"
-  confirmed-container: "#E8F6EF"
-  on-confirmed-container: "#145E3D"
+  on-surface: "#18372D"
+  surface-subtle: "#FFFCF5"
+  on-surface-subtle: "#18372D"
+  surface-accent: "#DCEBDD"
+  on-surface-accent: "#18372D"
+  on-surface-muted: "#49665B"
+  outline: "#B8CBB9"
+  outline-variant: "#E2DCCE"
+  confirmed: "#16845B"
+  on-confirmed: "#FFFFFF"
+  confirmed-container: "#DCEBDD"
+  on-confirmed-container: "#064E3B"
   unclear: "#B7791F"
   on-unclear: "#1F1F1F"
   unclear-container: "#FEF5E7"
@@ -51,8 +52,8 @@ colors:
   on-missing: "#FFFFFF"
   missing-container: "#FDEDEB"
   on-missing-container: "#8B241A"
-  butterfly-accent: "#F5C451"
-  on-butterfly-accent: "#12324A"
+  butterfly-accent: "#D6B66C"
+  on-butterfly-accent: "#18372D"
 ```
 
 ## Typography

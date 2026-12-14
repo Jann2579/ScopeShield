@@ -10,23 +10,35 @@
   <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle}</style>
 </head>
 <body class="min-h-screen bg-background text-on-background font-body antialiased">
-  <header class="w-full bg-surface border-b border-outline-variant">
+  <header class="w-full ss-header">
     <div class="max-w-6xl mx-auto px-md sm:px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <a href="../dashboard/Dashboard.html" class="flex items-center gap-sm text-on-surface hover:text-primary">
-        <span class="w-10 h-10 rounded-md bg-surface-subtle border border-outline-variant inline-flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[26px]">forum</span></span>
-        <span><span class="block font-headline text-title-lg">ScopeShiel</span><span class="block text-body-sm text-on-surface-muted">Client Reply Loop</span></span>
+      <a href="../dashboard/Dashboard.html" class="flex items-center gap-sm text-on-surface hover:opacity-90 transition-opacity duration-state-change">
+        <span class="w-10 h-10 rounded-md ss-brand-mark inline-flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 120 120" class="w-8 h-8" role="img" aria-label="ScopeShiel logo">
+            <polygon points="60,32 42,19 45,38" fill="#FBF4E3" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="60,32 78,19 75,38" fill="#F4E5BE" stroke="#D6B66C" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="60,34 46,40 53,48" fill="#F4E5BE" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="60,34 74,40 67,48" fill="#D6B66C" stroke="#B9974A" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="60,28 57,35 60,42 63,35" fill="#D6B66C" stroke="#18372D" stroke-width="1.2" stroke-linejoin="round"></polygon>
+            <path d="M22,74 Q34,62 44,54 L58,82 Q46,90 36,96 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M36,96 L58,82 L56,102 L32,102 Z" fill="#064E3B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M98,74 Q86,62 76,54 L62,82 Q74,90 84,96 Z" fill="#DCEBDD" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M84,96 L62,82 L64,102 L88,102 Z" fill="#16845B" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span><span class="block font-headline text-title-lg text-primary">ScopeShiel</span><span class="block text-body-sm text-on-surface-muted">Client Reply Loop</span></span>
       </a>
       <div class="flex items-center gap-sm">
-        <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-xs px-3 py-2 rounded-md border border-outline-variant bg-surface-subtle text-on-surface-subtle font-label text-label-md hover:bg-surface-accent"><span class="material-symbols-outlined text-[18px]">dashboard</span>Dashboard</a>
+        <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-accent transition-colors duration-state-change"><span class="material-symbols-outlined text-[16px] text-primary">dashboard</span>Dashboard</a>
       </div>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto w-full px-md sm:px-lg py-lg sm:py-xl flex flex-col gap-lg">
-    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+    <section class="ss-card-elevated rounded-lg p-lg sm:p-xl flex flex-col gap-md">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-md">
         <div class="max-w-2xl flex flex-col gap-xs">
-          <span class="font-label text-label-md text-primary">ROUND 3 FEATURE</span>
+          <span class="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full ss-champagne-pill font-label text-label-sm">Client Clarification Loop</span>
           <h1 class="font-headline text-headline-lg text-on-surface">Resolve client questions. Keep the brief in sync.</h1>
           <p class="text-body-md text-on-surface-muted">Generate clarification messages for unresolved requirements, record the client's replies, and update the project only when the response provides enough evidence.</p>
         </div>
@@ -45,7 +57,7 @@
       </div>
     </section>
 
-    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+    <section class="ss-card-elevated rounded-lg p-lg sm:p-xl flex flex-col gap-md">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sm">
         <div><h2 class="font-headline text-headline-md text-on-surface">Clarification workspace</h2><p class="text-body-sm text-on-surface-muted">Each question stays linked to the requirement it is meant to resolve.</p></div>
         <span id="open-count" class="rounded-full bg-surface-subtle border border-outline-variant px-3 py-1 text-label-md text-on-surface">0 open items</span>
@@ -55,7 +67,7 @@
       </div>
     </section>
 
-    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+    <section class="ss-card-elevated rounded-lg p-lg sm:p-xl flex flex-col gap-md">
       <div><h2 class="font-headline text-headline-md text-on-surface">Combined client message</h2><p class="text-body-sm text-on-surface-muted">Choose a format, review the message, then copy it to send to your client.</p></div>
       <div class="flex flex-wrap gap-sm items-center">
         <label for="message-format" class="font-label text-label-md text-on-surface">Format</label>
@@ -66,7 +78,7 @@
       <textarea id="combined-message" rows="8" class="w-full rounded-md border-outline bg-surface text-on-surface font-body text-body-sm focus:border-primary focus:ring-primary" placeholder="Generated clarification message will appear here…"></textarea>
     </section>
 
-    <section class="bg-surface border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-md">
+    <section class="ss-card-elevated rounded-lg p-lg sm:p-xl flex flex-col gap-md">
       <div><h2 class="font-headline text-headline-md text-on-surface">Reply history</h2><p class="text-body-sm text-on-surface-muted">Saved client responses, verification results and requirement updates.</p></div>
       <div id="reply-history" class="flex flex-col gap-sm"><p class="text-body-sm text-on-surface-muted">No client replies recorded yet.</p></div>
     </section>
